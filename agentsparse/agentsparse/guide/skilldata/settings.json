@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(asp new:*)",
+      "Bash(asp slots run:*)",
+      "Bash(asp deploy build:*)",
+      "Bash(asp deploy run:*)",
+      "Bash(asp deploy cost:*)",
+      "Bash(asp xclbin run:*)",
+      "Bash(asp xclbin record:*)",
+      "Bash(asp seq record:*)",
+      "Bash(asp replay eval:*)",
+      "Bash(asp results import:*)",
+      "Bash(asp results retract:*)",
+      "Bash(asp results supersede:*)"
+    ],
+    "deny": [
+      "Edit(results/records.jsonl)",
+      "Write(results/records.jsonl)",
+      "Edit(hw/rtl/gen/**)",
+      "Write(hw/rtl/gen/**)",
+      "Edit(hw/hls/gen/**)",
+      "Write(hw/hls/gen/**)"
+    ]
+  }
+}

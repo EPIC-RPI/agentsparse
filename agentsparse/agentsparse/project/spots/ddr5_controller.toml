@@ -1,0 +1,122 @@
+# Landing spot: a unit inside a DDR5 memory controller (provisional).
+name = "ddr5_controller"
+title = "A unit inside a DDR5 memory controller (one 32-bit subchannel)"
+status = "provisional"
+what = """
+A unit in the frontend, scheduler or return path of a DDR5 controller, priced per 32-bit
+subchannel at DDR5-4800. DRAM timings are backed by a Micron datasheet; the controller's own
+latency, queue depth, clock and address map are not public and are carried as ranges built
+from the U280 controller and simulator defaults.
+"""
+placement = "P2-P4 of memory_controller.md §1, in a DDR5 controller."
+scope = "one DDR5 32-bit subchannel, one unit instance"
+harness = "memory-path"
+profile = "docs/landing-spots/profiles/memory_controller.md"
+# request_bytes is the fixed fetch unit: a shorter read is rounded up to it
+request_bytes_kind = "atom"
+ordering = "Controller-specific [U]; in a reordering controller data return in command-issue order (memory_controller.md §5 item 2)."
+backpressure = "None on read data at the controller core (memory_controller.md §5 item 1)."
+not_modelled = [
+  "bank and row behaviour under an undocumented (often XOR-hashed) address map (memory_controller.md §7)",
+  "writes and read/write turnaround (watermarks 0.8/0.2 in Ramulator, §6 row 7)",
+]
+
+[coefficients.clock_mhz]
+value = 600
+low = 300
+high = 1200
+unit = "MHz"
+status = "unknown"
+source = "memory_controller.md §6 row 1 (DDR5 controller clocks are [U]); §7 (BW_pc 19.2 GB/s per 32-bit subchannel at 4800)"
+range = "inferred here: 19.2 GB/s is one 32 B word per cycle at 600 MHz (nominal) or one 64 B transaction per cycle at 300 MHz (low); high = 2x nominal. Not a documented clock."
+measure = "vendor IP briefs (memory_controller.md §8 q5); ASAP7 run of the unit at the chosen clock"
+
+[coefficients.request_bytes]
+value = 64
+unit = "bytes"
+status = "documented"
+source = "memory_controller.md §3 (Ramulator 2.1 DDR5 preset tx_bytes = 16 x 32 / 8 = 64 B [C]) and §7"
+
+[coefficients.bandwidth]
+value = 19.2
+low = 19.2
+high = 25.6
+unit = "GB/s"
+status = "inferred"
+source = "memory_controller.md §7 (19.2 GB/s per 32-bit subchannel at 4800 [I]); near_data_nodes.md §2B (Structera A: DDR5 up to 6400 MT/s [D])"
+range = "nominal/low: DDR5-4800 (the Ramulator preset of §4b); high: DDR5-6400 x 4 B = 25.6 GB/s [I]"
+
+[coefficients.residual]
+value = 0.076
+unit = "fraction"
+status = "inferred"
+source = "memory_controller.md §7 (f_ref 295/3900 ~ 7.6 % at 16 Gb [I]; Micron 16Gb DDR5 tREFI 3.9 us [D])"
+
+[coefficients.latency]
+value = 115.6
+low = 37.5
+high = 264.1
+unit = "ns"
+status = "unknown"
+source = "memory_controller.md §7 (L_ctrl [U]; L_dram 17.5 / 31.6 / 45.8 ns [I], Micron tAA = tRCD = tRP = 16 ns [D]); §4c (gem5 static 10 + 10 ns [C]); near_data_nodes.md §4 (host-side local DDR5 idle latency 111-114 ns, MLC [D])"
+range = "assembled as L_ctrl + L_dram: low = gem5's 20 ns + a row hit (37.5); nominal = the U280's ~84 ns + a closed bank (115.6); high = (~106 ns + a conflict) x 1.74, the card's loaded/unloaded ratio (264.1). The nominal is probably high: a host's whole idle path to local DDR5 measures 111-114 ns including its cache hierarchy."
+measure = "not public (memory_controller.md §8 q5); a Ramulator 2.1 trace replay gives L_dram per stream"
+
+[coefficients.in_flight]
+value = 32
+low = 12
+high = 76
+unit = "count"
+status = "unknown"
+source = "memory_controller.md §7 (N_q [U]) and §4c (Ramulator 32, gem5 read queue 32 [C]; U280 12 + 64 [D])"
+range = "nominal: the simulators' 32-entry read queue; low/high: the U280's controller queue alone (12) and with its reorder queue (76), as stand-ins"
+measure = "not public (memory_controller.md §8 q5)"
+
+[[difference]]
+topic = "Position and clock"
+harness = "300 MHz kernel domain, 256-bit AXI bursts of 1-16 beats [M]"
+spot = "controller clock [U]; 64 B transactions"
+consequence = "At P4 the unit must sustain 19.2 GB/s per subchannel, 2x the harness port; a 512 B harness burst is 8 DDR5 transactions."
+source = "memory_controller.md §6 row 1, §3"
+
+[[difference]]
+topic = "Round trip"
+harness = "287 ns, about 165 ns platform [M, I]"
+spot = "controller + DRAM only; L_ctrl unknown"
+consequence = "The latency here is a range; harness latency hiding was tested under a longer round trip."
+source = "memory_controller.md §6 row 2, §7"
+
+[[difference]]
+topic = "Concurrency"
+harness = "17 outstanding bursts [M]"
+spot = "controller queue [U]"
+consequence = "The unit's requests enter a reorder window the harness does not have."
+source = "memory_controller.md §6 row 3"
+
+[[difference]]
+topic = "Ordering and backpressure"
+harness = "per-tag order; consumer may stall"
+spot = "issue order below the reorder point; no stall at P4"
+consequence = "The unit must tolerate reordering and run at the burst rate or buffer."
+source = "memory_controller.md §6 rows 4-5"
+
+[[difference]]
+topic = "Bank model and address map"
+harness = "U280 map"
+spot = "undocumented, XOR hashing common [U]"
+consequence = "eta_bank is not priced."
+source = "memory_controller.md §7"
+
+[[difference]]
+topic = "Writes, refresh, ECC"
+harness = "read-only sink, 2 % residual"
+spot = "read/write groups with turnaround; 7.6 % refresh"
+consequence = "Only refresh is priced."
+source = "memory_controller.md §6 rows 7-8, §7"
+
+[[difference]]
+topic = "Area and timing"
+harness = "FPGA LUTs at 300 MHz"
+spot = "ASIC logic at the controller clock"
+consequence = "Quote the ASAP7 result at the controller clock."
+source = "memory_controller.md §6 row 10"

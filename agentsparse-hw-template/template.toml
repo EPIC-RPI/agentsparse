@@ -1,0 +1,21 @@
+# How `asp new` turns this checkout into a study (agentsparse/flow/new.py). This file
+# and everything under [template] drop is template-only and never reaches a study.
+
+[template]
+drop = ["README.md", "INSTANTIATE.md", "ROADMAP.md", "docs", "tests", ".github"]
+
+[flavor.rtl]
+top  = "sparsify_unit"
+drop = ["hw/hls", "tb/hls", "model/gen_vectors.py", "walkthrough.hls.md",
+        "hw/rtl/sparsify_hls.sv", "hw/fv/sparsify_hls_props.sv", "tb/sparsify_hls"]
+
+# The hls flavor keeps hw/rtl/sparsify_hls.sv (the hand-written wrapper around the RTL
+# Vitis generates), its params.svh, its property file and its cocotb testbench: the rtl
+# flavor's steps run on the wrapper plus the generated RTL.
+[flavor.hls]
+top    = "sparsify_hls"
+drop   = ["hw/rtl/abs_mag.sv", "hw/rtl/keep_filter.sv", "hw/rtl/kept_counter.sv",
+          "hw/rtl/sparsify_unit.sv", "hw/fv/keep_filter_props.sv",
+          "hw/fv/kept_counter_props.sv", "hw/fv/sparsify_unit_props.sv", "tb/abs_mag",
+          "tb/keep_filter", "tb/kept_counter", "tb/sparsify_unit", "walkthrough.md"]
+rename = { "walkthrough.hls.md" = "walkthrough.md" }

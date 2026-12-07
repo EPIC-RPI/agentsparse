@@ -1,0 +1,382 @@
+{
+  "name": "counter",
+  "kind": "vendored",
+  "category": "counter",
+  "function": "Up/down counter with clear, load and an overflow flag (sticky or not)",
+  "keywords": [
+    "counter",
+    "up down",
+    "timer",
+    "credit",
+    "overflow"
+  ],
+  "source": {
+    "repo": "https://github.com/pulp-platform/common_cells",
+    "tag": "v1.40.0",
+    "commit": "1281545696eb3fcba50ec5b4275993476a3c710e",
+    "file": "third_party/common_cells/src/counter.sv",
+    "license": "SHL-0.51",
+    "credit": "PULP platform (ETH Zurich, University of Bologna)"
+  },
+  "origin": {
+    "by": "vendored",
+    "repo": "https://github.com/pulp-platform/common_cells",
+    "tag": "v1.40.0",
+    "commit": "1281545696eb3fcba50ec5b4275993476a3c710e",
+    "license": "SHL-0.51",
+    "credit": "PULP platform (ETH Zurich, University of Bologna)",
+    "modified": false
+  },
+  "handshake": "level inputs, registered output",
+  "latency": "1 cycle",
+  "throughput": "-",
+  "reset": "asynchronous active-low rst_ni (drive it from a register, the rst_ni of the unit top's asp_rst_bridge; never from rst_n or logic: lint S15)",
+  "parameters": [
+    {
+      "name": "WIDTH",
+      "type": "int unsigned",
+      "default": "4",
+      "note": "count bits"
+    },
+    {
+      "name": "STICKY_OVERFLOW",
+      "type": "bit",
+      "default": "1'b0",
+      "note": "1: overflow stays set until clear or load"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "rst_ni",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "clear_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "en_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "load_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "down_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "d_i",
+      "dir": "input",
+      "type": "logic [WIDTH-1:0]"
+    },
+    {
+      "name": "q_o",
+      "dir": "output",
+      "type": "logic [WIDTH-1:0]"
+    },
+    {
+      "name": "overflow_o",
+      "dir": "output",
+      "type": "logic"
+    }
+  ],
+  "fixture": "tb/third_party/rtl/tbw_counter.sv",
+  "bench": "tb/third_party/test_counter.py",
+  "tested": [
+    {
+      "point": {
+        "WIDTH": 4
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_third_party.py"
+    },
+    {
+      "point": {
+        "WIDTH": 13,
+        "STICKY": 1
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_third_party.py"
+    }
+  ],
+  "replaces": [],
+  "notes": [
+    "not sticky, overflow_o is the counter's extra top bit: it stays high after a wrap until the next wrap, clear or load (it is not a one-cycle pulse)",
+    "a count-down timer built from it cost 59 -> 71 LUT over mem_ctrl mc_chan's six mc_timer copies (Vivado OOC xcu280 300 MHz, 2026-11-22); not replaced"
+  ],
+  "measured": [
+    {
+      "point": {
+        "WIDTH": 4
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 9,
+      "lut_as_logic": 9,
+      "lut_as_memory": 0,
+      "ff": 5,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 0,
+      "wns_ns": 2.724,
+      "logic_levels": 2,
+      "fmax_est_mhz": 1641.1,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "a44fe3656baf0bba271db407be7ec62f501187ecce5012805963b8cf96ebba6b",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_counter.sv",
+          "third_party/common_cells/src/counter.sv",
+          "third_party/common_cells/src/delta_counter.sv"
+        ],
+        "params": {
+          "WIDTH": 4,
+          "STICKY": 0
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 1ea03a6cea, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "9b0f62cc617ed32c05ee28f409e48d828254320c0e1f1317995b408639f0f4bb",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 1ea03a6cea, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "1ea03a6cea",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure counter --set WIDTH=4 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "WIDTH": 13,
+        "STICKY": 1
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 38,
+      "lut_as_logic": 38,
+      "lut_as_memory": 0,
+      "ff": 14,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 3,
+      "wns_ns": 2.302,
+      "logic_levels": 4,
+      "fmax_est_mhz": 969.6,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "a44fe3656baf0bba271db407be7ec62f501187ecce5012805963b8cf96ebba6b",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_counter.sv",
+          "third_party/common_cells/src/counter.sv",
+          "third_party/common_cells/src/delta_counter.sv"
+        ],
+        "params": {
+          "WIDTH": 13,
+          "STICKY": 1
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 1ea03a6cea, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "9b0f62cc617ed32c05ee28f409e48d828254320c0e1f1317995b408639f0f4bb",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 1ea03a6cea, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "1ea03a6cea",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure counter --set WIDTH=13 --set STICKY=1 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "WIDTH": 4
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 6.45894,
+      "cells": 49,
+      "worst_slack_ps": 3100.73,
+      "tns_ps": 0.0,
+      "async_flops": 5,
+      "recovery_ps": 3289.83,
+      "removal_ps": 21.38,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "a44fe3656baf0bba271db407be7ec62f501187ecce5012805963b8cf96ebba6b",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_counter.sv",
+          "third_party/common_cells/src/counter.sv",
+          "third_party/common_cells/src/delta_counter.sv"
+        ],
+        "params": {
+          "WIDTH": 4,
+          "STICKY": 0
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 58c5ea03c7, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 58c5ea03c7, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "58c5ea03c7",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure counter --set WIDTH=4 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "WIDTH": 13,
+        "STICKY": 1
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 20.57238,
+      "cells": 160,
+      "worst_slack_ps": 2940.78,
+      "tns_ps": 0.0,
+      "async_flops": 14,
+      "recovery_ps": 3241.97,
+      "removal_ps": 20.12,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "a44fe3656baf0bba271db407be7ec62f501187ecce5012805963b8cf96ebba6b",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_counter.sv",
+          "third_party/common_cells/src/counter.sv",
+          "third_party/common_cells/src/delta_counter.sv"
+        ],
+        "params": {
+          "WIDTH": 13,
+          "STICKY": 1
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 58c5ea03c7, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 58c5ea03c7, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "58c5ea03c7",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure counter --set WIDTH=13 --set STICKY=1 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "WIDTH": 4
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 9,
+      "ff": 5,
+      "carry": 2,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "a44fe3656baf0bba271db407be7ec62f501187ecce5012805963b8cf96ebba6b",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_counter.sv",
+          "third_party/common_cells/src/counter.sv",
+          "third_party/common_cells/src/delta_counter.sv"
+        ],
+        "params": {
+          "WIDTH": 4,
+          "STICKY": 0
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    },
+    {
+      "point": {
+        "WIDTH": 13,
+        "STICKY": 1
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 33,
+      "ff": 15,
+      "carry": 6,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "a44fe3656baf0bba271db407be7ec62f501187ecce5012805963b8cf96ebba6b",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_counter.sv",
+          "third_party/common_cells/src/counter.sv",
+          "third_party/common_cells/src/delta_counter.sv"
+        ],
+        "params": {
+          "WIDTH": 13,
+          "STICKY": 1
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ]
+}

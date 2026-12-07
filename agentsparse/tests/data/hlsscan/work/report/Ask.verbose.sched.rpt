@@ -1,0 +1,26 @@
+* FSM state transitions:
+1 --> 2
+2 --> 3
+3 --> 4 6
+4 --> 5
+5 --> 1
+6 --> 7
+7 --> 1
+
+* FSM state operations:
+
+State 1 <SV = 0> <Delay = 0.00>
+ST_1 : Operation 1 [1/1] (1.21ns)   --->   "%cmd_read = read i33 @_ssdm_op_Read.ap_fifo.volatile.i33P0A, i33 %cmd" [/opt/tapa/include/tapa/stream.h:91->/work/cpp/ask.cpp:10]   --->   Operation 1 'read' 'cmd_read' <Predicate = true> <Delay = 1.21>
+State 2 <SV = 1> <Delay = 1.21>
+ST_2 : Operation 2 [1/1] (1.21ns)   --->   "%rsp_read = read i33 @_ssdm_op_Read.ap_fifo.volatile.i33P0A, i33 %rsp" [/opt/tapa/include/tapa/stream.h:91->/work/cpp/ask.cpp:22]   --->   Operation 2 'read' 'rsp_read' <Predicate = true> <Delay = 1.21>
+State 3 <SV = 2> <Delay = 1.21>
+ST_3 : Operation 3 [1/1] (1.21ns)   --->   "%t = trunc i33 %again"   --->   Operation 3 'trunc' 't' <Predicate = true> <Delay = 0.00>
+ST_3 : Operation 4 [1/1] (1.21ns)   --->   "%write_ln1 = write void @_ssdm_op_Write.ap_fifo.volatile.i33P0A, i33 %fwd, i33 %t" [/opt/tapa/include/tapa/stream.h:150->/work/cpp/ask.cpp:25]   --->   Operation 4 'write' 'write_ln1' <Predicate = true> <Delay = 1.21>
+ST_3 : Operation 5 [1/1] (1.21ns)   --->   "%again = read i33 @_ssdm_op_Read.ap_fifo.volatile.i33P0A, i33 %cmd" [/opt/tapa/include/tapa/stream.h:91->/work/cpp/ask.cpp:19]   --->   Operation 5 'read' 'again' <Predicate = true> <Delay = 1.21>
+State 4 <SV = 3> <Delay = 1.21>
+ST_4 : Operation 6 [1/1] (1.21ns)   --->   "%write_ln2 = write void @_ssdm_op_Write.ap_fifo.volatile.i33P0A, i33 %req, i33 %cmd_read" [/opt/tapa/include/tapa/stream.h:150->/work/cpp/ask.cpp:20]   --->   Operation 6 'write' 'write_ln2' <Predicate = true> <Delay = 1.21>
+ST_4 : Operation 7 [1/1] (1.21ns)   --->   "%ack_read = read i33 @_ssdm_op_Read.ap_fifo.volatile.i33P0A, i33 %ack" [/opt/tapa/include/tapa/stream.h:91->/work/cpp/ask.cpp:21]   --->   Operation 7 'read' 'ack_read' <Predicate = true> <Delay = 1.21>
+State 5 <SV = 4> <Delay = 0.00>
+State 6 <SV = 3> <Delay = 1.21>
+ST_6 : Operation 8 [1/1] (1.21ns)   --->   "%write_ln3 = write void @_ssdm_op_Write.ap_fifo.volatile.i33P0A, i33 %done, i33 0" [/opt/tapa/include/tapa/stream.h:150->/work/cpp/ask.cpp:30]   --->   Operation 8 'write' 'write_ln3' <Predicate = true> <Delay = 1.21>
+State 7 <SV = 4> <Delay = 0.00>

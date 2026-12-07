@@ -1,0 +1,21 @@
+# Fixture for asp equiv: a combinational module checked on every input.
+
+[study]
+name       = "comb-abs"
+visibility = "open"
+flavor     = "rtl"
+top        = "abs_mag"
+package    = "0.2"
+
+[target]
+clk_mhz = 300
+part    = "site"
+asic    = "none"
+
+[harness]
+name     = "none"
+baseline = "none"
+
+[style]
+max_module_statements = 120
+waivers = []

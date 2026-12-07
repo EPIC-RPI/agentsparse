@@ -1,0 +1,35 @@
+
+
+# ── the write variant ────────────────────────────────────────────────────────────────────
+
+
+def test_b_responses_one_per_acknowledged_burst():
+    from fdot_hls import b_responses
+
+    # two bursts requested (cycles 0 and 1), acknowledged at cycles 4 and 5; the core
+    # takes the first response a cycle late
+    fires = [1, 1, 0, 0, 0, 0, 0, 0]
+    pending = [0, 1, 2, 2, 1, 0, 0, 0]
+    readies = [1, 1, 1, 1, 0, 1, 1, 1]
+    assert b_responses(fires, pending, readies) == [0, 0, 0, 0, 1, 1, 1, 0]
+
+
+def test_golden_resident_logs_the_output_frames():
+    """A strobed write: frame f's log beat gets only the bytes of its g lanes (its byte
+    enables, log_strobe), the lanes above keep the log's old value (-1)."""
+    import numpy as np
+    from config import PARAMS
+    from fdot_hls import front_job, golden, golden_resident, log_strobe, workload
+
+    w = workload({"frames": 6, "n_pages": 4, "seed": 1}, {"STORE": 1})
+    x, k, log = w["operands"]
+    after = golden_resident(x, k, log, STORE=1)["log"]
+    y = golden(x, k)
+    gs = [front_job(f)["g"] for f in x]
+    assert min(gs) < PARAMS["G_MAX"]  # a frame whose write leaves lanes alone
+    for f, g in enumerate(gs):
+        assert np.array_equal(after[f, :g], y[f, :g]) and (after[f, g:] == -1).all()
+        assert log_strobe(x[f]) == (1 << 8 * g) - 1
+    assert (after[len(x):] == -1).all()
+    assert (golden_resident(x, k, log, STORE=0)["log"] == -1).all()
+    assert w["readback"] == {"log": ("log", 0, log.nbytes)}

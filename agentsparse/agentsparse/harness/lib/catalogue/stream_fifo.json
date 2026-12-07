@@ -1,0 +1,428 @@
+{
+  "name": "stream_fifo",
+  "kind": "vendored",
+  "category": "fifo",
+  "function": "FIFO with valid/ready ports (fifo_v3 inside)",
+  "keywords": [
+    "fifo",
+    "queue",
+    "buffer",
+    "stream fifo",
+    "elastic"
+  ],
+  "source": {
+    "repo": "https://github.com/pulp-platform/common_cells",
+    "tag": "v1.40.0",
+    "commit": "1281545696eb3fcba50ec5b4275993476a3c710e",
+    "file": "third_party/common_cells/src/stream_fifo.sv",
+    "license": "SHL-0.51",
+    "credit": "PULP platform (ETH Zurich, University of Bologna)"
+  },
+  "origin": {
+    "by": "vendored",
+    "repo": "https://github.com/pulp-platform/common_cells",
+    "tag": "v1.40.0",
+    "commit": "1281545696eb3fcba50ec5b4275993476a3c710e",
+    "license": "SHL-0.51",
+    "credit": "PULP platform (ETH Zurich, University of Bologna)",
+    "modified": false
+  },
+  "handshake": "valid/ready in and out",
+  "latency": "1 cycle (FALL_THROUGH = 0); 0 (FALL_THROUGH = 1)",
+  "throughput": "1 item per cycle",
+  "reset": "asynchronous active-low rst_ni (drive it from a register, the rst_ni of the unit top's asp_rst_bridge; never from rst_n or logic: lint S15)",
+  "parameters": [
+    {
+      "name": "FALL_THROUGH",
+      "type": "bit",
+      "default": "1'b0"
+    },
+    {
+      "name": "DATA_WIDTH",
+      "type": "int unsigned",
+      "default": "32"
+    },
+    {
+      "name": "DEPTH",
+      "type": "int unsigned",
+      "default": "8",
+      "note": "entries, any value >= 1"
+    },
+    {
+      "name": "T",
+      "type": "type",
+      "default": "logic [DATA_WIDTH-1:0]",
+      "note": "payload type (default logic [DATA_WIDTH-1:0])"
+    },
+    {
+      "name": "ADDR_DEPTH",
+      "type": "int unsigned",
+      "default": "(DEPTH > 1) ? $clog2(DEPTH) : 1"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "rst_ni",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "flush_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "testmode_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "usage_o",
+      "dir": "output",
+      "type": "logic [ADDR_DEPTH-1:0]"
+    },
+    {
+      "name": "data_i",
+      "dir": "input",
+      "type": "T"
+    },
+    {
+      "name": "valid_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "ready_o",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "data_o",
+      "dir": "output",
+      "type": "T"
+    },
+    {
+      "name": "valid_o",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "ready_i",
+      "dir": "input",
+      "type": "logic"
+    }
+  ],
+  "fixture": "tb/third_party/rtl/tbw_stream_fifo.sv",
+  "bench": "tb/third_party/test_stream_fifo.py",
+  "tested": [
+    {
+      "point": {
+        "W": 8,
+        "DEPTH": 4
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_third_party.py"
+    },
+    {
+      "point": {
+        "W": 32,
+        "DEPTH": 5,
+        "FALL_THROUGH": 1
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_third_party.py"
+    }
+  ],
+  "replaces": [
+    "asp_fifo for shallow FIFOs (it adds non-power-of-two depth and fall-through); asp_fifo stays for the house-style examples"
+  ],
+  "notes": [
+    "flip-flop storage, as fifo_v3"
+  ],
+  "measured": [
+    {
+      "point": {
+        "W": 8,
+        "DEPTH": 4
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 21,
+      "lut_as_logic": 21,
+      "lut_as_memory": 0,
+      "ff": 39,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 0,
+      "wns_ns": 2.658,
+      "logic_levels": 1,
+      "fmax_est_mhz": 1480.8,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "a60580a1d2ff53f8b0fe4e780ac905ee4cc6e4e33db370bfcd3d4a1b4e20028b",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_stream_fifo.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/fifo_v3.sv",
+          "third_party/common_cells/src/stream_fifo.sv"
+        ],
+        "params": {
+          "W": 8,
+          "DEPTH": 4,
+          "FALL_THROUGH": 0
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 1ea03a6cea, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "9b0f62cc617ed32c05ee28f409e48d828254320c0e1f1317995b408639f0f4bb",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 1ea03a6cea, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "1ea03a6cea",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure stream_fifo --set W=8 --set DEPTH=4 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "W": 32,
+        "DEPTH": 5,
+        "FALL_THROUGH": 1
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 85,
+      "lut_as_logic": 85,
+      "lut_as_memory": 0,
+      "ff": 170,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 0,
+      "wns_ns": 2.482,
+      "logic_levels": 2,
+      "fmax_est_mhz": 1174.6,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "a60580a1d2ff53f8b0fe4e780ac905ee4cc6e4e33db370bfcd3d4a1b4e20028b",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_stream_fifo.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/fifo_v3.sv",
+          "third_party/common_cells/src/stream_fifo.sv"
+        ],
+        "params": {
+          "W": 32,
+          "DEPTH": 5,
+          "FALL_THROUGH": 1
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 1ea03a6cea, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "9b0f62cc617ed32c05ee28f409e48d828254320c0e1f1317995b408639f0f4bb",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 1ea03a6cea, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "1ea03a6cea",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure stream_fifo --set W=32 --set DEPTH=5 --set FALL_THROUGH=1 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "W": 8,
+        "DEPTH": 4
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 34.71498,
+      "cells": 241,
+      "worst_slack_ps": 3031.19,
+      "tns_ps": 0.0,
+      "async_flops": 39,
+      "recovery_ps": 3204.08,
+      "removal_ps": 50.52,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "a60580a1d2ff53f8b0fe4e780ac905ee4cc6e4e33db370bfcd3d4a1b4e20028b",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_stream_fifo.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/fifo_v3.sv",
+          "third_party/common_cells/src/stream_fifo.sv"
+        ],
+        "params": {
+          "W": 8,
+          "DEPTH": 4,
+          "FALL_THROUGH": 0
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 58c5ea03c7, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 58c5ea03c7, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "58c5ea03c7",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure stream_fifo --set W=8 --set DEPTH=4 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "W": 32,
+        "DEPTH": 5,
+        "FALL_THROUGH": 1
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 150.2469,
+      "cells": 1121,
+      "worst_slack_ps": 3025.56,
+      "tns_ps": 0.0,
+      "async_flops": 170,
+      "recovery_ps": 3218.0,
+      "removal_ps": 54.75,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "a60580a1d2ff53f8b0fe4e780ac905ee4cc6e4e33db370bfcd3d4a1b4e20028b",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_stream_fifo.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/fifo_v3.sv",
+          "third_party/common_cells/src/stream_fifo.sv"
+        ],
+        "params": {
+          "W": 32,
+          "DEPTH": 5,
+          "FALL_THROUGH": 1
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 58c5ea03c7, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 58c5ea03c7, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "58c5ea03c7",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure stream_fifo --set W=32 --set DEPTH=5 --set FALL_THROUGH=1 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "W": 8,
+        "DEPTH": 4
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 21,
+      "ff": 39,
+      "carry": 1,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "a60580a1d2ff53f8b0fe4e780ac905ee4cc6e4e33db370bfcd3d4a1b4e20028b",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_stream_fifo.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/fifo_v3.sv",
+          "third_party/common_cells/src/stream_fifo.sv"
+        ],
+        "params": {
+          "W": 8,
+          "DEPTH": 4,
+          "FALL_THROUGH": 0
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    },
+    {
+      "point": {
+        "W": 32,
+        "DEPTH": 5,
+        "FALL_THROUGH": 1
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 109,
+      "ff": 170,
+      "carry": 3,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "a60580a1d2ff53f8b0fe4e780ac905ee4cc6e4e33db370bfcd3d4a1b4e20028b",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_stream_fifo.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/fifo_v3.sv",
+          "third_party/common_cells/src/stream_fifo.sv"
+        ],
+        "params": {
+          "W": 32,
+          "DEPTH": 5,
+          "FALL_THROUGH": 1
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ]
+}

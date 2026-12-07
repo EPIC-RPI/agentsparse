@@ -1,0 +1,6 @@
+{
+ "mix": [
+  "input ap_clk;",
+  "input ap_rst_n;"
+ ]
+}

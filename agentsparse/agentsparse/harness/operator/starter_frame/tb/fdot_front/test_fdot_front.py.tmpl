@@ -1,0 +1,69 @@
+"""cocotb test of hw/rtl/fdot_front.sv: every job it hands on (pages, queries that count,
+the queries) from model/fdot.py::front_job and queries_of, under random input gaps and a
+random time to job_done; one done per call (cfg_frames = 0 included), and the call's DENSE
+bit applied to every frame."""
+
+import random
+
+import cocotb
+import numpy as np
+from config import PARAMS
+
+from agentsparse.harness.operator.model import feed
+from agentsparse.harness.operator.tb.common import (
+    IDLE,
+    P,
+    OperatorUnitEnv,
+    StreamSource,
+    has,
+    start,
+)
+from fdot import FRAME_BYTES, front_job, pack_frame, queries_of, random_frames
+
+PW = PARAMS["PAGE_IDX_W"]
+
+
+class JobSink:
+    """Takes each job at job_start and answers job_done 1 to 12 cycles later."""
+
+    def __init__(self, seed: int) -> None:
+        self.rng, self.jobs, self.wait = random.Random(seed), [], None
+
+    def drive(self, env):
+        env.dut.job_done.value = int(self.wait == 0)
+
+    def sample(self, env):
+        d = env.dut
+        if self.wait is not None:
+            self.wait = None if self.wait == 0 else self.wait - 1
+        if int(d.job_start.value):
+            n, dense = int(d.job_n.value), bool(int(d.job_dense.value))
+            words = int(d.job_pages.value)
+            listed = [(words >> (PW * i)) & ((1 << PW) - 1) for i in range(PARAMS["P_MAX"])]
+            q = int(d.job_query.value).to_bytes(FRAME_BYTES - P["BEAT_BYTES"], "little")
+            self.jobs.append({"pages": list(range(n)) if dense else listed[:n],
+                              "g": int(d.job_g.value), "query": q})
+            self.wait = self.rng.randint(1, 12)
+
+
+@cocotb.test()
+async def jobs_match_golden(dut):
+    await start(dut, {**{k: v for k, v in IDLE.items() if has(dut, k)}, "job_done": 0})
+    rng = np.random.default_rng(3)
+    q = rng.integers(-128, 128, (PARAMS["G_MAX"], PARAMS["HEAD_D"]), dtype=np.int8)
+    over = pack_frame(q, list(range(PARAMS["P_MAX"])), 9).view(np.uint8).copy()
+    over[0], over[1] = 255, 7  # n_sel and G beyond their maxima
+    cases = [(random_frames(rng, 4, 30), 0), (np.stack([over.view(np.int8)]), 0),
+             (random_frames(rng, 3, 30), 1), (random_frames(rng, 0, 30), 0)]
+    for i, (x, dense) in enumerate(cases):
+        beats = feed.frames(x.tobytes(), FRAME_BYTES, P["BEAT_BYTES"]) if len(x) else []
+        sink = JobSink(i)
+        env = OperatorUnitEnv(dut, i, source=StreamSource(
+            [int.from_bytes(b, "little") for b, _ in beats], [last for _, last in beats]),
+            p_in=0.5, hooks=[sink])
+        await env.call(len(x), dense)
+        assert len(sink.jobs) == len(x)
+        for f, job in zip(x, sink.jobs, strict=True):
+            want = front_job(f, dense)
+            assert job["pages"] == want["pages"] and job["g"] == want["g"], (job, want)
+            assert job["query"] == queries_of(f).tobytes()

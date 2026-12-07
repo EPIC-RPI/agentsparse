@@ -1,0 +1,22 @@
+# Synthetic fixture study for the dossier tests: every link and every tier, made-up numbers.
+[study]
+name       = "fixture-gather"
+visibility = "open"
+flavor     = "rtl"
+top        = "gather_unit"
+package    = "0.2.0.dev0"
+
+[target]
+clk_mhz = 300
+part    = "site"
+asic    = "asap7"
+
+[harness]
+name     = "memory-path"
+baseline = "passthrough"
+
+[style]
+max_module_statements = 120
+waivers = [
+  { file = "hw/rtl/gather_addr.sv", rule = ["S10"], reason = "synthetic waiver for the fixture" },
+]

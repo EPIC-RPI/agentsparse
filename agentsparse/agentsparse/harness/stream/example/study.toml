@@ -1,0 +1,18 @@
+# The stream harness's own example study: the baseline st_passthrough, the reference unit
+# st_rle and a starter unit (as `asp harness init` writes it), in simulation and on the card.
+[study]
+name       = "stream-example"
+visibility = "open"
+flavor     = "rtl"
+top        = "st_starter"
+package    = "0.2"
+
+[target]
+clk_mhz = 300
+part    = "site"
+asic    = "none"
+
+[harness]
+name     = "stream"
+baseline = "st_passthrough"
+unit     = "st_starter"

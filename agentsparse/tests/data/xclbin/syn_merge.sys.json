@@ -1,0 +1,35 @@
+{
+ "system_diagram_metadata": {
+  "xclbin": {
+   "user_regions": [
+    {
+     "available_resources": {
+      "LUT": "1133280",
+      "REG": "2266560",
+      "BRAM": "1776",
+      "DSP": "8304",
+      "URAM": ""
+     },
+     "compute_units": [
+      {
+       "cu_name": "TileMerge",
+       "actual_resources": []
+      }
+     ]
+    }
+   ],
+   "platform": {
+    "dynamic_used": [
+     {
+      "design_state": "routed",
+      "LUT": "48211",
+      "REG": "61937",
+      "BRAM": "74",
+      "DSP": "96",
+      "URAM": "8"
+     }
+    ]
+   }
+  }
+ }
+}

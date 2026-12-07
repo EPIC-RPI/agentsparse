@@ -1,0 +1,564 @@
+{
+  "name": "asp_burst_cut",
+  "kind": "own",
+  "category": "memory",
+  "function": "Cuts a contiguous read (beat-aligned address, beats) into requests of at most MAX_BURST beats that never cross a PAGE_BYTES boundary, with at most MAX_OUT requests outstanding",
+  "keywords": [
+    "burst",
+    "page",
+    "4k boundary",
+    "read master",
+    "request",
+    "split",
+    "outstanding",
+    "axi",
+    "dma"
+  ],
+  "handshake": "valid/ready command in (accepted when no read is being cut) and request out; cpl pulse per completed request; idle",
+  "latency": "first request offered 1 cycle after the command is accepted; then one per cycle while req_ready is high and fewer than MAX_OUT are outstanding",
+  "throughput": "1 request per cycle",
+  "reset": "synchronous active-low rst_n (nothing cut, nothing outstanding)",
+  "source": {
+    "file": "rtl/asp_burst_cut.sv",
+    "license": "Apache-2.0",
+    "golden": "model/asp_burst_cut.py"
+  },
+  "origin": {
+    "by": "ours",
+    "license": "Apache-2.0"
+  },
+  "parameters": [
+    {
+      "name": "ADDR_W",
+      "type": "int unsigned",
+      "default": "64"
+    },
+    {
+      "name": "LEN_W",
+      "type": "int unsigned",
+      "default": "16"
+    },
+    {
+      "name": "BEAT_BYTES",
+      "type": "int unsigned",
+      "default": "32"
+    },
+    {
+      "name": "PAGE_BYTES",
+      "type": "int unsigned",
+      "default": "4096"
+    },
+    {
+      "name": "MAX_BURST",
+      "type": "int unsigned",
+      "default": "64"
+    },
+    {
+      "name": "MAX_OUT",
+      "type": "int unsigned",
+      "default": "4"
+    },
+    {
+      "name": "BEATS_W",
+      "type": "int unsigned",
+      "default": "$clog2(MAX_BURST + 1)",
+      "local": "yes"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "rst_n",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "cmd_valid",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "cmd_ready",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "cmd_addr",
+      "dir": "input",
+      "type": "logic [ADDR_W-1:0]"
+    },
+    {
+      "name": "cmd_beats",
+      "dir": "input",
+      "type": "logic [ LEN_W-1:0]"
+    },
+    {
+      "name": "req_valid",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "req_ready",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "req_addr",
+      "dir": "output",
+      "type": "logic [ ADDR_W-1:0]"
+    },
+    {
+      "name": "req_beats",
+      "dir": "output",
+      "type": "logic [BEATS_W-1:0]"
+    },
+    {
+      "name": "cpl",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "idle",
+      "dir": "output",
+      "type": "logic"
+    }
+  ],
+  "bench": "tb/asp_burst_cut/test_asp_burst_cut.py",
+  "tested": [
+    {
+      "point": {
+        "ADDR_W": 64,
+        "LEN_W": 16,
+        "BEAT_BYTES": 32,
+        "PAGE_BYTES": 4096,
+        "MAX_BURST": 64,
+        "MAX_OUT": 4
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "ADDR_W": 20,
+        "LEN_W": 9,
+        "BEAT_BYTES": 4,
+        "PAGE_BYTES": 64,
+        "MAX_BURST": 3,
+        "MAX_OUT": 1
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "ADDR_W": 33,
+        "LEN_W": 12,
+        "BEAT_BYTES": 64,
+        "PAGE_BYTES": 4096,
+        "MAX_BURST": 16,
+        "MAX_OUT": 7
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    }
+  ],
+  "formal": {
+    "tool": "asp prove: SymbiYosys, abc pdr (proof), cover task, abc bmc3 fallback",
+    "file": "fv/asp_burst_cut_props.sv",
+    "points": [
+      {
+        "ADDR_W": 8,
+        "LEN_W": 5,
+        "BEAT_BYTES": 2,
+        "PAGE_BYTES": 8,
+        "MAX_BURST": 3,
+        "MAX_OUT": 2
+      },
+      {
+        "ADDR_W": 7,
+        "LEN_W": 4,
+        "BEAT_BYTES": 4,
+        "PAGE_BYTES": 16,
+        "MAX_BURST": 4,
+        "MAX_OUT": 1
+      }
+    ],
+    "properties": "valid/ready contract on cmd and req; at most MAX_OUT outstanding; every request 1..MAX_BURST beats inside one page, at the next address, never more than the beats left; cmd_ready exactly when nothing is left; idle exactly when nothing is left or outstanding; resets mid-stream",
+    "result": "proven at both points (abc pdr, 0.5-0.6 s each; every cover statement reached); a planted bug gives a counterexample (asp_burst_cut: page cut removed; asp_tie_select: tie budget ignored)"
+  },
+  "replaces": [
+    "the inline burst cut of memory_path mp_passthrough, mp_dup, mp_zip_issue and operator op_ds_fetch, and a sparse-attention study's kv_burst.sv (written six times before this cell)"
+  ],
+  "notes": [
+    "not PULP axi_burst_splitter, which turns bursts into single beats",
+    "beat-aligned addresses and whole beats only; an unaligned or byte-granular read (what PULP iDMA's legalizer handles) is out of scope",
+    "cpl is the caller's: typically the last response beat of a request; one pulse per cycle at most"
+  ],
+  "measured": [
+    {
+      "point": {
+        "ADDR_W": 64,
+        "LEN_W": 16,
+        "BEAT_BYTES": 32,
+        "PAGE_BYTES": 4096,
+        "MAX_BURST": 64,
+        "MAX_OUT": 4
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 125,
+      "lut_as_logic": 125,
+      "lut_as_memory": 0,
+      "ff": 83,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 11,
+      "wns_ns": 1.036,
+      "logic_levels": 13,
+      "fmax_est_mhz": 435.3,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "a45d73410a04f3c2f97175d5a44275413fc02e839a570875d058a79e3c17932a",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_burst_cut.sv"
+        ],
+        "params": {
+          "ADDR_W": 64,
+          "LEN_W": 16,
+          "BEAT_BYTES": 32,
+          "PAGE_BYTES": 4096,
+          "MAX_BURST": 64,
+          "MAX_OUT": 4
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 2f2724a3b2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "2daf58f89b88814a7c1bc56a6bb5363d354bd8984623ff1f9fb9204ca938aee2",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 2f2724a3b2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "stale": "measured on the sources of commit 2f2724a3b2; the sources it measured have changed since (found 2026-11-25). Not re-measured yet: re-measure under a vendor slot: python -m agentsparse.harness.lib.measure asp_burst_cut --set ADDR_W=64 --set LEN_W=16 --set BEAT_BYTES=32 --set PAGE_BYTES=4096 --set MAX_BURST=64 --set MAX_OUT=4 --steps vivado --clk-mhz 300 --write",
+      "method_changed": {
+        "since": "2f2724a3b2",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_burst_cut --set ADDR_W=64 --set LEN_W=16 --set BEAT_BYTES=32 --set PAGE_BYTES=4096 --set MAX_BURST=64 --set MAX_OUT=4 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "ADDR_W": 64,
+        "LEN_W": 16,
+        "BEAT_BYTES": 32,
+        "PAGE_BYTES": 4096,
+        "MAX_BURST": 64,
+        "MAX_OUT": 4
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 98.45874,
+      "cells": 809,
+      "worst_slack_ps": 2196.78,
+      "tns_ps": 0.0,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "a45d73410a04f3c2f97175d5a44275413fc02e839a570875d058a79e3c17932a",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_burst_cut.sv"
+        ],
+        "params": {
+          "ADDR_W": 64,
+          "LEN_W": 16,
+          "BEAT_BYTES": 32,
+          "PAGE_BYTES": 4096,
+          "MAX_BURST": 64,
+          "MAX_OUT": 4
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 2f2724a3b2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 2f2724a3b2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "stale": "measured on the sources of commit 2f2724a3b2; the sources it measured have changed since (found 2026-11-25). Not re-measured yet: re-measure under a vendor slot: python -m agentsparse.harness.lib.measure asp_burst_cut --set ADDR_W=64 --set LEN_W=16 --set BEAT_BYTES=32 --set PAGE_BYTES=4096 --set MAX_BURST=64 --set MAX_OUT=4 --steps asap7 --clk-mhz 300 --write",
+      "method_changed": {
+        "since": "2f2724a3b2",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_burst_cut --set ADDR_W=64 --set LEN_W=16 --set BEAT_BYTES=32 --set PAGE_BYTES=4096 --set MAX_BURST=64 --set MAX_OUT=4 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "ADDR_W": 33,
+        "LEN_W": 12,
+        "BEAT_BYTES": 64,
+        "PAGE_BYTES": 4096,
+        "MAX_BURST": 16,
+        "MAX_OUT": 7
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 85,
+      "lut_as_logic": 85,
+      "lut_as_memory": 0,
+      "ff": 48,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 7,
+      "wns_ns": 1.259,
+      "logic_levels": 8,
+      "fmax_est_mhz": 482.1,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "a45d73410a04f3c2f97175d5a44275413fc02e839a570875d058a79e3c17932a",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_burst_cut.sv"
+        ],
+        "params": {
+          "ADDR_W": 33,
+          "LEN_W": 12,
+          "BEAT_BYTES": 64,
+          "PAGE_BYTES": 4096,
+          "MAX_BURST": 16,
+          "MAX_OUT": 7
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 2f2724a3b2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "2daf58f89b88814a7c1bc56a6bb5363d354bd8984623ff1f9fb9204ca938aee2",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 2f2724a3b2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "stale": "measured on the sources of commit 2f2724a3b2; the sources it measured have changed since (found 2026-11-25). Not re-measured yet: re-measure under a vendor slot: python -m agentsparse.harness.lib.measure asp_burst_cut --set ADDR_W=33 --set LEN_W=12 --set BEAT_BYTES=64 --set PAGE_BYTES=4096 --set MAX_BURST=16 --set MAX_OUT=7 --steps vivado --clk-mhz 300 --write",
+      "method_changed": {
+        "since": "2f2724a3b2",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_burst_cut --set ADDR_W=33 --set LEN_W=12 --set BEAT_BYTES=64 --set PAGE_BYTES=4096 --set MAX_BURST=16 --set MAX_OUT=7 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "ADDR_W": 33,
+        "LEN_W": 12,
+        "BEAT_BYTES": 64,
+        "PAGE_BYTES": 4096,
+        "MAX_BURST": 16,
+        "MAX_OUT": 7
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 60.11334,
+      "cells": 489,
+      "worst_slack_ps": 2697.76,
+      "tns_ps": 0.0,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "a45d73410a04f3c2f97175d5a44275413fc02e839a570875d058a79e3c17932a",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_burst_cut.sv"
+        ],
+        "params": {
+          "ADDR_W": 33,
+          "LEN_W": 12,
+          "BEAT_BYTES": 64,
+          "PAGE_BYTES": 4096,
+          "MAX_BURST": 16,
+          "MAX_OUT": 7
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 2f2724a3b2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 2f2724a3b2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "stale": "measured on the sources of commit 2f2724a3b2; the sources it measured have changed since (found 2026-11-25). Not re-measured yet: re-measure under a vendor slot: python -m agentsparse.harness.lib.measure asp_burst_cut --set ADDR_W=33 --set LEN_W=12 --set BEAT_BYTES=64 --set PAGE_BYTES=4096 --set MAX_BURST=16 --set MAX_OUT=7 --steps asap7 --clk-mhz 300 --write",
+      "method_changed": {
+        "since": "2f2724a3b2",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_burst_cut --set ADDR_W=33 --set LEN_W=12 --set BEAT_BYTES=64 --set PAGE_BYTES=4096 --set MAX_BURST=16 --set MAX_OUT=7 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "ADDR_W": 64,
+        "LEN_W": 16,
+        "BEAT_BYTES": 32,
+        "PAGE_BYTES": 4096,
+        "MAX_BURST": 64,
+        "MAX_OUT": 4
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 160,
+      "ff": 83,
+      "carry": 24,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "7a2cea5a71b2ed266982e7e6b3731e9ca160382d7e68397a84400fc57a9a325f",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_burst_cut.sv"
+        ],
+        "params": {
+          "ADDR_W": 64,
+          "LEN_W": 16,
+          "BEAT_BYTES": 32,
+          "PAGE_BYTES": 4096,
+          "MAX_BURST": 64,
+          "MAX_OUT": 4
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    },
+    {
+      "point": {
+        "ADDR_W": 33,
+        "LEN_W": 12,
+        "BEAT_BYTES": 64,
+        "PAGE_BYTES": 4096,
+        "MAX_BURST": 16,
+        "MAX_OUT": 7
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 83,
+      "ff": 48,
+      "carry": 14,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "7a2cea5a71b2ed266982e7e6b3731e9ca160382d7e68397a84400fc57a9a325f",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_burst_cut.sv"
+        ],
+        "params": {
+          "ADDR_W": 33,
+          "LEN_W": 12,
+          "BEAT_BYTES": 64,
+          "PAGE_BYTES": 4096,
+          "MAX_BURST": 16,
+          "MAX_OUT": 7
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ],
+  "mutation": {
+    "module": "asp_burst_cut",
+    "point": {
+      "ADDR_W": 20,
+      "LEN_W": 9,
+      "BEAT_BYTES": 4,
+      "PAGE_BYTES": 64,
+      "MAX_BURST": 3,
+      "MAX_OUT": 2
+    },
+    "sampled": 40,
+    "killed": 22,
+    "survived": 12,
+    "invalid": 6,
+    "survivors": [
+      "rtl/asp_burst_cut.sv:53 [const] `1` -> `2`",
+      "rtl/asp_burst_cut.sv:104 [logic] `||` -> `&&`",
+      "rtl/asp_burst_cut.sv:53 [const] `1` -> `0`",
+      "rtl/asp_burst_cut.sv:104 [const] `1` -> `0`",
+      "rtl/asp_burst_cut.sv:94 [const] `'0` -> `'1`",
+      "rtl/asp_burst_cut.sv:67 [rel] `>` -> `>=`",
+      "rtl/asp_burst_cut.sv:104 [const] `2` -> `1`",
+      "rtl/asp_burst_cut.sv:104 [const] `1` -> `2`",
+      "rtl/asp_burst_cut.sv:104 [rel] `<` -> `<=`",
+      "rtl/asp_burst_cut.sv:104 [stuck] `MAX_BURST < 1 || MAX_OUT < 1 || PAGE_BYTES < 2 * BEAT_BYTES` -> `1'b0`",
+      "rtl/asp_burst_cut.sv:54 [rel] `>` -> `>=`",
+      "rtl/asp_burst_cut.sv:104 [const] `1` -> `2`"
+    ],
+    "engine": "agentsparse.verify.mutate (asp mutate's operators)",
+    "seed": 1,
+    "design": {
+      "sources_sha256": "c5a93336ef0d312ba2aa25a1cf147c1b7f84c54d219630c46600167fc839c5f4",
+      "digest_of": "the files byte for byte (survivors name lines)",
+      "files": [
+        "agentsparse/flow/tb.py",
+        "agentsparse/verify/mutate.py",
+        "agentsparse/verify/props/asp_prove_reset.sv",
+        "agentsparse/verify/props/asp_prove_rst_ni.sv",
+        "agentsparse/verify/props/asp_stream_in_chk.sv",
+        "agentsparse/verify/props/asp_stream_order_chk.sv",
+        "agentsparse/verify/props/asp_stream_out_chk.sv",
+        "cocotb_run.py",
+        "fv/asp_burst_cut_props.sv",
+        "model/asp_burst_cut.py",
+        "monitor.py",
+        "mutate_lib.py",
+        "protocol.py",
+        "rtl/asp_burst_cut.sv",
+        "tb/asp_burst_cut/test_asp_burst_cut.py"
+      ],
+      "params": {
+        "ADDR_W": 20,
+        "LEN_W": 9,
+        "BEAT_BYTES": 4,
+        "PAGE_BYTES": 64,
+        "MAX_BURST": 3,
+        "MAX_OUT": 2
+      }
+    },
+    "argued": "survivors argued: 9 on the parameter guard; `n > MAX_BURST` -> `>=` and `n > to_page` -> `>=` assign the same value when equal (equivalent) Re-run 2026-11-25 (the record's identity now covers the property files, bench helpers and mutant engine): the same counts and survivors",
+    "initial_state": "re-run on 2026-11-23 at the same point and draw: random registers and random stream payload (the default since 2026-11-23) 22 killed / 12 survived; random registers, held inputs 22 / 12; zero start 22 / 12",
+    "rerun": "re-run 2026-11-27 (the bench helpers in flow/tb.py and the mutant engine changed): the same counts; re-run 2026-11-27 after the report fold refused calls that disagree (flow/tb.py changed): the same counts and survivors; re-run 2026-11-27 after the report fold took declared folds and NaN-equal values (flow/tb.py changed): the same counts and survivors; re-run 2026-11-27 after the declared folds gained max and min (flow/tb.py changed): the same counts and survivors; re-run 2026-11-27 after the mutation record gained its module (verify/mutate.py changed): the same counts and survivors; re-run 2026-11-27 after each run's mutant list became its own (verify/mutate.py changed): the same counts and survivors; re-run 2026-11-28 after comment-only edits to measured sources (verify/mutate.py; the cell's own sources where edited): the same counts and survivors; re-run 2026-11-29 after a change to verify/mutate.py that adds a keyword to its run() (the point a role runs at), not to the mutant operators: the same counts and survivors; comments reworded for the public release (no code change)"
+  }
+}

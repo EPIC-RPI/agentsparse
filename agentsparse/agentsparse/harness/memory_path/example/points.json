@@ -1,0 +1,197 @@
+[
+ {
+  "unit": "mp_passthrough",
+  "point": {
+   "beats": 65536
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_passthrough",
+  "point": {
+   "beats": 8192,
+   "seed": 1
+  },
+  "mode": "drain"
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "contiguous",
+   "n": 4096,
+   "block_beats": 4
+  },
+  "mode": "sink",
+  "with_baseline": true
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "contiguous",
+   "n": 4096,
+   "block_beats": 4
+  },
+  "mode": "drain"
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "strided",
+   "n": 4096,
+   "block_beats": 4,
+   "stride": 2
+  },
+  "mode": "sink",
+  "with_baseline": true
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "strided",
+   "n": 4096,
+   "block_beats": 4,
+   "stride": 2
+  },
+  "mode": "drain"
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "scattered",
+   "n": 4096,
+   "block_beats": 4,
+   "seed": 1
+  },
+  "mode": "sink",
+  "with_baseline": true
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "scattered",
+   "n": 4096,
+   "block_beats": 4,
+   "seed": 1
+  },
+  "mode": "drain"
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "scattered",
+   "n": 4096,
+   "block_beats": 4,
+   "seed": 2
+  },
+  "mode": "sink",
+  "with_baseline": true
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "scattered",
+   "n": 4096,
+   "block_beats": 4,
+   "seed": 2
+  },
+  "mode": "drain"
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "scattered",
+   "n": 4096,
+   "block_beats": 4,
+   "seed": 3
+  },
+  "mode": "sink",
+  "with_baseline": true
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "scattered",
+   "n": 4096,
+   "block_beats": 4,
+   "seed": 3
+  },
+  "mode": "drain"
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "runs",
+   "n": 4096,
+   "block_beats": 4,
+   "seed": 4
+  },
+  "mode": "sink",
+  "with_baseline": true
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "runs",
+   "n": 4096,
+   "block_beats": 4,
+   "seed": 4
+  },
+  "mode": "drain"
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "runs",
+   "n": 4096,
+   "block_beats": 4,
+   "seed": 4,
+   "coalesce": false
+  },
+  "mode": "sink",
+  "with_baseline": true
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "scattered",
+   "n": 4096,
+   "block_beats": 1,
+   "seed": 5
+  },
+  "mode": "sink",
+  "with_baseline": true
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "scattered",
+   "n": 4096,
+   "block_beats": 16,
+   "seed": 6
+  },
+  "mode": "sink",
+  "with_baseline": true
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "scattered",
+   "n": 4096,
+   "block_beats": 16,
+   "seed": 6
+  },
+  "mode": "drain"
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "scattered",
+   "n": 1024,
+   "block_beats": 4,
+   "seed": 7
+  },
+  "mode": "throttled",
+  "throttle": 2863311530,
+  "with_baseline": true
+ }
+]

@@ -1,0 +1,42 @@
+{
+ "schema_version": 1,
+ "_note": "trimmed copy of a tmi eval result document (results, injector and _run_meta blocks removed): docs/results/topk-down-proj-tinyllama/float/baseline.json",
+ "record": {
+  "link": "accuracy",
+  "tier": "eval",
+  "estimated": false,
+  "ok": true,
+  "role": "baseline",
+  "variant": "baseline",
+  "params": {},
+  "workload": "TinyLlama/TinyLlama-1.1B-Chat-v1.0:wikitext:limit=8.0:max_length=2048",
+  "metrics": {
+   "wikitext_word_perplexity": {
+    "value": 14.813305588826724,
+    "unit": "1"
+   },
+   "ppl": {
+    "value": 14.813305588826724,
+    "unit": "ppl"
+   },
+   "wikitext_byte_perplexity": {
+    "value": 1.6833509380516238,
+    "unit": "1"
+   },
+   "wikitext_bits_per_byte": {
+    "value": 0.7513359751276115,
+    "unit": "1"
+   }
+  },
+  "tools": {
+   "torch_model_injector": "0.2.0.dev0",
+   "torch": "2.14.0+cu130",
+   "transformers": "5.16.1",
+   "lm_eval": "0.4.13"
+  },
+  "artifacts": [
+   "/work/torch-model-injector/docs/results/topk-down-proj-tinyllama/float/baseline.json"
+  ],
+  "note": "floating-point dense model"
+ }
+}

@@ -1,0 +1,90 @@
+# Landing spot: the measured U280 HBM port (the reference spot).
+# Its coefficients are the calibrated hbm_pricing profile axi3_hbm_pc_256; tests check that
+# the two agree and that `--spot u280_hbm_port` reproduces request_pricing exactly.
+name = "u280_hbm_port"
+title = "The group's U280 HBM2 pseudo-channel port, as measured"
+status = "reference"
+what = """
+The place the memory-path harness actually runs: a hand-written AXI3 read master on one HBM2
+pseudo-channel of the Alveo U280, 256-bit beats at the 300 MHz kernel clock, bursts of at
+most 16 beats, behind the Vitis platform's HBM memory subsystem. Projecting here is the
+harness's own request-pricing model; it is the reference every provisional spot is read
+against.
+"""
+placement = "P1 of memory_controller.md §1: port side, outside the hard controller (kernel m_axi -> HMSS SmartConnect -> HBM hard IP)."
+scope = "one HBM2 pseudo-channel port, one unit instance"
+harness = "memory-path"
+profile = "docs/landing-spots/profiles/memory_controller.md"
+# request_bytes is an upper limit: a shorter request moves only its own bytes
+request_bytes_kind = "max"
+ordering = "Per-tag in order; the hard IP returns everything in arrival order at the controller whatever the AXI ID (memory_controller.md §3, PG276)."
+backpressure = "The consumer may stall (out_ready); the memory model waits. The unit must not refuse responses it asked for (credits)."
+not_modelled = [
+  "writes and read/write turnaround (sink mode is read-only; drain mode on the card is 1.24-1.59x slower than simulation, memory_controller.md §6 row 7)",
+  "bank conflicts between streams a multiple of 16 KiB apart (4 streams lose 5.7-5.8 %, memory_controller.md §4a); use the axi3_hbm_pc_256_banks profile for locality",
+  "refresh and ECC scrubbing beyond the fitted 2 % residual (memory_controller.md §6 row 8)",
+]
+
+[coefficients.clock_mhz]
+value = 300
+unit = "MHz"
+status = "measured"
+source = "memory_controller.md §4a (kernel clock 300 MHz, platform default, UG1120 [D]; the card [M]); estimators/hbm_pricing.py axi3_hbm_pc_256"
+doc = "kernel clock the unit and the AXI master run at"
+
+[coefficients.request_bytes]
+value = 512
+unit = "bytes"
+status = "documented"
+source = "memory_controller.md §3 (ARLEN[3:0]: at most 16 beats; maximum burst 512 bytes, PG310 [D])"
+doc = "one harness request is one AXI burst of at most 16 x 32 B"
+
+[coefficients.bandwidth]
+value = 32
+unit = "B/cycle"
+status = "documented"
+source = "memory_controller.md §4a (peak at the harness port: 32 B x 300 MHz = 9.6 GB/s [I]; 256-bit beats only, §3 [D])"
+doc = "one 32 B beat per kernel cycle (the port bound)"
+
+[coefficients.latency]
+value = 86
+unit = "cycles"
+status = "measured"
+source = "memory_controller.md §4a (group's card: 86 cycles = 287 ns round trip, fitted [M]; hbm_pricing.py: 17 bursts x 2.76 beats over one round trip = 0.545 beats/cycle)"
+doc = "round trip of one burst, fitted on the run-length sweep"
+measure = "card: latency histogram of a single-request stream (harness counters)"
+
+[coefficients.in_flight]
+value = 17
+unit = "count"
+status = "measured"
+source = "memory_controller.md §4a (outstanding on the group's card: 17 read bursts, occ_max 17 at every credit depth [M]); the origin of the 17 is open (§8 q1)"
+doc = "bursts the platform keeps outstanding"
+
+[coefficients.residual]
+value = 0.02
+unit = "fraction"
+status = "measured"
+source = "memory_controller.md §6 row 8 (the pricing profile keeps a 2 % residual for page/refresh effects); estimators/hbm_pricing.py axi3_hbm_pc_256 residual, fitted"
+doc = "DRAM page and refresh effects, fitted"
+
+[[difference]]
+topic = "Interface variant"
+harness = "hand-written AXI3 master, 256-bit, bursts <= 16 beats"
+spot = "the same port"
+consequence = "A Vitis m_axi unit prices requests differently (profile vitis_maxi_512); this spot reproduces only the axi3_hbm_pc_256 profile."
+source = "estimators/hbm_pricing.py (two calibrated profiles); memory_controller.md §6"
+
+[[difference]]
+topic = "Writes"
+harness = "sink mode is read-only"
+spot = "the card in drain mode"
+consequence = "A unit that writes is 1.24-1.59x slower on the card than in simulation; this spot does not price writes."
+source = "memory_controller.md §6 row 7 [M]"
+
+[[difference]]
+topic = "Bank model"
+harness = "no bank model in the default preset"
+spot = "R(27:14) BG1(13) BA(12:11) CA(10:6) BG0(5) as deployed"
+consequence = "Streams a multiple of 16 KiB apart lose up to 5.8 %; state the job's stream layout or use the bank-aware profile."
+source = "memory_controller.md §3, §4a, §6 row 6 [C, M]"

@@ -1,0 +1,15 @@
+[study]
+name       = "hwdoc-fixture"
+visibility = "open"
+flavor     = "rtl"
+top        = "fx_top"
+package    = "0.2.0.dev0"
+
+[target]
+clk_mhz = 300
+part    = "site"
+asic    = "none"
+
+[harness]
+name     = "none"
+baseline = "none"

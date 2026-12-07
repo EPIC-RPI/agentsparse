@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evidence record",
+  "description": "One number-bearing observation of a study (docs/contracts/results.md, version 1.0). One record per line of results/records.jsonl.",
+  "type": "object",
+  "required": [
+    "schema", "id", "ts", "study", "visibility", "unit", "role", "params", "harness",
+    "link", "tier", "estimated", "ok", "metrics", "tools", "source"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": 1},
+    "id": {"type": "string", "pattern": "^[0-9]{8}T[0-9]{6}-[0-9a-f]{4,}$"},
+    "ts": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:?[0-9]{2})$"
+    },
+    "study": {"type": "string", "minLength": 1},
+    "visibility": {"enum": ["open", "private"]},
+    "unit": {"type": "string", "minLength": 1},
+    "variant": {"type": "string"},
+    "role": {"enum": ["candidate", "baseline"]},
+    "params": {"type": "object"},
+    "harness": {"type": "string", "minLength": 1},
+    "workload": {"type": "string"},
+    "link": {"enum": ["function", "accuracy", "cost", "behaviour", "projection"]},
+    "tier": {
+      "enum": [
+        "model", "est_fpga", "est_hls", "sim_rtl", "sim_c", "cosim", "synth_fpga", "route_fpga", "sim_gate",
+        "formal", "synth_asic", "route_asic", "fpga", "eval", "projection"
+      ]
+    },
+    "estimated": {"type": "boolean"},
+    "ok": {"type": "boolean"},
+    "metrics": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["value", "unit"],
+        "additionalProperties": false,
+        "properties": {
+          "value": {"type": ["number", "boolean"]},
+          "unit": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "tools": {"type": "object", "additionalProperties": {"type": "string"}},
+    "source": {
+      "type": "object",
+      "required": ["commit", "dirty", "package"],
+      "additionalProperties": false,
+      "properties": {
+        "commit": {"type": ["string", "null"]},
+        "dirty": {"type": ["boolean", "null"]},
+        "package": {"type": "string"},
+        "package_sources": {
+          "type": "object",
+          "propertyNames": {"type": "string", "minLength": 1},
+          "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{8,64}$"}
+        }
+      }
+    },
+    "artifacts": {"type": "array", "items": {"type": "string"}},
+    "note": {"type": "string"}
+  }
+}

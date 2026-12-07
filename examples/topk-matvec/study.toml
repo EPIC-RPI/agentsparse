@@ -1,0 +1,35 @@
+# The one description of this study (contract docs/contracts/study.md in the agentsparse
+# package). `asp new` fills [study] and [harness]; edit the rest by hand.
+
+[study]
+name       = "topk-matvec"
+visibility = "open"            # or "private"
+flavor     = "rtl"             # or "hls"
+top        = "topk_matvec"
+package    = "0.2.0.dev0"      # package version the study was last run against
+# framework     = "<commit>"   # optional: pins the records to one framework commit
+# framework_pin = "warn"       # with framework: keep records off the pin, marked
+
+[target]
+clk_mhz = 300
+part    = "site"               # FPGA part from the site config, or an explicit part
+asic    = "asap7"              # or "none"
+
+[harness]
+name     = "none"              # "memory-path", "stream", "operator", "mem-ctrl", "replay", "none"
+baseline = "none"              # baseline unit in that harness
+
+[style]
+max_module_statements = 120    # S10 ceiling in statements (hardware-style 1.4; 200 structural)
+waivers = []                   # none: every module meets the style contract
+
+[baseline]                     # the dense baseline is a point of this unit (contract assumption 5)
+params  = {DENSE = 1, K = "@N_IN"}   # selector replaced by an index counter, every column read
+variant = "dense"
+
+[[negative_control]]           # a planted fault the checks must catch (docs/verification.md)
+variant = "mutant-count8"
+why     = "an 8-bit cols_read counter wraps after 255 columns: the top bench's counter check must fail where a job reads 256 or more columns between resets (asp regress --through sim_rtl --set COUNT_W=8 --variant mutant-count8)"
+params  = { COUNT_W = 8 }
+
+# The package's docs/contracts/study.md lists every section and key.

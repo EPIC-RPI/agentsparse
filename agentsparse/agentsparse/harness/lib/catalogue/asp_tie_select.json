@@ -1,0 +1,466 @@
+{
+  "name": "asp_tie_select",
+  "kind": "own",
+  "category": "top-k",
+  "function": "Stream filter keeping elements above thr and the first take elements equal to thr, in arrival order (second pass of a histogram top-k; ties to the earlier element)",
+  "keywords": [
+    "top-k",
+    "topk",
+    "select",
+    "filter",
+    "ties",
+    "threshold",
+    "keep",
+    "stream"
+  ],
+  "handshake": "valid/ready in and out, one output register: in_ready = (!out_valid || out_ready) && !load; load (pulse, between frames) sets thr and take",
+  "latency": "1 cycle (an element accepted in cycle t is offered from t+1); one element per cycle; the input stalls only while the output register is held",
+  "throughput": "1 element per cycle",
+  "reset": "synchronous active-low rst_n (output register empty, thr and take 0)",
+  "source": {
+    "file": "rtl/asp_tie_select.sv",
+    "license": "Apache-2.0",
+    "golden": "model/asp_tie_select.py"
+  },
+  "origin": {
+    "by": "ours",
+    "license": "Apache-2.0"
+  },
+  "parameters": [
+    {
+      "name": "MAG_W",
+      "type": "int unsigned",
+      "default": "4"
+    },
+    {
+      "name": "CNT_W",
+      "type": "int unsigned",
+      "default": "8"
+    },
+    {
+      "name": "DW",
+      "type": "int unsigned",
+      "default": "8"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "rst_n",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "load",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "thr",
+      "dir": "input",
+      "type": "logic [MAG_W-1:0]"
+    },
+    {
+      "name": "take",
+      "dir": "input",
+      "type": "logic [CNT_W-1:0]"
+    },
+    {
+      "name": "in_valid",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "in_ready",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "in_mag",
+      "dir": "input",
+      "type": "logic [MAG_W-1:0]"
+    },
+    {
+      "name": "in_data",
+      "dir": "input",
+      "type": "logic [ DW-1:0]"
+    },
+    {
+      "name": "out_valid",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "out_ready",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "out_data",
+      "dir": "output",
+      "type": "logic [DW-1:0]"
+    }
+  ],
+  "bench": "tb/asp_tie_select/test_asp_tie_select.py",
+  "tested": [
+    {
+      "point": {
+        "MAG_W": 4,
+        "CNT_W": 8,
+        "DW": 8
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "MAG_W": 1,
+        "CNT_W": 2,
+        "DW": 1
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "MAG_W": 7,
+        "CNT_W": 6,
+        "DW": 13
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    }
+  ],
+  "formal": {
+    "tool": "asp prove: SymbiYosys, abc pdr (proof), cover task, abc bmc3 fallback",
+    "file": "fv/asp_tie_select_props.sv",
+    "points": [
+      {
+        "MAG_W": 2,
+        "CNT_W": 2,
+        "DW": 3
+      },
+      {
+        "MAG_W": 1,
+        "CNT_W": 1,
+        "DW": 1
+      }
+    ],
+    "properties": "valid/ready contract on both streams; the keep decision equals the contract's (above thr kept, ties kept while fewer than take since load, below dropped) from the checker's own copies of thr/take/ties; a kept element is the next out, unchanged; nothing out that was not kept; no element accepted during load; resets mid-stream",
+    "result": "proven at both points (abc pdr, 0.5-0.6 s each; every cover statement reached); a planted bug gives a counterexample (asp_burst_cut: page cut removed; asp_tie_select: tie budget ignored)"
+  },
+  "replaces": [
+    "the keep decision of operator harness topk_matvec/hw/rtl/tkm_select.sv (a buffer walker there)"
+  ],
+  "notes": [
+    "with asp_histogram and asp_kth_scan: exactly the k largest magnitudes of a frame, ties to the earlier element (model/asp_tie_select.py::top_k)"
+  ],
+  "measured": [
+    {
+      "point": {
+        "MAG_W": 4,
+        "CNT_W": 8,
+        "DW": 8
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 20,
+      "lut_as_logic": 20,
+      "lut_as_memory": 0,
+      "ff": 21,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 0,
+      "wns_ns": 2.221,
+      "logic_levels": 3,
+      "fmax_est_mhz": 899.0,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "cc0fe4b28343dd493054c733140f9e6004a87ff0ecb62d34a508b89f7a5637b5",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_tie_select.sv"
+        ],
+        "params": {
+          "MAG_W": 4,
+          "CNT_W": 8,
+          "DW": 8
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 2f2724a3b2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "2daf58f89b88814a7c1bc56a6bb5363d354bd8984623ff1f9fb9204ca938aee2",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 2f2724a3b2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "2f2724a3b2",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_tie_select --set MAG_W=4 --set CNT_W=8 --set DW=8 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "MAG_W": 4,
+        "CNT_W": 8,
+        "DW": 8
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 19.21644,
+      "cells": 158,
+      "worst_slack_ps": 3023.77,
+      "tns_ps": 0.0,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "cc0fe4b28343dd493054c733140f9e6004a87ff0ecb62d34a508b89f7a5637b5",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_tie_select.sv"
+        ],
+        "params": {
+          "MAG_W": 4,
+          "CNT_W": 8,
+          "DW": 8
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 2f2724a3b2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 2f2724a3b2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "2f2724a3b2",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_tie_select --set MAG_W=4 --set CNT_W=8 --set DW=8 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "MAG_W": 7,
+        "CNT_W": 6,
+        "DW": 13
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 21,
+      "lut_as_logic": 21,
+      "lut_as_memory": 0,
+      "ff": 27,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 1,
+      "wns_ns": 2.211,
+      "logic_levels": 3,
+      "fmax_est_mhz": 891.0,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "cc0fe4b28343dd493054c733140f9e6004a87ff0ecb62d34a508b89f7a5637b5",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_tie_select.sv"
+        ],
+        "params": {
+          "MAG_W": 7,
+          "CNT_W": 6,
+          "DW": 13
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 2f2724a3b2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "2daf58f89b88814a7c1bc56a6bb5363d354bd8984623ff1f9fb9204ca938aee2",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 2f2724a3b2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "2f2724a3b2",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_tie_select --set MAG_W=7 --set CNT_W=6 --set DW=13 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "MAG_W": 7,
+        "CNT_W": 6,
+        "DW": 13
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 24.17364,
+      "cells": 193,
+      "worst_slack_ps": 3026.35,
+      "tns_ps": 0.0,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "cc0fe4b28343dd493054c733140f9e6004a87ff0ecb62d34a508b89f7a5637b5",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_tie_select.sv"
+        ],
+        "params": {
+          "MAG_W": 7,
+          "CNT_W": 6,
+          "DW": 13
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 2f2724a3b2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 2f2724a3b2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "2f2724a3b2",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_tie_select --set MAG_W=7 --set CNT_W=6 --set DW=13 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "MAG_W": 4,
+        "CNT_W": 8,
+        "DW": 8
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 18,
+      "ff": 21,
+      "carry": 2,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "cc0fe4b28343dd493054c733140f9e6004a87ff0ecb62d34a508b89f7a5637b5",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_tie_select.sv"
+        ],
+        "params": {
+          "MAG_W": 4,
+          "CNT_W": 8,
+          "DW": 8
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    },
+    {
+      "point": {
+        "MAG_W": 7,
+        "CNT_W": 6,
+        "DW": 13
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 20,
+      "ff": 27,
+      "carry": 3,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "cc0fe4b28343dd493054c733140f9e6004a87ff0ecb62d34a508b89f7a5637b5",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_tie_select.sv"
+        ],
+        "params": {
+          "MAG_W": 7,
+          "CNT_W": 6,
+          "DW": 13
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ],
+  "mutation": {
+    "module": "asp_tie_select",
+    "point": {
+      "MAG_W": 4,
+      "CNT_W": 8,
+      "DW": 8
+    },
+    "sampled": 35,
+    "killed": 34,
+    "survived": 0,
+    "invalid": 1,
+    "survivors": [],
+    "engine": "agentsparse.verify.mutate (asp mutate's operators)",
+    "seed": 1,
+    "design": {
+      "sources_sha256": "5044e0955c5a5cdc9ab9bcf4481f6b41cc61c363db8f54db1d49779a018e6963",
+      "digest_of": "the files byte for byte (survivors name lines)",
+      "files": [
+        "agentsparse/flow/tb.py",
+        "agentsparse/verify/mutate.py",
+        "agentsparse/verify/props/asp_prove_reset.sv",
+        "agentsparse/verify/props/asp_prove_rst_ni.sv",
+        "agentsparse/verify/props/asp_stream_in_chk.sv",
+        "agentsparse/verify/props/asp_stream_order_chk.sv",
+        "agentsparse/verify/props/asp_stream_out_chk.sv",
+        "cocotb_run.py",
+        "fv/asp_tie_select_props.sv",
+        "model/asp_tie_select.py",
+        "monitor.py",
+        "mutate_lib.py",
+        "protocol.py",
+        "rtl/asp_tie_select.sv",
+        "tb/asp_tie_select/test_asp_tie_select.py"
+      ],
+      "params": {
+        "MAG_W": 4,
+        "CNT_W": 8,
+        "DW": 8
+      }
+    },
+    "argued": "no survivor (two survived on the reset values of thr and take until the bench sent a frame before any load; it does now) Re-run 2026-11-25 (the record's identity now covers the property files, bench helpers and mutant engine): the same counts and survivors",
+    "initial_state": "re-run on 2026-11-23 at the same point and draw: random registers and random stream payload (the default since 2026-11-23) 34 killed / 0 survived; random registers, held inputs 34 / 0; zero start 33 / 1",
+    "rerun": "re-run 2026-11-27 (the bench helpers in flow/tb.py and the mutant engine changed): the same counts; re-run 2026-11-27 after the report fold refused calls that disagree (flow/tb.py changed): the same counts and survivors; re-run 2026-11-27 after the report fold took declared folds and NaN-equal values (flow/tb.py changed): the same counts and survivors; re-run 2026-11-27 after the declared folds gained max and min (flow/tb.py changed): the same counts and survivors; re-run 2026-11-27 after the mutation record gained its module (verify/mutate.py changed): the same counts and survivors; re-run 2026-11-27 after each run's mutant list became its own (verify/mutate.py changed): the same counts and survivors; re-run 2026-11-28 after comment-only edits to measured sources (verify/mutate.py; the cell's own sources where edited): the same counts and survivors; re-run 2026-11-29 after a change to verify/mutate.py that adds a keyword to its run() (the point a role runs at), not to the mutant operators: the same counts and survivors; comments reworded for the public release (no code change)"
+  }
+}

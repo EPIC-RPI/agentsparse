@@ -1,0 +1,330 @@
+{
+  "name": "asp_silu",
+  "kind": "own",
+  "category": "arithmetic",
+  "function": "Pipelined SiLU x * sigmoid(x), Q12 in (21 signed bits) -> Q12 out (21 signed bits, never saturates): sigmoid a 256-segment piecewise-linear Q15 table over [-16, 16) with knots up to exactly 1.0, one input a cycle, valid/ready",
+  "keywords": [
+    "silu",
+    "swish",
+    "swiglu",
+    "sigmoid",
+    "activation",
+    "gate",
+    "piecewise linear",
+    "llama mlp",
+    "fixed point",
+    "wide"
+  ],
+  "source": {
+    "file": "rtl/asp_silu.sv",
+    "license": "Apache-2.0",
+    "golden": "model/asp_silu.py"
+  },
+  "origin": {
+    "by": "ours",
+    "license": "Apache-2.0",
+    "based_on": "the method of the vendored fx_silu (fable5_llm, Corey Hahn, MIT): the 256-segment PWL sigmoid over [-16, 16), the Q12/Q15 formats, the interpolation and rounding; the RTL, the table (computed here from the definition) and the golden model are ours, and the knots are not capped and the output not clipped"
+  },
+  "handshake": "valid/ready in and out; the whole pipeline stalls while the output is held (in_ready = !out_valid || out_ready)",
+  "latency": "5 cycles from an accepted input to its output; one input per cycle when the output is not stalled",
+  "throughput": "1 input per cycle when the output is not stalled",
+  "reset": "synchronous active-low rst_n (valid bits only)",
+  "golden": "model/asp_silu.py::silu_w",
+  "parameters": [
+    {
+      "name": "X_W",
+      "type": "int unsigned",
+      "default": "21",
+      "local": "yes"
+    },
+    {
+      "name": "X_F",
+      "type": "int unsigned",
+      "default": "12",
+      "local": "yes"
+    },
+    {
+      "name": "EDGE",
+      "type": "int unsigned",
+      "default": "16",
+      "local": "yes"
+    },
+    {
+      "name": "STAGES",
+      "type": "int unsigned",
+      "default": "5",
+      "local": "yes"
+    },
+    {
+      "name": "KNOT_W",
+      "type": "int unsigned",
+      "default": "17",
+      "local": "yes"
+    },
+    {
+      "name": "IDX_W",
+      "type": "int unsigned",
+      "default": "8",
+      "local": "yes"
+    },
+    {
+      "name": "FRAC_W",
+      "type": "int unsigned",
+      "default": "9",
+      "local": "yes"
+    },
+    {
+      "name": "SIG_F",
+      "type": "int unsigned",
+      "default": "15",
+      "local": "yes"
+    },
+    {
+      "name": "U_W",
+      "type": "int unsigned",
+      "default": "IDX_W + FRAC_W",
+      "local": "yes"
+    },
+    {
+      "name": "T_W",
+      "type": "int unsigned",
+      "default": "KNOT_W + FRAC_W",
+      "local": "yes"
+    },
+    {
+      "name": "M_W",
+      "type": "int unsigned",
+      "default": "X_W + KNOT_W + 1",
+      "local": "yes"
+    },
+    {
+      "name": "X_HI",
+      "type": "logic signed [X_W-1:0]",
+      "default": "X_W'((EDGE << X_F) - 1)",
+      "local": "yes"
+    },
+    {
+      "name": "X_LO",
+      "type": "logic signed [X_W-1:0]",
+      "default": "-X_W'(EDGE << X_F)",
+      "local": "yes"
+    },
+    {
+      "name": "TABLE",
+      "type": "logic [(2**IDX_W)*2*KNOT_W-1:0]",
+      "default": "{...256 words...}",
+      "local": "yes",
+      "note": "the 256 knot pairs, written by model/asp_silu.py::table_literal (a in [k*34 +: 17], b in [k*34 + 17 +: 17]); refresh() copies the literal back here, so this note keeps the sheet short"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "rst_n",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "in_valid",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "in_ready",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "in_x",
+      "dir": "input",
+      "type": "logic [X_W-1:0]"
+    },
+    {
+      "name": "out_valid",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "out_ready",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "out_y",
+      "dir": "output",
+      "type": "logic [X_W-1:0]"
+    }
+  ],
+  "bench": "tb/asp_silu/test_asp_silu.py",
+  "tested": [
+    {
+      "point": {
+        "RANGE": "table"
+      },
+      "tier": "sim_rtl (merge tier)",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "RANGE": "full",
+        "IDLE": 0.05,
+        "STALL": 0.05
+      },
+      "tier": "sim_rtl (nightly)",
+      "test": "tests/test_lib_own.py"
+    }
+  ],
+  "formal": {
+    "tool": "asp prove: SymbiYosys, abc pdr (proof), cover task",
+    "file": "fv/asp_silu_props.sv",
+    "points": [
+      {}
+    ],
+    "properties": "both stream contracts (out_y held while stalled); input accepted within 3 cycles with fair sinks; no result lost, duplicated or created, at most 5 in flight; at full rate the result leaves exactly 5 cycles after its input",
+    "result": "proven (abc pdr, 110 s; 5 cover statements reached); values not proven: every one of the 2**21 inputs is simulated instead"
+  },
+  "replaces": [],
+  "notes": [
+    "use instead of fx_silu wherever the gate input can exceed +8 (Llama-3.1-8B: -28.0 to +23.4 measured, values above 8 in 17 of 32 layers); fx_silu stays vendored as it is",
+    "OUTPUT 21 BITS Q12: |silu(x)| <= |x| for x > 0 and silu(x) >= -0.2785, so the 21-bit input range maps into 21 bits without a clip",
+    "the gate product silu(g) * u is not formed inside: u comes in the linear layer's own format (the epilogue's), the datapath's choice; one multiplier after the cell",
+    "error against x / (1 + exp(-x)), every one of the 2**21 inputs (python -m agentsparse.harness.lib.model.asp_silu): at most 1.90 LSB of Q12 (4.6e-4) over the whole range, mean 0.023 LSB; |x| < 8: 1.90; 8 <= |x| < 16: 1.19; |x| >= 16: 0.0074 (silu(x) = x exactly for x >= 16, 0 for x < -16)",
+    "stated bound: 0.5 LSB output rounding + |x| * 4096 * (max |sigmoid''| on the segment / 512 + 1 / 32768) inside the table (interpolation, knot and interpolation rounding), 0.5 LSB + 0.0074 outside; model/test_asp_silu.py checks the measured error under it at every input",
+    "the knot table is TABLE in the RTL, written by model/asp_silu.py::table_literal and compared with it word for word by model/test_asp_silu.py; it maps through asp_rom (registered read, address held while stalled)",
+    "proven (asp prove --library asp_silu): stream contracts, order and count, exact latency at full rate; live in every simulation holding the cell"
+  ],
+  "measured": [
+    {
+      "point": {},
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 557,
+      "lut_as_logic": 557,
+      "lut_as_memory": 0,
+      "ff": 103,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 2,
+      "carry8": 16,
+      "wns_ns": 1.099,
+      "logic_levels": 9,
+      "fmax_est_mhz": 447.6,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "c6d0273896d4e83ef5f4a20852201417770c53aba2cc58633a17fa1b7515a3e4",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_rom.sv",
+          "rtl/asp_silu.sv"
+        ],
+        "params": {},
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 952c4fbd14, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "728dd9a3d7895694ea989fade899b2ac3d205ad444a6f9963d6eefd12ecbb54c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 952c4fbd14, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "952c4fbd14",
+        "changed": [
+          "vivado.py (ooc, find_fmax)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_silu --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {},
+      "tool": "vivado_impl",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 553,
+      "lut_as_logic": 553,
+      "lut_as_memory": 0,
+      "ff": 103,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 2,
+      "carry8": 16,
+      "wns_ns": 0.693,
+      "logic_levels": 8,
+      "route_ok": true,
+      "synth": {
+        "lut": 557,
+        "lut_as_logic": 557,
+        "lut_as_memory": 0,
+        "ff": 103,
+        "bram_tiles": 0,
+        "uram": 0,
+        "dsp": 2,
+        "carry8": 16,
+        "wns_ns": 1.099,
+        "logic_levels": 9
+      },
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "stage": "out-of-context place and route (vivado_ooc.tcl, as asp synth --impl)",
+      "design": {
+        "sources_sha256": "c6d0273896d4e83ef5f4a20852201417770c53aba2cc58633a17fa1b7515a3e4",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_rom.sv",
+          "rtl/asp_silu.sv"
+        ],
+        "params": {},
+        "tool": "vivado_impl",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 952c4fbd14, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "a653ffcd4a4e62aaded2d4cf6078445b6fe2cbed49496f966152fc4bae4b4132",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 952c4fbd14, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "952c4fbd14",
+        "changed": [
+          "vivado.py (ooc)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_silu --steps vivado_impl --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {},
+      "tool": "yosys",
+      "ok": true,
+      "lut": 105,
+      "ff": 131,
+      "carry": 38,
+      "dsp": 2,
+      "bram_tiles": 0.5,
+      "uram": 0,
+      "lut_as_memory": 21,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "c6d0273896d4e83ef5f4a20852201417770c53aba2cc58633a17fa1b7515a3e4",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_rom.sv",
+          "rtl/asp_silu.sv"
+        ],
+        "params": {},
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ],
+  "properties": "fv/asp_silu_props.sv"
+}

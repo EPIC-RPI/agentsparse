@@ -1,0 +1,785 @@
+{
+  "schema_version": 1,
+  "label": "mul_or_bw_kc_K2_CORR0-all-d1e5e3b4",
+  "results": {
+    "wikitext": {
+      "name": "wikitext",
+      "alias": "wikitext",
+      "sample_len": 8,
+      "word_perplexity,none": 15.355964712479494,
+      "word_perplexity_stderr,none": "N/A",
+      "byte_perplexity,none": 1.6950928887260768,
+      "byte_perplexity_stderr,none": "N/A",
+      "bits_per_byte,none": 0.7613643332038701,
+      "bits_per_byte_stderr,none": "N/A"
+    }
+  },
+  "task_info": {
+    "wikitext": {
+      "version": 2.0,
+      "n_samples": {
+        "original": 62,
+        "effective": 8
+      }
+    }
+  },
+  "injector": {
+    "spec": {
+      "policy": "identity",
+      "config": {},
+      "include": [
+        "*mlp.down_proj"
+      ]
+    },
+    "injected_targets": [
+      "model.layers.0.mlp.down_proj",
+      "model.layers.1.mlp.down_proj",
+      "model.layers.10.mlp.down_proj",
+      "model.layers.11.mlp.down_proj",
+      "model.layers.12.mlp.down_proj",
+      "model.layers.13.mlp.down_proj",
+      "model.layers.14.mlp.down_proj",
+      "model.layers.15.mlp.down_proj",
+      "model.layers.16.mlp.down_proj",
+      "model.layers.17.mlp.down_proj",
+      "model.layers.18.mlp.down_proj",
+      "model.layers.19.mlp.down_proj",
+      "model.layers.2.mlp.down_proj",
+      "model.layers.20.mlp.down_proj",
+      "model.layers.21.mlp.down_proj",
+      "model.layers.3.mlp.down_proj",
+      "model.layers.4.mlp.down_proj",
+      "model.layers.5.mlp.down_proj",
+      "model.layers.6.mlp.down_proj",
+      "model.layers.7.mlp.down_proj",
+      "model.layers.8.mlp.down_proj",
+      "model.layers.9.mlp.down_proj"
+    ],
+    "summary": {
+      "targets": 22,
+      "weighting": {
+        "module": "parameters"
+      }
+    },
+    "per_target": {
+      "model.layers.0.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.1.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.2.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.3.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.4.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.5.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.6.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.7.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.8.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.9.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.10.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.11.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.12.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.13.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.14.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.15.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.16.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.17.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.18.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.19.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.20.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      },
+      "model.layers.21.mlp.down_proj": {
+        "policy": "identity",
+        "kind": "module",
+        "config": {},
+        "parameters": 11534336,
+        "stats": {}
+      }
+    },
+    "shared_spec": {
+      "path": "results/eval/f32/all-bw/specs/spec_mul_or_bw_kc_K2_CORR0-d1e5e3b4.json",
+      "sha256": "9ff0ee38cdf2102f8fea650fa9142a93bff4fa405ab0569c4792c2d4e02c1050",
+      "content": {
+        "format": 1,
+        "quant": {
+          "input": {
+            "dtype": "int8",
+            "scheme": "symmetric",
+            "scale": "per_row_absmax"
+          },
+          "weight": {
+            "dtype": "int8",
+            "scheme": "symmetric",
+            "scale": "per_row_absmax"
+          },
+          "law": "div"
+        },
+        "arithmetic": {
+          "cell": "or_kc:mul_or_bw_kc",
+          "params": {
+            "K": 2,
+            "CORR": 0
+          }
+        }
+      },
+      "params_taken": {},
+      "fixed_point": true,
+      "numerics": "input int8 per_row_absmax, weight int8 per_row_absmax, cell or_kc:mul_or_bw_kc[CORR=0,K=2]",
+      "law": "div",
+      "targets": [
+        "model.layers.0.mlp.down_proj",
+        "model.layers.1.mlp.down_proj",
+        "model.layers.2.mlp.down_proj",
+        "model.layers.3.mlp.down_proj",
+        "model.layers.4.mlp.down_proj",
+        "model.layers.5.mlp.down_proj",
+        "model.layers.6.mlp.down_proj",
+        "model.layers.7.mlp.down_proj",
+        "model.layers.8.mlp.down_proj",
+        "model.layers.9.mlp.down_proj",
+        "model.layers.10.mlp.down_proj",
+        "model.layers.11.mlp.down_proj",
+        "model.layers.12.mlp.down_proj",
+        "model.layers.13.mlp.down_proj",
+        "model.layers.14.mlp.down_proj",
+        "model.layers.15.mlp.down_proj",
+        "model.layers.16.mlp.down_proj",
+        "model.layers.17.mlp.down_proj",
+        "model.layers.18.mlp.down_proj",
+        "model.layers.19.mlp.down_proj",
+        "model.layers.20.mlp.down_proj",
+        "model.layers.21.mlp.down_proj"
+      ],
+      "cell_targets": [
+        "model.layers.0.mlp.down_proj",
+        "model.layers.1.mlp.down_proj",
+        "model.layers.2.mlp.down_proj",
+        "model.layers.3.mlp.down_proj",
+        "model.layers.4.mlp.down_proj",
+        "model.layers.5.mlp.down_proj",
+        "model.layers.6.mlp.down_proj",
+        "model.layers.7.mlp.down_proj",
+        "model.layers.8.mlp.down_proj",
+        "model.layers.9.mlp.down_proj",
+        "model.layers.10.mlp.down_proj",
+        "model.layers.11.mlp.down_proj",
+        "model.layers.12.mlp.down_proj",
+        "model.layers.13.mlp.down_proj",
+        "model.layers.14.mlp.down_proj",
+        "model.layers.15.mlp.down_proj",
+        "model.layers.16.mlp.down_proj",
+        "model.layers.17.mlp.down_proj",
+        "model.layers.18.mlp.down_proj",
+        "model.layers.19.mlp.down_proj",
+        "model.layers.20.mlp.down_proj",
+        "model.layers.21.mlp.down_proj"
+      ],
+      "cell_mode": "auto",
+      "unit_targets": [],
+      "check_rows": 2,
+      "cell_netlist": null,
+      "cell_emu": null,
+      "per_target": {
+        "model.layers.0.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.174,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.1.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.203,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.2.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.199,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.3.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.175,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.4.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.188,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.5.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.165,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.6.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.175,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.7.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.152,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.8.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.162,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.9.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.177,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.10.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.195,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.11.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.197,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.12.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.178,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.13.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.176,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.14.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.179,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.15.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.179,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.16.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.16,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.17.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.167,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.18.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.171,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.19.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.175,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.20.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.169,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        },
+        "model.layers.21.mlp.down_proj": {
+          "cell": "or_kc:mul_or_bw_kc[CORR=0,K=2]",
+          "mode": "table",
+          "cell_maps_zero_to_zero": true,
+          "calls": 24,
+          "calls_skipping_zero_inputs": 0,
+          "elapsed_s": 1.193,
+          "checked_rows": 48,
+          "checked_products": 4325376,
+          "weight_source": "quantized from the float weight",
+          "law": "div",
+          "table": {
+            "error_rows": 64,
+            "odd_in_a": false,
+            "error_digits": 1,
+            "max_abs_error": 2
+          }
+        }
+      },
+      "stream_stats": null
+    },
+    "reference_spec": null
+  },
+  "_run_meta": {
+    "model": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "tasks": [
+      "wikitext"
+    ],
+    "limit": 8.0,
+    "device": "cuda:0",
+    "dtype": "bfloat16",
+    "softmax_dtype": "float32",
+    "batch_size": "1",
+    "attn_implementation": "eager",
+    "max_length": 2048,
+    "native_context": 2048,
+    "max_gen_toks": 256,
+    "task_metadata": {
+      "pretrained": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+      "tokenizer": "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
+    },
+    "seeds": {
+      "random_seed": 0,
+      "numpy_random_seed": 1234,
+      "torch_random_seed": 1234,
+      "fewshot_random_seed": 1234
+    },
+    "elapsed_s": 39.1,
+    "timestamp": "2026-12-02T17:36:48-0500",
+    "torch_model_injector": "0.2.0.dev0",
+    "torch_model_injector_commit": null,
+    "torch_model_injector_dirty": null,
+    "torch": "2.14.0+cu130",
+    "transformers": "5.16.1",
+    "lm_eval": "0.4.13",
+    "python": "3.12.14",
+    "host": "unrecorded",
+    "gpu": "NVIDIA RTX A6000",
+    "agentsparse": "0.2.0.dev0+b4b1a75",
+    "agentsparse_at_end": "0.2.0.dev0+b4b1a75"
+  },
+  "record": {
+    "link": "accuracy",
+    "tier": "eval",
+    "estimated": false,
+    "ok": true,
+    "role": "candidate",
+    "variant": "identity+fxp-int8row+or_kc:mul_or_bw_kc[CORR=0,K=2]",
+    "params": {
+      "K": 2,
+      "CORR": 0
+    },
+    "workload": "TinyLlama/TinyLlama-1.1B-Chat-v1.0:wikitext:limit=8.0:max_length=2048:logprob=float32",
+    "metrics": {
+      "wikitext_word_perplexity": {
+        "value": 15.355964712479494,
+        "unit": "1"
+      },
+      "ppl": {
+        "value": 15.355964712479494,
+        "unit": "ppl"
+      },
+      "wikitext_byte_perplexity": {
+        "value": 1.6950928887260768,
+        "unit": "1"
+      },
+      "wikitext_bits_per_byte": {
+        "value": 0.7613643332038701,
+        "unit": "1"
+      }
+    },
+    "tools": {
+      "torch_model_injector": "0.2.0.dev0",
+      "torch": "2.14.0+cu130",
+      "transformers": "5.16.1",
+      "lm_eval": "0.4.13"
+    },
+    "artifacts": [
+      "results/eval/f32/all-bw/specs/spec_mul_or_bw_kc_K2_CORR0-d1e5e3b4.json",
+      "results/eval/f32/all-bw/mul_or_bw_kc_K2_CORR0-all-d1e5e3b4.json"
+    ],
+    "note": "fixed point (input int8 per_row_absmax, weight int8 per_row_absmax, cell or_kc:mul_or_bw_kc[CORR=0,K=2]) on 22 of 22 targets; linear law div (input codes round_half_even(x / s_x), output fl32(acc) * fl32(s_x * s_w)); cell or_kc:mul_or_bw_kc[CORR=0,K=2] on all of them"
+  }
+}

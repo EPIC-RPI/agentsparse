@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project><platform><device><core>
+<kernel name="GridScan">
+<arg name="cfg" addressQualifier="1" id="0" port="m_axi_cfg" size="0x8" offset="0x10" type="void*"/>
+<arg name="src" addressQualifier="1" id="1" port="m_axi_src" size="0x8" offset="0x1c" type="void*"/>
+<arg name="dst" addressQualifier="1" id="2" port="m_axi_dst" size="0x8" offset="0x28" type="void*"/>
+<arg name="hist_lo" addressQualifier="1" id="3" port="m_axi_hist_lo" size="0x8" offset="0x34" type="void*"/>
+<arg name="hist_hi" addressQualifier="1" id="4" port="m_axi_hist_hi" size="0x8" offset="0x40" type="void*"/>
+<arg name="trace" addressQualifier="1" id="5" port="m_axi_trace" size="0x8" offset="0x4c" type="void*"/>
+<arg name="n_rows" addressQualifier="0" id="6" port="s_axi_control" size="0x4" offset="0x58" type="int"/>
+<arg name="mask" addressQualifier="0" id="7" port="s_axi_control" size="0x4" offset="0x60" type="unsigned int"/>
+</kernel>
+</core></device></platform></project>

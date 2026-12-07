@@ -1,0 +1,5 @@
+pblock_dynamic_region		CLOCKREGION_X0Y0:CLOCKREGION_X1Y5
+pblock_dynamic_SLR0	pblock_dynamic_region	CLOCKREGION_X0Y0:CLOCKREGION_X1Y1
+pblock_dynamic_SLR1	pblock_dynamic_region	CLOCKREGION_X0Y2:CLOCKREGION_X1Y3
+pblock_dynamic_SLR2	pblock_dynamic_region	CLOCKREGION_X0Y4:CLOCKREGION_X1Y5
+pblock_static		CLOCKREGION_X1Y0:CLOCKREGION_X1Y0

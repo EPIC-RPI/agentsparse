@@ -1,0 +1,15 @@
+# Sidecar of mul_udm.sv (cell contract: docs/contracts/harness.md, section "replay").
+name = "mul_udm"
+op = "mul"
+class = "approximate"
+signed = true
+widths = { a = 8, b = 8, y = 16 }
+latency = 0
+twin = "agentsparse.harness.cells.model.mul_udm:numerical"
+description = """Sign-magnitude multiplier whose unsigned 8x8 core is composed of the under-designed \
+2x2 block (3 x 3 = 7, every other product exact) with exact adders. Errors are rarer than \
+truncation's but larger, and also never increase the magnitude."""
+source = "Kulkarni, Gupta and Ercegovac, under-designed multiplier (UDM) 2x2 block and its composition; signed operation by sign-magnitude conversion is an addition of this library."
+references = [
+  "P. Kulkarni, P. Gupta and M. Ercegovac, 'Trading accuracy for power with an underdesigned multiplier architecture', 24th Int. Conf. on VLSI Design, 2011",
+]

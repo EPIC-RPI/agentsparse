@@ -1,0 +1,37 @@
+# The other end of the HBM2 band: gem5's HBM_2000_4H_1x64 core timings
+# (gem5@9d36889:src/mem/DRAMInterface.py:1184-1255) [C] on the U280 clock, geometry and
+# refresh (as hbm2_u280). Provisional: gem5 rounds its presets.
+name = "hbm2_u280_gem5"
+status = "provisional"
+description = "HBM2 pseudo-channel, U280 clock/geometry/refresh, gem5 core timings (other end of the band)"
+tck_ps = 1111
+dual_cmd = true
+
+[geometry]
+bankgroups = 4
+banks_per_group = 4
+rows = 16384
+columns = 32
+tx_bytes = 32
+
+[ns]
+CL = 18                  # gem5 tCL 18 ns [C]
+RCD = 12                 # gem5 tRCD 12 ns [C]
+RP = 14                  # gem5 tRP 14 ns [C]
+RAS = 28                 # gem5 tRAS 28 ns [C]
+RC = 42                  # tRAS + tRP (gem5 states no tRC) [I]
+WR = 14                  # gem5 tWR 14 ns [C]
+RTP = 5                  # gem5 tRTP 5 ns [C]
+RRD_S = 4                # gem5 tRRD 4 ns [C]
+RRD_L = 6                # gem5 tRRD_L 6 ns [C]
+FAW = 16                 # gem5 tXAW 16 ns, activation_limit 4 [C]
+WTR_S = 4                # gem5 tWTR 4 ns [C]
+WTR_L = 9                # gem5 tWTR_L 9 ns [C]
+CCD_L = 3                # gem5 tCCD_L 3 ns [C]
+RFC = 260                # as hbm2_u280 (PG276) [D]
+
+[ck]
+BL = 2                   # gem5 tBURST 2 ns at tCK 1 ns: 2 clocks [C]
+CCD_S = 2                # = BL (data-bus bound) [I]
+CWL = 5                  # as hbm2_u280 (gem5 tCWL 7 ns is a write timing; the controller is read-only) [I]
+REFI = 3510              # as hbm2_u280 [C]

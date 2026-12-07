@@ -1,0 +1,347 @@
+[
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 2,
+   "beats": 16384,
+   "stride_pages": 256,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 2,
+   "beats": 16384,
+   "stride_pages": 257,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 2,
+   "beats": 16384,
+   "stride_pages": 258,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 4,
+   "beats": 16384,
+   "stride_pages": 256,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 4,
+   "beats": 16384,
+   "stride_pages": 257,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 4,
+   "beats": 16384,
+   "stride_pages": 258,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 2,
+   "beats": 16384,
+   "stride_pages": 257,
+   "credit": 16,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 2,
+   "beats": 16384,
+   "stride_pages": 257,
+   "credit": 32,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 2,
+   "beats": 16384,
+   "stride_pages": 257,
+   "credit": 48,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 2,
+   "beats": 16384,
+   "stride_pages": 257,
+   "credit": 64,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 2,
+   "beats": 16384,
+   "stride_pages": 257,
+   "credit": 96,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 2,
+   "beats": 16384,
+   "stride_pages": 257,
+   "credit": 128,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 4,
+   "beats": 16384,
+   "stride_pages": 257,
+   "credit": 16,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 4,
+   "beats": 16384,
+   "stride_pages": 257,
+   "credit": 32,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 4,
+   "beats": 16384,
+   "stride_pages": 257,
+   "credit": 48,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 4,
+   "beats": 16384,
+   "stride_pages": 257,
+   "credit": 64,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 4,
+   "beats": 16384,
+   "stride_pages": 257,
+   "credit": 96,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 4,
+   "beats": 16384,
+   "stride_pages": 257,
+   "credit": 128,
+   "seed": 1
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 2,
+   "beats": 16384,
+   "seed": 2
+  },
+  "mode": "sink",
+  "with_baseline": true
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 4,
+   "beats": 8192,
+   "seed": 2
+  },
+  "mode": "sink",
+  "with_baseline": true
+ },
+ {
+  "unit": "mp_dup",
+  "point": {
+   "beats": 32768,
+   "seed": 1
+  },
+  "mode": "sink",
+  "with_baseline": true
+ },
+ {
+  "unit": "mp_dup",
+  "point": {
+   "beats": 32768,
+   "seed": 1
+  },
+  "mode": "sink",
+  "with_baseline": true,
+  "baseline_ref": "agentsparse.harness.memory_path.model.dup::same_information_baseline"
+ },
+ {
+  "unit": "mp_passthrough",
+  "point": {
+   "beats": 65536
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "contiguous",
+   "n": 4096,
+   "block_beats": 4,
+   "seed": 1
+  },
+  "mode": "sink",
+  "with_baseline": true
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "scattered",
+   "n": 4096,
+   "block_beats": 4,
+   "seed": 1
+  },
+  "mode": "sink",
+  "with_baseline": true
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "scattered",
+   "n": 4096,
+   "block_beats": 4,
+   "seed": 2
+  },
+  "mode": "sink",
+  "with_baseline": true
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "scattered",
+   "n": 4096,
+   "block_beats": 4,
+   "seed": 3
+  },
+  "mode": "sink",
+  "with_baseline": true
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 2,
+   "beats": 4096,
+   "seed": 3
+  },
+  "mode": "throttled"
+ },
+ {
+  "unit": "mp_passthrough",
+  "point": {
+   "beats": 65535,
+   "seed": 4
+  },
+  "mode": "drain"
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "scattered",
+   "n": 4095,
+   "block_beats": 1,
+   "seed": 5
+  },
+  "mode": "drain"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 2,
+   "beats": 8191,
+   "stride_pages": 257,
+   "seed": 6
+  },
+  "mode": "drain"
+ },
+ {
+  "unit": "mp_zip2",
+  "point": {
+   "streams": 4,
+   "beats": 4095,
+   "stride_pages": 256,
+   "credit": 32,
+   "seed": 7
+  },
+  "mode": "drain"
+ },
+ {
+  "unit": "mp_dup",
+  "point": {
+   "beats": 16383,
+   "seed": 8
+  },
+  "mode": "drain"
+ },
+ {
+  "unit": "mp_passthrough",
+  "point": {
+   "beats": 1048576
+  },
+  "mode": "sink"
+ }
+]

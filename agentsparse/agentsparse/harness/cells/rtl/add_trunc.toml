@@ -1,0 +1,17 @@
+# Sidecar of add_trunc.sv (cell contract: docs/contracts/harness.md, section "replay").
+name = "add_trunc"
+op = "add"
+class = "approximate"
+signed = true
+widths = { a = 8, b = 8, y = 9 }
+latency = 0
+twin = "agentsparse.harness.cells.model.add_trunc:numerical"
+description = """Operand-truncation adder: the K low bits of both operands are cleared, the rest \
+is added exactly with a growth bit. Never above the exact sum; worst case 2 * (2^K - 1) low."""
+source = "Re-derived from an earlier Apache-2.0 cell by the same author (arith_cell_add_truncated_lsb_4, Copyright 2026 Garrett Gagnon): there a 32-bit wrapping adder with K = 4 fixed; rewritten here to the style contract as a signed cell with one growth bit and a settable K."
+references = [
+  "arith_cell_add_truncated_lsb_4, an earlier Apache-2.0 cell by the same author, 2026",
+]
+
+[params]
+K = 4

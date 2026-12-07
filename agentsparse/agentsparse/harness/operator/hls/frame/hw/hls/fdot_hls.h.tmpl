@@ -1,0 +1,33 @@
+// Top-level prototype and port types of the frame unit in the operator slot: one slot
+// beat per stream transfer, the resident key image behind an AXI master. Widths come from
+// params.h (the study) and slot.h (the harness's slot).
+#ifndef FDOT_HLS_H
+#define FDOT_HLS_H
+#include "hls_compat.h"
+#include "params.h"
+#include "slot.h"
+
+typedef HLS_UINT(SLOT_BEAT_W) beat_t;           // one 256-bit beat, little-endian bytes
+typedef ap_axiu<SLOT_BEAT_W, 0, 0, 0> word_t;   // one stream transfer: data and last
+typedef HLS_UINT(SLOT_ADDR_W) addr_t;            // a byte address
+typedef HLS_UINT(SLOT_CFG_W) cfg_t;              // cfg_user
+typedef HLS_UINT(SLOT_FRAMES_W) frames_t;        // cfg_frames
+
+// One call: cfg_frames input frames from in_s (a descriptor beat and G_MAX query vectors
+// each), the pages each frame lists read from the key image at byte address k_base of
+// `res`, one output beat per frame (G_MAX int64 sums, last set) to out_s. cfg_user bit 0
+// (DENSE): every frame reads pages 0..n_cand-1.
+//@ro
+void fdot_hls(hls::stream<word_t> &in_s, hls::stream<word_t> &out_s, const beat_t *res,
+              addr_t k_base, cfg_t cfg_user, frames_t cfg_frames);
+//@end
+//@wr
+// cfg_user bit 1 (STORE): frame f's output beat is also written at beat f of the log at
+// byte address l_base of `res` (the slot's write port), only the bytes of its g lanes
+// enabled: `res` is a manual-burst master (hls::burst_maxi), the way Vitis gives a write
+// its byte enables (WSTRB).
+void fdot_hls(hls::stream<word_t> &in_s, hls::stream<word_t> &out_s,
+              hls::burst_maxi<beat_t> res, addr_t k_base, addr_t l_base, cfg_t cfg_user,
+              frames_t cfg_frames);
+//@end
+#endif

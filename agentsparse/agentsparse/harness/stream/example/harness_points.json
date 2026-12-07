@@ -1,0 +1,21 @@
+[
+ {
+  "unit": "st_starter",
+  "point": {
+   "n": 4096
+  },
+  "source": "full",
+  "consumer": "sink",
+  "with_baseline": true
+ },
+ {
+  "unit": "st_starter",
+  "point": {
+   "n": 1000,
+   "seed": 1
+  },
+  "source": "random",
+  "consumer": "check",
+  "with_baseline": true
+ }
+]

@@ -1,0 +1,37 @@
+# DDR5-4800 32-bit subchannel of x8 16 Gb devices, Ramulator 2.1 DDR5_4800AN preset
+# (ramulator2@38c51d4:python/ramulator/dram/ddr5.py:191) and DDR5_16Gb_x8 organisation
+# (ddr5.py:176); secondary timings from ddr5.py's resolvers. Provisional.
+name = "ddr5_4800_r21"
+status = "provisional"
+description = "DDR5-4800 subchannel, 8 BG x 4 banks, 64 B transactions, Ramulator 2.1 preset"
+tck_ps = 416
+dual_cmd = false         # one command/address bus (DDR5 has no separate row bus)
+
+[geometry]
+bankgroups = 8
+banks_per_group = 4
+rows = 65536
+columns = 64             # 1024 columns / BL16: 64 transactions of 64 B per 4 KiB rank row [C, I]
+tx_bytes = 64            # 32-bit subchannel x BL16 [C]
+
+[ns]
+RFC = 295                # _resolve_nRFC, 16 Gb -> 295 ns [C]
+REFI = 3900              # _resolve_nREFI, 3.9 us [C]
+FAW = 20                 # _resolve_nFAW, 1 KiB page (x8) -> 20 ns, floor 32 CK [C]
+
+[ck]
+BL = 8
+CL = 34
+RCD = 34
+RP = 34
+RAS = 77
+RC = 111
+WR = 72
+RTP = 18
+CWL = 32
+CCD_S = 8
+CCD_L = 12
+RRD_S = 8                # _resolve_nRRDS table (x8, 4800) [C]
+RRD_L = 12               # _resolve_nRRDL table (x8, 4800) [C]
+WTR_S = 6
+WTR_L = 24

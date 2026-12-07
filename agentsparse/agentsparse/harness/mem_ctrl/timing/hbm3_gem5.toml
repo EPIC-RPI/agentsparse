@@ -1,0 +1,39 @@
+# The other end of the HBM3 band: gem5's HBM_6400_8H_1x64 core timings
+# (gem5@9d36889:src/mem/DRAMInterface.py:1285-1335, "values ... taken from public HBM3 6.4
+# Gbps part datasheets") on hbm3_r21's clock, geometry and secondary timings. gem5 models a
+# 64-byte transaction; this set keeps Ramulator's 32-byte one so the two ends differ only
+# in their core timings. Provisional.
+name = "hbm3_gem5"
+status = "provisional"
+description = "HBM3 6.4 Gb/s pseudo-channel, gem5 core timings (other end of the band)"
+tck_ps = 625
+dual_cmd = true
+
+[geometry]
+bankgroups = 4
+banks_per_group = 4
+rows = 16384
+columns = 32
+tx_bytes = 32
+
+[ns]
+CL = 18                  # gem5 tCL 18 ns [C]
+RCD = 14                 # gem5 tRCD 14 ns [C]
+RP = 14                  # gem5 tRP 14 ns [C]
+RAS = 29                 # gem5 tRAS 29 ns [C]
+RC = 43                  # tRAS + tRP [I]
+CCD_L = 2.5              # gem5 tCCD_L 2.5 ns [C]
+RFC = 260                # as hbm3_r21 [C]
+
+[ck]
+BL = 2
+WR = 33
+RTP = 9
+CWL = 10
+CCD_S = 2
+RRD_S = 4
+RRD_L = 5
+FAW = 24
+WTR_S = 7
+WTR_L = 10
+REFI = 6240

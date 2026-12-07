@@ -1,0 +1,214 @@
+# Landing spot: one SM's Tensor Memory Accelerator on an H100 SXM (provisional).
+name = "nvidia_tma_h100"
+title = "A unit in the copy path of one H100 SM's TMA (request side and fill side)"
+status = "provisional"
+what = """
+The per-SM bulk copy engine of Hopper, between global memory (through L2, from HBM3) and
+shared memory. The unit is placed at insertion points A+B of the profile: it decides what is
+fetched and transforms what lands in SMEM. The TMA has no arithmetic on the load path and no
+extension interface, so any such unit is a proposal for new hardware. Priced per SM, with the
+SM's 1/132 share of HBM bandwidth (the job split evenly over 132 SMs takes the same time if
+each SM pays its fixed costs in parallel). The engine's queue depth, request rate and
+per-operation issue cost are unknown and carried as ranges around simulator surrogates.
+"""
+placement = "Insertion points A (request side, setup -> request generator) and B (fill side, L2 response -> SMEM write) of nvidia_tma.md §5."
+scope = "one SM's TMA with its 1/132 share of H100 SXM HBM3 bandwidth, HBM-resident data"
+harness = "memory-path"
+profile = "docs/landing-spots/profiles/nvidia_tma.md"
+# request_bytes is an upper limit: a shorter request moves only its own bytes
+request_bytes_kind = "max"
+ordering = "No ordering within an operation or between operations [D]; completion is per operation when the mbarrier's byte count reaches the declared total (nvidia_tma.md §3, §5)."
+backpressure = "Responses are written at the destination SM and the barrier is updated without the TMAU [D patent]: a fill-side unit must reserve before requesting, never refuse a response (the harness's credit rule; nvidia_tma.md §5 B, §6)."
+not_modelled = [
+  "L2 hits (the job is priced HBM-resident; down_proj-class weights of a whole model exceed the 50 MB L2, but state it per workload, nvidia_tma.md §6)",
+  "SMEM port contention between the fill and the consumer warps or wgmma (E7, nvidia_tma.md §8)",
+  "box-shape and swizzle penalties of tensor copies (priced as 1D bulk copies, nvidia_tma.md §4)",
+  "a reorder buffer for a unit that relies on in-order return (nvidia_tma.md §6 Ordering)",
+  "the software alternative (transform on CUDA cores after a plain copy; experiment E10 of nvidia_tma.md §8): the baseline here is the same unit-less copy, not the best software",
+]
+
+[coefficients.clock_mhz]
+value = 1830
+low = 1600
+high = 1980
+unit = "MHz"
+status = "measured"
+source = "nvidia_tma.md §6 Clock row (SM clock ~1.6-1.98 GHz; CONC §3: 1,830 MHz locked, 1.98 GHz native [D measured])"
+range = "the profile's ~1.6-1.98 GHz span; nominal the locked clock CONC measured at"
+doc = "SM clock; the unit is assumed to run at it with the cycle counts it had in the harness (re-time in ASAP7 against ~0.5 ns, §6)"
+measure = "ASAP7 run of the unit at a 0.5 ns clock; nvidia-smi clocks.sm on the H100"
+
+[coefficients.request_bytes]
+value = 128
+unit = "bytes"
+status = "documented"
+source = "nvidia_tma.md §3 and §7 (requests are at most one L2 cache line, 128 B in four 32 B sectors; PAT1 [D patent])"
+measure = "E4 (tile shape) confirms it"
+
+[coefficients.bandwidth]
+value = 23.16
+low = 22.43
+high = 23.88
+unit = "GB/s"
+status = "inferred"
+source = "nvidia_tma.md §4 and §7 (per-SM HBM share 3.35 TB/s / 132 = 25.4 GB/s [I]; plain loads reach 91-94 % of peak, die C median 91.2 %, CONC §4.1 [D measured]; TMA 'over 1800' of 2039 GB/s on H800, LUO §5.2 [D measured])"
+range = "25.4 GB/s times an achieved fraction: low 0.883 (LUO's TMA floor on H800 PCIe), nominal 0.912 (CONC median, plain loads, H100 SXM), high 0.94 (CONC's top) [I]"
+measure = "E3 (all 132 SMs, HBM-resident, bytes in flight swept): the per-SM plateau"
+
+[coefficients.latency]
+value = 353
+low = 353
+high = 706
+unit = "ns"
+status = "measured"
+source = "nvidia_tma.md §4 and §7 (HBM ~353 ns unloaded, single SM, plain loads, CONC §4.1 [D measured])"
+range = "low/nominal: the only published H100 SXM figure (unloaded, plain loads); high: twice it, an assumption standing for queueing under full load (no loaded TMA latency is published)"
+measure = "E1 (latency vs bytes per copy, HBM-resident) and E3 (loaded)"
+
+[coefficients.in_flight]
+value = 64
+low = 16
+high = 256
+unit = "count"
+status = "unknown"
+source = "nvidia_tma.md §4 and §7 (max in-flight lines per TMA unknown; simulator surrogate max-inflight-lines = 64, SIMFA Table II [I]; ~9-10 KB in flight per SM to saturate HBM [I])"
+range = "nominal: SIMFA's surrogate (64 lines = 8 KiB); low/high: 4x either side, an assumption covering a surrogate that is not a measurement"
+measure = "E2/E3: outstanding-operation limit from the knee of GB/s against bytes in flight"
+
+[coefficients.request_issue]
+value = 0.5
+low = 0.25
+high = 2
+unit = "cycles"
+status = "unknown"
+source = "nvidia_tma.md §4 and §7 (engine request rate unknown; surrogate cache-lines-per-cycle = 2, SIMFA Table II [I])"
+range = "nominal: the surrogate's 2 lines per cycle; low 2x faster, high 4x slower, an assumption"
+measure = "E2 (back-to-back 128 B copies, L2-resident): L2 lines per cycle per SM"
+
+[coefficients.consumer_bandwidth]
+value = 128
+unit = "B/cycle"
+status = "measured"
+source = "nvidia_tma.md §4 and §7 (SMEM bandwidth 127.4-127.9 B/clk/SM, LUO Table 5 [D measured]); §6 Consumer row"
+doc = "SMEM port; shared with consumer warps and wgmma operand fetch, not modelled"
+measure = "E7 (SMEM port contention)"
+
+[coefficients.op_max_bytes]
+value = 16384
+low = 8192
+high = 232448
+unit = "bytes"
+status = "inferred"
+source = "nvidia_tma.md §3 and §4 (copies of >= 8-16 KB reach full throughput, LUO §5.2 [D measured]; at most 227 KB SMEM per thread block, HTG §1.4.1.1 [D])"
+range = "low/nominal: LUO's 8-16 KB per copy; high: a whole 227 KB SMEM block per copy [I]"
+doc = "largest copy one operation issues (an SMEM pipeline stage)"
+
+[coefficients.op_issue]
+value = 10
+low = 2
+high = 40
+unit = "cycles"
+status = "unknown"
+source = "nvidia_tma.md §7 (outstanding operations and issue rate unknown); §4 (SIMFA's 40-cycle common launch, a surrogate calibrated to LUO [I])"
+range = "an assumption: low 2 cycles (one uniform-datapath instruction pair), high SIMFA's 40-cycle common launch taken as fully serial, nominal between"
+measure = "E2 (cycles per issued operation, one SM)"
+
+[coefficients.op_latency]
+value = 170
+low = 40
+high = 170
+unit = "cycles"
+status = "measured"
+source = "nvidia_tma.md §4 and §7 (TMA latency ~170 cycles above a plain load, incl. issue, expect-tx, arrive and wait, H800 PCIe, LUO §5.1 [D measured]; SIMFA split 40 launch + 130 tensor-map setup [I surrogate])"
+range = "high/nominal: LUO's measured overhead (tensor copies, H800); low: SIMFA's 40-cycle common launch alone, since a 1D bulk copy skips the descriptor setup (nvidia_tma.md §1, PAT1)"
+measure = "E1 (intercept of latency vs bytes, bulk vs tensor) on H100 SXM"
+
+[coefficients.ops_in_flight]
+value = 8
+low = 2
+high = 16
+unit = "count"
+status = "unknown"
+source = "nvidia_tma.md §5 (pipeline depth, i.e. SMEM stages and barriers, is configurable per kernel) and §8 E6(e) (1-8 stages swept); outstanding TMA operations per SM unknown (§4)"
+range = "an assumption: 1-2 copies per stage over 2-8 stages; nominal a 4-stage pipeline with two copies per stage"
+measure = "E3 (outstanding copies Q swept 1-64) and E6(e)"
+
+[coefficients.job_setup]
+value = 200
+low = 0
+high = 1000
+unit = "cycles"
+status = "unknown"
+source = "nvidia_tma.md §7 (barrier costs: init, arrive.expect_tx, try_wait wake-up unknown; E6)"
+range = "an assumption: about one operation overhead (LUO's ~170 cycles) for barrier init and descriptor prefetch, up to about six"
+measure = "E6 (a)-(d)"
+
+[[difference]]
+topic = "Clock"
+harness = "300 MHz kernel clock"
+spot = "SM clock ~1.6-1.98 GHz"
+consequence = "Re-time the unit's critical path in ASAP7 against ~0.5 ns, not 3.3 ns; this projection assumes it closes with its harness cycle counts."
+source = "nvidia_tma.md §6 Clock row"
+
+[[difference]]
+topic = "Request unit"
+harness = "AXI bursts of req_beats x 32/64 B, up to 16 or 64 beats"
+spot = "at most one 128 B L2 line per request, 32 B sectors"
+consequence = "A harness request maps to several TMA memory requests; compare per byte, not per request."
+source = "nvidia_tma.md §6 Request unit row"
+
+[[difference]]
+topic = "Memory behind it"
+harness = "one HBM2 pseudo-channel; ~17 outstanding bursts, 287 ns"
+spot = "partitioned 50 MB L2 then HBM3; L2 258-744 clk (H800), HBM ~353 ns unloaded; per-SM share 25.4 GB/s"
+consequence = "The harness has no cache: state whether the projected workload hits L2 (this spot prices HBM-resident data)."
+source = "nvidia_tma.md §6 Memory row"
+
+[[difference]]
+topic = "Ordering"
+harness = "responses of one tag in request order; tags may interleave"
+spot = "no ordering within an operation or between operations"
+consequence = "A unit relying on in-order return needs an added reorder buffer, sized by bytes in flight (~9-10 KB per SM); not priced."
+source = "nvidia_tma.md §6 Ordering row"
+
+[[difference]]
+topic = "Back-pressure"
+harness = "the unit must not refuse responses; credits"
+spot = "responses written at the destination SM; barrier updated without the TMAU"
+consequence = "Same rule: good fit."
+source = "nvidia_tma.md §6 Back-pressure row"
+
+[[difference]]
+topic = "Consumer"
+harness = "stream out (sink/drain/throttled), OUT_W lanes"
+spot = "SMEM writes (128 B/clk/SM, shared), consumed after the mbarrier phase by wgmma in a swizzled layout"
+consequence = "Model the consumer as a 128 B/clk port plus a phase barrier; completion is per operation, not per beat. An expanding transform writes more SMEM bytes than it reads."
+source = "nvidia_tma.md §6 Consumer row, §5 B"
+
+[[difference]]
+topic = "Control and side data"
+harness = "cfg_* plus a host-written side table, 1-cycle read"
+spot = "128 B descriptor plus <= 5 coordinates per instruction"
+consequence = "Side-table reads per element have no TMA precedent: count them as a new interface."
+source = "nvidia_tma.md §6 Control row"
+
+[[difference]]
+topic = "Concurrency"
+harness = "one unit on one port"
+spot = "one engine per SM [I], 132 in parallel sharing L2/HBM"
+consequence = "Multiply per-unit area and power by 132; the per-unit bandwidth target is about 1/132 of the device."
+source = "nvidia_tma.md §6 Concurrency row"
+
+[[difference]]
+topic = "Issue cost"
+harness = "host-started job"
+spot = "~170 cycles of overhead per operation"
+consequence = "Fold the fixed operation cost into small transfers (priced: op_latency, op_issue)."
+source = "nvidia_tma.md §6 Issue cost row"
+
+[[difference]]
+topic = "Process"
+harness = "FPGA LUTs"
+spot = "TSMC 4N [U]; proxy ASAP7"
+consequence = "Area and timing come from the replay/ASAP7 step, not FPGA resources."
+source = "nvidia_tma.md §6 Process row"

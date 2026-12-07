@@ -1,0 +1,53 @@
+# The one description of this study (contract docs/contracts/study.md in the agentsparse
+# package). `asp new` fills [study] and [harness]; edit the rest by hand.
+
+[study]
+name       = "template-example"
+visibility = "open"            # or "private"
+flavor     = "rtl"             # or "hls"
+top        = "sparsify_unit"
+package    = "0.2.0.dev0"      # package version the study was last run against
+# framework     = "<commit>"   # optional: pins the records to one framework commit
+# framework_pin = "warn"       # with framework: keep records off the pin, marked
+
+[target]
+clk_mhz = 300
+part    = "site"               # FPGA part from the site config, or an explicit part
+asic    = "asap7"              # or "none"
+
+[harness]
+name     = "none"              # "memory-path", "stream", "operator", "mem-ctrl", "replay", "none"
+baseline = "none"              # baseline unit in that harness
+
+[style]
+max_module_statements = 120    # S10 ceiling in statements (hardware-style 1.4; 200 structural)
+waivers = []                   # { file = "hw/rtl/x.sv", rule = ["S9"], reason = "why" }
+
+# [seam]                       # ARCHIVED: do not use in a new study (the package's
+# manifest = "model/arch.json" # docs/archived.md). Still read, for older studies: a unit
+# slot     = "cu"              # checked against a slot of a fixed design (kernel-slot).
+
+# [build]                      # optional: where build outputs go (default build/ here)
+# dir = "$SCRATCH/builds/my-study"        # ~ and $VAR expanded; or set ASP_BUILD_DIR
+# A host whose site.json sets build_root needs no [build] dir: each study builds under it.
+
+# [baseline]                   # optional: the baseline is a point of this same unit
+# params = {DENSE = 1}         # the values that make it the baseline
+
+# [prove]                      # optional: asp prove budgets (a file's `// prove:` line wins)
+# timeout = 300                # seconds per task; also depth, cover_depth, engine, jobs
+# depth   = 20
+
+# [cosim]                      # optional (hls): Vitis co-simulation in every regress and
+#                              # sweep point, not only with --through cosim (may be empty;
+#                              # the worked example does not pass it: docs/synthesis.md)
+# watchdog_s = 600             # seconds without progress before it is ended as a hang
+
+# [stall]                      # optional, hls flavor: the stall step of asp regress runs
+# stall = 0.3                  # the generated RTL under seeded back-pressure with the
+# seeds = [1, 2]               # words the C testbench writes (hls_tb::stall_stream)
+
+# [dossier]                    # optional: what the dossier's trade-off table shows
+# axes = ["N"]                 # its row parameters
+
+# The package's docs/contracts/study.md lists every section and key.

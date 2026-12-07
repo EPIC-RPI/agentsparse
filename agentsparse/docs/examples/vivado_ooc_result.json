@@ -1,0 +1,114 @@
+{
+  "ok": true,
+  "tool": "vivado",
+  "vivado_version": "vivado v2023.2.2 (64-bit)",
+  "part": "xcu280-fsvh2892-2L-e",
+  "top": "sparsify_unit",
+  "clk_mhz": 300,
+  "period_ns": 3.333,
+  "workdir": "<build/vivado_ooc_sparsify_unit>",
+  "wall_seconds": 141.2,
+  "synth": {
+    "wns_ns": 2.627,
+    "tns_ns": 0.0,
+    "failing_endpoints": 0,
+    "total_endpoints": 32,
+    "whs_ns": 0.065,
+    "ths_ns": 0.0,
+    "utilization": {
+      "lut": 30,
+      "lut_as_logic": 30,
+      "lut_as_memory": 0,
+      "ff": 50,
+      "carry8": 5,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "available": {
+        "lut": 1303680,
+        "lut_as_logic": 1303680,
+        "lut_as_memory": 600960,
+        "ff": 2607360,
+        "carry8": 162960,
+        "bram_tiles": 2016,
+        "uram": 960,
+        "dsp": 9024
+      }
+    },
+    "critical_path": {
+      "slack_ns": 2.627,
+      "met": true,
+      "source": "kept_count_reg[0]/C",
+      "destination": "kept_count_reg[31]/D",
+      "data_path_ns": 0.688,
+      "logic_ns": 0.474,
+      "route_ns": 0.214,
+      "logic_levels": 5,
+      "logic_cells": "CARRY8=4 LUT1=1"
+    },
+    "seconds": 21
+  },
+  "impl": {
+    "wns_ns": 2.534,
+    "tns_ns": 0.0,
+    "failing_endpoints": 0,
+    "total_endpoints": 32,
+    "whs_ns": 0.062,
+    "ths_ns": 0.0,
+    "utilization": {
+      "lut": 29,
+      "lut_as_logic": 29,
+      "lut_as_memory": 0,
+      "ff": 50,
+      "carry8": 5,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "available": {
+        "lut": 1303680,
+        "lut_as_logic": 1303680,
+        "lut_as_memory": 600960,
+        "ff": 2607360,
+        "carry8": 162960,
+        "bram_tiles": 2016,
+        "uram": 960,
+        "dsp": 9024
+      }
+    },
+    "critical_path": {
+      "slack_ns": 2.534,
+      "met": true,
+      "source": "kept_count_reg[8]/C",
+      "destination": "kept_count_reg[31]/D",
+      "data_path_ns": 0.78,
+      "logic_ns": 0.4,
+      "route_ns": 0.38,
+      "logic_levels": 3,
+      "logic_cells": "CARRY8=3"
+    },
+    "seconds": 89,
+    "route_ok": true,
+    "routing_errors": 0,
+    "fully_routed_nets": 53,
+    "dynamic_power_w": 0.001
+  },
+  "timing_met": true,
+  "warnings": {
+    "total": 4,
+    "filtered_benign": 37,
+    "top": [
+      {
+        "message": "WARNING:  Timing had been disabled during Placer and, therefore, physical synthesis in Placer will be skipped.",
+        "count": 2
+      },
+      {
+        "message": "WARNING:  Parallel synthesis criteria is not met",
+        "count": 1
+      },
+      {
+        "message": "WARNING:  Timing driven mode will be turned off because no critical terminals were found.",
+        "count": 1
+      }
+    ]
+  }
+}

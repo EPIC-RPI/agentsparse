@@ -1,0 +1,26 @@
+# Root of the AgentSparse repository. Each package directory keeps its own .gitignore;
+# this file only covers what can appear at the root.
+#
+# Keep it short: a pattern here also matches inside the three directories, and a tracked
+# file that a pattern matches is silently skipped by `git add -A` in a fresh clone's
+# working tree. Every addition must leave check_public_tree.py's class
+# 'ignored_in_fresh_repo' unchanged.
+
+# Python and tool caches
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# The card lock that card users `flock` (agentsparse/docs/site-setup.md): asp looks for a
+# .card.lock above the package, so a lock made at the repository root must never be
+# committed.
+/.card.lock
+
+# Test-runner logs (scripts/run_tests.py --log-dir test-logs, as in the CI workflow)
+test-logs/
+
+# Studies are separate repositories (asp new). One made inside this checkout by mistake
+# is not part of it.
+/cases/

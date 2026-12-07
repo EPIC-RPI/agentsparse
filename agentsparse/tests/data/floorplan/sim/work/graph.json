@@ -1,0 +1,173 @@
+{
+ "cflags": [],
+ "tasks": {
+  "sim_kernel": {
+   "code": "",
+   "fifos": {
+    "a": {
+     "consumed_by": [
+      "dbl",
+      0
+     ],
+     "depth": 2,
+     "produced_by": [
+      "gen",
+      0
+     ]
+    },
+    "b": {
+     "consumed_by": [
+      "pad",
+      0
+     ],
+     "depth": 2,
+     "produced_by": [
+      "dbl",
+      0
+     ]
+    },
+    "c": {
+     "consumed_by": [
+      "add",
+      0
+     ],
+     "depth": 2,
+     "produced_by": [
+      "pad",
+      0
+     ]
+    },
+    "d": {
+     "consumed_by": [
+      "add",
+      0
+     ],
+     "depth": 2,
+     "produced_by": [
+      "gen",
+      0
+     ]
+    },
+    "e": {
+     "consumed_by": [
+      "out",
+      0
+     ],
+     "depth": 2,
+     "produced_by": [
+      "add",
+      0
+     ]
+    }
+   },
+   "level": "upper",
+   "ports": [
+    {
+     "cat": "scalar",
+     "name": "k",
+     "type": "int",
+     "width": 32
+    }
+   ],
+   "target": "hls",
+   "tasks": {
+    "add": [
+     {
+      "args": {
+       "i0": {
+        "arg": "c",
+        "cat": "istream"
+       },
+       "i1": {
+        "arg": "d",
+        "cat": "istream"
+       },
+       "k": {
+        "arg": "k",
+        "cat": "scalar"
+       },
+       "o": {
+        "arg": "e",
+        "cat": "ostream"
+       }
+      },
+      "step": 0
+     }
+    ],
+    "dbl": [
+     {
+      "args": {
+       "i": {
+        "arg": "a",
+        "cat": "istream"
+       },
+       "k": {
+        "arg": "k",
+        "cat": "scalar"
+       },
+       "o": {
+        "arg": "b",
+        "cat": "ostream"
+       }
+      },
+      "step": 0
+     }
+    ],
+    "gen": [
+     {
+      "args": {
+       "k": {
+        "arg": "k",
+        "cat": "scalar"
+       },
+       "o0": {
+        "arg": "a",
+        "cat": "ostream"
+       },
+       "o1": {
+        "arg": "d",
+        "cat": "ostream"
+       }
+      },
+      "step": 0
+     }
+    ],
+    "out": [
+     {
+      "args": {
+       "i": {
+        "arg": "e",
+        "cat": "istream"
+       },
+       "k": {
+        "arg": "k",
+        "cat": "scalar"
+       }
+      },
+      "step": 0
+     }
+    ],
+    "pad": [
+     {
+      "args": {
+       "i": {
+        "arg": "b",
+        "cat": "istream"
+       },
+       "k": {
+        "arg": "k",
+        "cat": "scalar"
+       },
+       "o": {
+        "arg": "c",
+        "cat": "ostream"
+       }
+      },
+      "step": 0
+     }
+    ]
+   }
+  }
+ },
+ "top": "sim_kernel"
+}

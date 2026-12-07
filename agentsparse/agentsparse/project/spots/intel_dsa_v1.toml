@@ -1,0 +1,171 @@
+# Landing spot: one Intel DSA 1.0 device (Sapphire Rapids class) (provisional).
+name = "intel_dsa_v1"
+title = "The job done by one Intel DSA 1.0 device as a batch of descriptors"
+status = "provisional"
+what = """
+An on-die memory-to-memory engine on 4th/5th Gen Xeon. Software submits 64 B descriptors;
+DSA 1.0 has no gather or selection operation, so a selected job is one Memory Move
+descriptor per contiguous block in a batch, and a dense job is one descriptor. The unit's own
+logic (its fixed cycles) is assumed to run inside the engine as a new operation (placement 1
+of the profile), which has no precedent and no published engine clock. Every performance
+number is a third-party measurement or a figure read-off (about +-20 %); none is ours.
+"""
+placement = "Placement 1 (a new operation between the read and write stages) for the unit's logic, priced as placement 2 on DSA 1.0 (one Memory Move per block in a batch); intel_dsa.md §5."
+scope = "one DSA 1.0 device on one socket, local DRAM, one job = one batch"
+harness = "memory-path"
+profile = "docs/landing-spots/profiles/intel_dsa.md"
+# request_bytes is the fixed fetch unit: a shorter read is rounded up to it
+request_bytes_kind = "atom"
+ordering = "Descriptors may run in any order; write order only within one engine, WQ and TC; the completion record follows all data writes (intel_dsa.md §3 Ordering)."
+backpressure = "From read buffers and the write path, not a ready signal; the output is written to memory (or LLC with a cache hint), not streamed to a consumer (intel_dsa.md §6)."
+not_modelled = [
+  "the write half's cache placement and DDIO effects (intel_dsa.md §6 item 5, §4 'leaky DMA')",
+  "address translation misses and page faults (cost unknown, 'higher than CPU faults', intel_dsa.md §3)",
+  "the 512-descriptor batch limit (example value): a longer job needs several batches, assumed overlapped (intel_dsa.md §3 Limits)",
+  "interference with cores sharing the memory bandwidth (2 DSAs fall from 48 to 39 GiB/s against AVX-512 streams, intel_dsa.md §4)",
+]
+
+[coefficients.clock_mhz]
+value = 1000
+low = 500
+high = 2000
+unit = "MHz"
+status = "unknown"
+source = "intel_dsa.md §5 (d) (engine clock f is [U]; the profile's example uses 1 GHz) and §4 (engine clock not published)"
+range = "an assumption: the profile's 1 GHz example, 2x either side; only the unit's own fixed cycles depend on it"
+measure = "not observable (intel_dsa.md §7: would need Intel disclosure); state the unit's ASAP7 fmax instead"
+
+[coefficients.request_bytes]
+value = 64
+unit = "bytes"
+status = "documented"
+source = "intel_dsa.md §3 and §7 (reads in 64 B lines, 32 B chunks possible on unaligned edges, S1 §8.1.5 [D])"
+
+[coefficients.bandwidth]
+value = 30
+low = 30
+high = 31.1
+unit = "GB/s"
+status = "measured"
+source = "intel_dsa.md §4 and §7 (single-device copy ceiling ~30 GB/s, 'inherent I/O fabric limit', S11 §4.2 [M]; 29 GiB/s = 31.1 GB/s on Xeon Max, S12 §4.2.1 [M])"
+range = "the two published single-device ceilings (SPR, Xeon Max)"
+measure = "a DSA-equipped Xeon: dsa-perf-micros async, large size, 1 PE (intel_dsa.md §8 experiment 1)"
+
+[coefficients.latency]
+value = 100
+low = 100
+high = 228
+unit = "ns"
+status = "inferred"
+source = "intel_dsa.md §4 (read-buffer arithmetic: 48 buffers covering ~30 GB/s hide ~100 ns if a buffer holds 64 B [I]); near_data_nodes.md §4 (local DDR5 idle latency 111-114 ns, MLC [D])"
+range = "low/nominal: the profile's read-buffer plausibility check; high: twice the 114 ns local DDR5 idle latency, an assumption for loaded DRAM"
+measure = "read-buffer sweep (8-64 allowed) on a DSA host: the latency the buffers hide"
+
+[coefficients.in_flight]
+value = 48
+low = 48
+high = 64
+unit = "count"
+status = "documented"
+source = "intel_dsa.md §3 and §7 (a group reaches peak 'with 48 or more read buffers', S8 §3.2.2 [D]; 64 read buffers in an example device listing, S10 [D-ex]); buffer size [U], taken as one 64 B line"
+range = "the documented peak threshold and the example device's count"
+measure = "read GRPCAP / sweep read buffers allowed (intel_dsa.md §7)"
+
+[coefficients.op_max_bytes]
+value = 2147483648
+unit = "bytes"
+status = "documented"
+source = "intel_dsa.md §3 Limits (max transfer size 2^GENCAP[20:16]; 2,147,483,648 B in an example listing, S10 [D-ex])"
+
+[coefficients.op_issue]
+value = 50
+low = 13.9
+high = 62.5
+unit = "ns"
+status = "inferred"
+source = "intel_dsa.md §4 and §7 (rate of small descriptors ~20 M/s per PE at 256 B, ~60 M/s with 4 PEs, S11 Fig. 7 [F, about +-20 %])"
+range = "nominal: 1 / 20 M/s (one PE); low: 1 / (60 M/s x 1.2) with 4 PEs and the read-off tolerance; high: 1 / (20 M/s x 0.8)"
+measure = "dsa-perf-micros async, batch 64, 1 to 4 PEs (intel_dsa.md §8 experiment 1)"
+
+[coefficients.op_latency]
+value = 0
+unit = "ns"
+status = "inferred"
+source = "intel_dsa.md §7 (per-descriptor device latency is inside t_dev0, priced once per job as job_round_trip; a descriptor's own memory latency is the latency coefficient)"
+doc = "kept at zero so the fixed device latency is not counted twice"
+
+[coefficients.ops_in_flight]
+value = 32
+low = 32
+high = 64
+unit = "count"
+status = "inferred"
+source = "intel_dsa.md §4 (WQ depth ~32 entries gives near-maximum throughput, S11 G6 [M]; total WQ entries 64 in an example listing, S10 [D-ex])"
+range = "the measured knee (32) and the example device's total WQ entries (64)"
+measure = "read ENGCAP (descriptors in progress per engine, intel_dsa.md §7)"
+
+[coefficients.job_round_trip]
+value = 1200
+low = 880
+high = 1560
+unit = "ns"
+status = "inferred"
+source = "intel_dsa.md §4 and §7 (sync round trip per descriptor at <= 4 KB ~1.1-1.3 us, memmove, batch 1, local DRAM, S11 Fig. 3 / 6a [F]; includes submit, device latency and completion)"
+range = "the read-off 1.1-1.3 us widened by the profile's +-20 % figure tolerance (0.88-1.56 us)"
+measure = "dsa-perf-micros sync, batch 1, size sweep (intel_dsa.md §8 experiment 1); the U280 host (AMD) has no DSA"
+
+[[difference]]
+topic = "Addresses"
+harness = "physical byte addresses"
+spot = "virtual addresses through IOMMU and ATC, possible faults"
+consequence = "Translation misses and faults are not priced; state that buffers are pre-touched."
+source = "intel_dsa.md §6 memory-path item 1"
+
+[[difference]]
+topic = "Memory"
+harness = "one HBM pseudo-channel through AXI"
+spot = "coherent host DRAM, CXL or HBM through the fabric; lines may come from LLC"
+consequence = "This spot prices local DRAM; state the source memory."
+source = "intel_dsa.md §6 memory-path item 2"
+
+[[difference]]
+topic = "Outstanding reads"
+harness = "~17 outstanding bursts, 287 ns, 32 B beats, bursts <= 16 beats"
+spot = "48-64 read buffers per group"
+consequence = "Occupancy is priced on the read buffers, buffer size assumed one 64 B line."
+source = "intel_dsa.md §6 memory-path item 3"
+
+[[difference]]
+topic = "Request size"
+harness = "req_beats x BEAT_W bursts"
+spot = "64 B lines (32 B chunks on unaligned edges)"
+consequence = "Compare per byte; unaligned blocks read extra data."
+source = "intel_dsa.md §6 memory-path item 4"
+
+[[difference]]
+topic = "Output"
+harness = "stream to a consumer"
+spot = "writes to memory, completion record, write placement hint"
+consequence = "DSA's write half and cache placement have no harness stand-in; the ceiling used is the measured copy rate."
+source = "intel_dsa.md §6 memory-path item 5"
+
+[[difference]]
+topic = "Per-job overhead"
+harness = "zero"
+spot = "~1.1-1.3 us sync round trip; ~50 ns per descriptor async"
+consequence = "Priced: job_round_trip once per job, op_issue per descriptor."
+source = "intel_dsa.md §6 memory-path item 6"
+
+[[difference]]
+topic = "Ceiling"
+harness = "9.6 GB/s per port"
+spot = "~30 GB/s per device, fabric-bound, shared with cores"
+consequence = "A single device's ceiling; interference with cores is not priced."
+source = "intel_dsa.md §6 memory-path item 7"
+
+[[difference]]
+topic = "Selection"
+harness = "the unit decides what to fetch from data"
+spot = "DSA 1.0 has no selection: a precomputed block list as a batch of Memory Moves (3.0 adds Gather Copy from an SGL)"
+consequence = "Data-dependent selection inside DSA is a new operation with no precedent; it must be stateless per descriptor and resumable after faults."
+source = "intel_dsa.md §5 placement 1 (a)-(e), placement 2"

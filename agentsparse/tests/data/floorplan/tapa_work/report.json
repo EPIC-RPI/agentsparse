@@ -1,0 +1,73 @@
+{
+ "area": {
+  "breakdown": {
+   "load": {
+    "area": {
+     "source": "hls",
+     "total": {
+      "BRAM_18K": 5,
+      "DSP": 0,
+      "FF": 6250,
+      "LUT": 5000,
+      "URAM": 0
+     }
+    },
+    "count": 1
+   },
+   "mix": {
+    "area": {
+     "source": "hls",
+     "total": {
+      "BRAM_18K": 0,
+      "DSP": 0,
+      "FF": 3,
+      "LUT": 64,
+      "URAM": 0
+     }
+    },
+    "count": 1
+   },
+   "scale": {
+    "area": {
+     "source": "hls",
+     "total": {
+      "BRAM_18K": 4,
+      "DSP": 20,
+      "FF": 15000,
+      "LUT": 17500,
+      "URAM": 0
+     }
+    },
+    "count": 2
+   },
+   "store": {
+    "area": {
+     "source": "hls",
+     "total": {
+      "BRAM_18K": 2,
+      "DSP": 0,
+      "FF": 3750,
+      "LUT": 3750,
+      "URAM": 0
+     }
+    },
+    "count": 1
+   },
+   "x_store": {
+    "area": {
+     "source": "hls",
+     "total": {
+      "BRAM_18K": 0,
+      "DSP": 0,
+      "FF": 1500,
+      "LUT": 1250,
+      "URAM": 0
+     }
+    },
+    "count": 1
+   }
+  }
+ },
+ "name": "toy_kernel",
+ "schema": "synthetic"
+}

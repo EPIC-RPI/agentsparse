@@ -1,0 +1,16 @@
+# Sidecar of add_loa4.sv (cell contract: docs/contracts/harness.md, section "replay").
+name = "add_loa4"
+op = "add"
+class = "approximate"
+signed = true
+widths = { a = 8, b = 8, y = 9 }
+latency = 0
+twin = "agentsparse.harness.cells.model.add_loa4:numerical"
+description = """Lower-part-OR adder: the 4 low sum bits are a OR b, the high part is an exact adder \
+with carry-in a[3] AND b[3]."""
+source = "Mahdiani et al., lower-part-OR adder (LOA), with L = 4."
+references = [
+  "H. R. Mahdiani, A. Ahmadi, S. M. Fakhraie and C. Lucas, 'Bio-inspired imprecise computational blocks for efficient VLSI implementation of soft-computing applications', IEEE Trans. Circuits and Systems I 57(4), 2010",
+]
+[params]
+L = 4

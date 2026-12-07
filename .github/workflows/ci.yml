@@ -1,0 +1,113 @@
+name: CI
+# One workflow for the whole repository: the framework (agentsparse/), the study template
+# (agentsparse-hw-template/) and the model injector (torch-model-injector/), each installed
+# from this checkout's own directory, never from another repository or package index
+# entry of ours. Nothing here needs credentials.
+#
+# ASSUMPTIONS (this file was assembled from the workflow files inside the three directories and
+# agentsparse/docs/testing.md; it has not run on a hosted runner in this layout):
+#  A1. GitHub only runs workflows under the repository root's .github/; the copies inside
+#      the three directories are inert here.
+#  A2. Each job's steps run in that package's directory (defaults.run.working-directory),
+#      so the package's own commands work unchanged.
+#  A3. The framework finds the injector as its sibling directory (agentsparse/agentsparse/
+#      bridge/injector.py: the checkout's parent / torch-model-injector), so the framework
+#      job does not pip-install it. Without torch on the runner, the tests that need torch
+#      skip as they did before.
+#  A4. Python and pins of the framework job are those of HOSTED_PYTHON and HOSTED_PIP in
+#      agentsparse/scripts/run_tests.py; agentsparse/tests/test_test_tiers.py compares
+#      them with a workflow file. Keep the framework job between its BEGIN/END markers so
+#      that test can be pointed at it.
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  # BEGIN framework job
+  framework:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agentsparse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # Software-only tests: numpy, pytest and ruff pinned as in docs/requirements.lock.txt
+      # (and HOSTED_PIP), then the package from this directory without its dependencies.
+      - run: pip install "numpy>=2" pytest==9.1.1 ruff==0.16.5
+      - run: pip install -e . --no-deps
+      - run: ruff check .
+      # The ci test tier (docs/testing.md): no simulator, EDA or vendor tool, no host slot
+      # (ASP_SLOT_POLICY=forbid), per-test and per-file bounds. It claims the software only:
+      # no RTL simulation, synthesis, timing, layout or card result.
+      - run: python scripts/run_tests.py --tier ci -j 2 --log-dir test-logs
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: framework-test-logs
+          path: agentsparse/test-logs/
+  # END framework job
+
+  template:
+    # The template's golden-model tests and its own checks, which drive `asp new` and
+    # `asp regress`. ASSUMPTION: simulation and vendor steps report SKIPPED on the runner
+    # (no Verilator >= 5.036, no Vivado or Vitis). The framework comes from ../agentsparse;
+    # every test here needs it (model/config.py imports agentsparse.flow.params).
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agentsparse-hw-template
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy pytest
+      - run: pip install -e ../agentsparse --no-deps
+      - run: python -m pytest -q
+
+  injector:
+    # The injector's CPU tests. ASSUMPTION: the CPU wheel index
+    # of PyTorch stays at this URL; transformers is installed unpinned there too.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    defaults:
+      run:
+        working-directory: torch-model-injector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e ".[dev]" transformers
+      # The framework from this checkout, without its dependencies: five injector tests
+      # that drive framework code (capture writer, engine runs, approximate cells) skip
+      # without it. Checked locally on 2026-12-02 with the framework on PYTHONPATH.
+      - run: pip install -e ../agentsparse --no-deps
+      - run: ruff check .
+      - run: pytest -q -m "not gpu and not network"
+
+  injector-integration:
+    # Downloads a tiny model and dataset from the Hugging Face Hub (marker `network`).
+    # ASSUMPTION: allowed to fail, so an outage of the Hub
+    # does not turn the repository red; read its result by hand.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    defaults:
+      run:
+        working-directory: torch-model-injector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e ".[dev,eval]"
+      - run: pytest -q -m network

@@ -1,0 +1,17 @@
+# The operator harness's own acceptance study: the built-in units through the slot, in
+# simulation (tier sim_rtl) and on the card (tier fpga), each call judged bit for bit.
+[study]
+name       = "operator-example"
+visibility = "open"
+flavor     = "rtl"
+top        = "op_dense_small"
+package    = "0.2"
+
+[target]
+clk_mhz = 300
+part    = "site"
+asic    = "none"
+
+[harness]
+name     = "operator"
+baseline = "op_passthrough"

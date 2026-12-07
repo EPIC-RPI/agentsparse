@@ -1,0 +1,18 @@
+{
+ "format": 1,
+ "quant": {
+  "input": {
+   "dtype": "int8",
+   "scheme": "symmetric",
+   "scale": "per_row_absmax"
+  },
+  "weight": {
+   "dtype": "int8",
+   "scheme": "symmetric",
+   "scale": "per_row_absmax"
+  }
+ },
+ "arithmetic": {
+  "cell": "or_cells:mul_or_bw_k6"
+ }
+}

@@ -1,0 +1,386 @@
+{
+  "name": "asp_fx_stream",
+  "kind": "own",
+  "category": "arithmetic",
+  "function": "Valid/ready stream face on the vendored fable5_llm serial units: 1/x (RSQRT = 0, fx_recip) or 1/sqrt(x) (RSQRT = 1, fx_rsqrt); no input is ever dropped, the result is held until taken",
+  "keywords": [
+    "reciprocal",
+    "rsqrt",
+    "inverse square root",
+    "divide",
+    "1/x",
+    "1/sqrt",
+    "rmsnorm",
+    "softmax denominator",
+    "stream",
+    "fixed point"
+  ],
+  "handshake": "stream in (in_v, in_p) -> stream out (out_r, out_e)",
+  "latency": "23 + 9*RSQRT cycles from the input transfer to out_valid (recip 23, rsqrt 32: the unit's 22 or 31 from start to done, and one for the held flag); one result every 23 or 32 cycles at most",
+  "throughput": "1 result per 23 (recip) or 32 (rsqrt) cycles with a ready sink",
+  "reset": "synchronous active-low rst_n (also the unit's)",
+  "source": {
+    "file": "rtl/asp_fx_stream.sv",
+    "license": "Apache-2.0",
+    "golden": "model/asp_fx_stream.py",
+    "wraps": "third_party/fable5_llm/rtl/fx_recip.sv, fx_rsqrt.sv (MIT, unmodified)"
+  },
+  "origin": {
+    "by": "ours",
+    "license": "Apache-2.0",
+    "based_on": "a valid/ready wrapper of the vendored fx_recip and fx_rsqrt (fable5_llm, Corey Hahn, MIT), which it instantiates unmodified"
+  },
+  "parameters": [
+    {
+      "name": "RSQRT",
+      "type": "bit",
+      "default": "1'b0",
+      "note": "0: 1/x (fx_recip), 1: 1/sqrt(x) (fx_rsqrt)"
+    },
+    {
+      "name": "ROM_FILE",
+      "type": "string",
+      "default": "\"\"",
+      "note": "absolute path of the unit's ROM: lib.param_value(\"lib:third_party/fable5_llm/rtl/roms/recip_rom.hex\") or rsqrt_rom.hex"
+    },
+    {
+      "name": "V_W",
+      "type": "int unsigned",
+      "default": "48",
+      "local": "yes"
+    },
+    {
+      "name": "P_W",
+      "type": "int unsigned",
+      "default": "6",
+      "local": "yes"
+    },
+    {
+      "name": "R_W",
+      "type": "int unsigned",
+      "default": "32",
+      "local": "yes"
+    },
+    {
+      "name": "E_W",
+      "type": "int unsigned",
+      "default": "8",
+      "local": "yes"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "rst_n",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "in_valid",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "in_ready",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "in_v",
+      "dir": "input",
+      "type": "logic [V_W-1:0]"
+    },
+    {
+      "name": "in_p",
+      "dir": "input",
+      "type": "logic [P_W-1:0]"
+    },
+    {
+      "name": "out_valid",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "out_ready",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "out_r",
+      "dir": "output",
+      "type": "logic [R_W-1:0]"
+    },
+    {
+      "name": "out_e",
+      "dir": "output",
+      "type": "logic [E_W-1:0]"
+    }
+  ],
+  "bench": "tb/asp_fx_stream/test_asp_fx_stream.py",
+  "properties": "fv/asp_fx_stream_props.sv",
+  "tested": [
+    {
+      "point": {
+        "RSQRT": 0,
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/recip_rom.hex"
+      },
+      "tier": "sim_rtl (merge tier)",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "RSQRT": 1,
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/rsqrt_rom.hex"
+      },
+      "tier": "sim_rtl (nightly)",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "RSQRT": 0,
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/recip_rom.hex",
+        "N": 3000,
+        "IDLE": 0.6,
+        "STALL": 0.7
+      },
+      "tier": "sim_rtl (nightly)",
+      "test": "tests/test_lib_own.py"
+    }
+  ],
+  "replaces": [],
+  "notes": [
+    "ROM_FILE: lib:third_party/fable5_llm/rtl/roms/recip_rom.hex (RSQRT = 0) or rsqrt_rom.hex (RSQRT = 1), as the absolute path (lib.param_value); a design passes it from its own parameters",
+    "no payload register: the wrapped unit holds r and e from done until its next start, and the next start waits for the result to be taken (proven: payload stable while stalled)",
+    "proven (asp prove --library asp_fx_stream, abc pdr, both points): both stream contracts, input accepted within LAT + 2 cycles with fair sinks, at most one job in flight, no result without a job, the result exactly LAT + 1 cycles after its input",
+    "the value range and error are the wrapped unit's (data sheets fx_recip, fx_rsqrt); in_v = 0 has no result",
+    "lint: the S6 hierarchy check cannot elaborate the module with its default ROM_FILE \"\" (slang opens the file); a design that sets ROM_FILE is checked"
+  ],
+  "measured": [
+    {
+      "point": {
+        "RSQRT": 0,
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/recip_rom.hex"
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 471,
+      "lut_as_logic": 471,
+      "lut_as_memory": 0,
+      "ff": 183,
+      "bram_tiles": 0.5,
+      "uram": 0,
+      "dsp": 4,
+      "carry8": 10,
+      "wns_ns": 1.082,
+      "logic_levels": 8,
+      "fmax_est_mhz": 444.2,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "297046bdc496f252312e4ba3a4a14d9bf7a0456f9bde829e1220219693c7f0fc",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_fx_stream.sv",
+          "third_party/fable5_llm/rtl/fx_recip.sv",
+          "third_party/fable5_llm/rtl/fx_rsqrt.sv",
+          "third_party/fable5_llm/rtl/roms/recip_rom.hex"
+        ],
+        "params": {
+          "RSQRT": 0,
+          "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/recip_rom.hex"
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit b2f99a19d5, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "af6859e4fede46141d1b15040735173b77a33635d761f4086085646195b9755b",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit b2f99a19d5, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "b2f99a19d5",
+        "changed": [
+          "vivado.py (ooc, find_fmax)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_fx_stream --set RSQRT=0 --set ROM_FILE=lib:third_party/fable5_llm/rtl/roms/recip_rom.hex --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "RSQRT": 1,
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/rsqrt_rom.hex"
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 452,
+      "lut_as_logic": 452,
+      "lut_as_memory": 0,
+      "ff": 187,
+      "bram_tiles": 0.5,
+      "uram": 0,
+      "dsp": 4,
+      "carry8": 11,
+      "wns_ns": 1.103,
+      "logic_levels": 6,
+      "fmax_est_mhz": 448.4,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "2f516b12e36c3060396e1c3d93558dc3841ac4cc41abf42cf1a483958bfa7412",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_fx_stream.sv",
+          "third_party/fable5_llm/rtl/fx_recip.sv",
+          "third_party/fable5_llm/rtl/fx_rsqrt.sv",
+          "third_party/fable5_llm/rtl/roms/rsqrt_rom.hex"
+        ],
+        "params": {
+          "RSQRT": 1,
+          "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/rsqrt_rom.hex"
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit b2f99a19d5, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "af6859e4fede46141d1b15040735173b77a33635d761f4086085646195b9755b",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit b2f99a19d5, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "b2f99a19d5",
+        "changed": [
+          "vivado.py (ooc, find_fmax)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_fx_stream --set RSQRT=1 --set ROM_FILE=lib:third_party/fable5_llm/rtl/roms/rsqrt_rom.hex --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "RSQRT": 0,
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/recip_rom.hex"
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 705,
+      "ff": 284,
+      "carry": 45,
+      "dsp": 4,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "297046bdc496f252312e4ba3a4a14d9bf7a0456f9bde829e1220219693c7f0fc",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_fx_stream.sv",
+          "third_party/fable5_llm/rtl/fx_recip.sv",
+          "third_party/fable5_llm/rtl/fx_rsqrt.sv",
+          "third_party/fable5_llm/rtl/roms/recip_rom.hex"
+        ],
+        "params": {
+          "RSQRT": 0,
+          "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/recip_rom.hex"
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    },
+    {
+      "point": {
+        "RSQRT": 1,
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/rsqrt_rom.hex"
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 918,
+      "ff": 298,
+      "carry": 50,
+      "dsp": 4,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "2f516b12e36c3060396e1c3d93558dc3841ac4cc41abf42cf1a483958bfa7412",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_fx_stream.sv",
+          "third_party/fable5_llm/rtl/fx_recip.sv",
+          "third_party/fable5_llm/rtl/fx_rsqrt.sv",
+          "third_party/fable5_llm/rtl/roms/rsqrt_rom.hex"
+        ],
+        "params": {
+          "RSQRT": 1,
+          "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/rsqrt_rom.hex"
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ],
+  "mutation": {
+    "module": "asp_fx_stream",
+    "point": {
+      "RSQRT": 0,
+      "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/recip_rom.hex"
+    },
+    "sampled": 27,
+    "killed": 26,
+    "survived": 1,
+    "invalid": 0,
+    "survivors": [
+      "rtl/asp_fx_stream.sv:70 [stuck] `RSQRT` -> `1'b0`"
+    ],
+    "engine": "agentsparse.verify.mutate (asp mutate's operators)",
+    "seed": 1,
+    "design": {
+      "sources_sha256": "268f8a71899a21330608a7100a3439ebb8b91121b2f2b4ba58998ace545c9096",
+      "digest_of": "the files byte for byte (survivors name lines)",
+      "files": [
+        "agentsparse/flow/tb.py",
+        "agentsparse/verify/mutate.py",
+        "agentsparse/verify/props/asp_prove_reset.sv",
+        "agentsparse/verify/props/asp_prove_rst_ni.sv",
+        "agentsparse/verify/props/asp_stream_in_chk.sv",
+        "agentsparse/verify/props/asp_stream_order_chk.sv",
+        "agentsparse/verify/props/asp_stream_out_chk.sv",
+        "cocotb_run.py",
+        "fv/asp_fx_stream_props.sv",
+        "fv/fx_recip_props.sv",
+        "fv/fx_rsqrt_props.sv",
+        "model/asp_fx_stream.py",
+        "monitor.py",
+        "mutate_lib.py",
+        "protocol.py",
+        "rtl/asp_fx_stream.sv",
+        "tb/asp_fx_stream/test_asp_fx_stream.py",
+        "third_party/fable5_llm/rtl/fx_recip.sv",
+        "third_party/fable5_llm/rtl/fx_rsqrt.sv",
+        "third_party/fable5_llm/rtl/roms/recip_rom.hex"
+      ],
+      "params": {
+        "RSQRT": 0,
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/recip_rom.hex"
+      }
+    },
+    "note": "the survivor is equivalent at the point measured (RSQRT is 0 there)",
+    "rerun": "Re-run 2026-11-25 (the record's identity now covers the property files, bench helpers and mutant engine): the same counts and survivors; re-run 2026-11-27 (the bench helpers in flow/tb.py and the mutant engine changed): the same counts; re-run 2026-11-27 after the report fold refused calls that disagree (flow/tb.py changed): the same counts and survivors; re-run 2026-11-27 after the report fold took declared folds and NaN-equal values (flow/tb.py changed): the same counts and survivors; re-run 2026-11-27 after the declared folds gained max and min (flow/tb.py changed): the same counts and survivors; re-run 2026-11-27 after the mutation record gained its module (verify/mutate.py changed): the same counts and survivors; re-run 2026-11-27 after each run's mutant list became its own (verify/mutate.py changed): the same counts and survivors; re-run 2026-11-28 after comment-only edits to measured sources (verify/mutate.py; the cell's own sources where edited): the same counts and survivors; re-run 2026-11-29 after a change to verify/mutate.py that adds a keyword to its run() (the point a role runs at), not to the mutant operators: the same counts and survivors; comments reworded for the public release (no code change)"
+  }
+}

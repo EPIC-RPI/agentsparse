@@ -1,0 +1,10 @@
+# Test fixture: a 12x12 cell (no RTL) to exercise the sampled characterisation path.
+name = "wide_mul"
+op = "mul"
+class = "approximate"
+signed = true
+widths = { a = 12, b = 12, y = 24 }
+latency = 0
+twin = "wide_mul.py:numerical"
+description = "Drops the 4 low bits of the exact product (test fixture)."
+source = "tests"

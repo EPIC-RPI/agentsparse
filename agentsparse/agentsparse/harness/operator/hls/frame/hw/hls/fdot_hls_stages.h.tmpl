@@ -1,0 +1,230 @@
+// Stage functions of the frame unit: the portable core (rules H1-H3). Plain C++ plus the
+// package's hls_compat.h; tuning in directives.tcl by function and loop label.
+#ifndef FDOT_HLS_STAGES_H
+#define FDOT_HLS_STAGES_H
+#include "fdot_hls.h"
+#include "hls_compat.h"
+
+#define FDOT_QBEATS (G_MAX * HEAD_D / SLOT_BEAT_BYTES)       // query beats of a frame
+#define FDOT_TOKEN_BEATS (HEAD_D / SLOT_BEAT_BYTES)          // beats of one key vector
+#define FDOT_PAGE_BEATS (PAGE_T * HEAD_D / SLOT_BEAT_BYTES)  // beats of one page
+#define FDOT_LANES SLOT_BEAT_BYTES                           // int8 elements of a beat
+#define FDOT_SUM_W 64                                        // bits of an output sum
+
+// Bits of a number (a type, not a stage): the descriptor's G field is bit_length(G_MAX)
+// bits wide.
+template <int V>
+struct fdot_bits {
+  enum { value = 1 + fdot_bits<(V >> 1)>::value };
+};
+template <>
+struct fdot_bits<0> {
+  enum { value = 0 };
+};
+#define FDOT_G_W (fdot_bits<G_MAX>::value)
+
+typedef HLS_INT(ELEM_W) elem_t;
+typedef HLS_INT(LANE_ACC_W) ksum_t;   // one element's sum over the keys read
+typedef HLS_INT(FDOT_SUM_W) sum_t;
+typedef HLS_UINT(PAGE_IDX_W) page_t;
+typedef HLS_UINT(N_CAND_W) ncand_t;
+
+struct job_t {
+  page_t pages[P_MAX];
+  ncand_t n;        // pages to read
+  bool dense;       // read pages 0..n-1, not the list
+  HLS_UINT(8) g;    // queries that count
+};
+
+// Stage:      decode
+// Function:   The job of one frame from its descriptor beat: the page list (n_sel
+//             clamped to P_MAX), G clamped to G_MAX, dense from the descriptor's flag or
+//             the call's DENSE, n_cand in dense mode.
+// Golden:     model/fdot_hls.py::front_job
+// Latency:    combinational (inlined)
+// Interfaces: descriptor [level]: desc;
+//             call [static]: cfg_user;
+//             job [level]: return
+// Parameters: P_MAX, PAGE_IDX_W, N_CAND_W, G_MAX
+static inline job_t decode(beat_t desc, cfg_t cfg_user) {
+  job_t j;
+  const HLS_UINT(8) n_sel = desc.range(7, 0);
+  const HLS_UINT(FDOT_G_W) g = desc.range(8 + FDOT_G_W - 1, 8);  // low G_W bits of byte 1
+  const ncand_t n_cand = desc.range(32 + N_CAND_W - 1, 32);
+  j.dense = desc[16] || cfg_user[0];
+  j.g = g > G_MAX ? (HLS_UINT(8))G_MAX : (HLS_UINT(8))g;
+  j.n = j.dense ? n_cand : (ncand_t)(n_sel > P_MAX ? (HLS_UINT(8))P_MAX : n_sel);
+  for (int32_t i = 0; i < P_MAX; i++) {  // one field per page slot
+    HLS_UNROLL();
+    j.pages[i] = desc.range(64 + 16 * i + PAGE_IDX_W - 1, 64 + 16 * i);
+  }
+  return j;
+}
+
+// Stage:      key_sums
+// Function:   Reads the job's pages from the key image, page by page, and sums every
+//             key element over the tokens read (ksum[d], d < HEAD_D).
+// Golden:     model/fdot_hls.py::acc_sums
+// Latency:    per page FDOT_PAGE_BEATS beats at one per cycle plus the memory's round
+//             trip (the page loop is not overlapped)
+// Loops:      page_loop: not pipelined; beat_loop: II=1
+// Interfaces: keys [memory]: res (read, one beat per iteration);
+//             job [static]: j, k_base;
+//             sums [memory]: ksum (written)
+// Parameters: HEAD_D, PAGE_T, LANE_ACC_W, P_MAX, ELEM_W
+//@ro
+static void key_sums(const beat_t *res, addr_t k_base, const job_t &j, ksum_t ksum[HEAD_D]) {
+//@end
+//@wr
+static void key_sums(hls::burst_maxi<beat_t> res, addr_t k_base, const job_t &j,
+                     ksum_t ksum[HEAD_D]) {
+//@end
+  for (int32_t d = 0; d < HEAD_D; d++) {
+    HLS_UNROLL();
+    ksum[d] = 0;
+  }
+page_loop:
+  for (int32_t i = 0; i < (int32_t)j.n; i++) {
+    const addr_t page = j.dense ? (addr_t)i : (addr_t)j.pages[i < P_MAX ? i : 0];
+    const addr_t first = (k_base / SLOT_BEAT_BYTES) + page * FDOT_PAGE_BEATS;
+//@wr
+    res.read_request((size_t)first, FDOT_PAGE_BEATS);  // the page, as one request
+//@end
+  beat_loop:
+    for (int32_t b = 0; b < FDOT_PAGE_BEATS; b++) {
+//@ro
+      const beat_t w = res[first + b];
+//@end
+//@wr
+      const beat_t w = res.read();
+//@end
+      const int32_t seg = (b % FDOT_TOKEN_BEATS) * FDOT_LANES;
+    lane_loop:
+      for (int32_t l = 0; l < FDOT_LANES; l++) {
+        HLS_UNROLL();
+        ksum[seg + l] += (elem_t)w.range(8 * l + 7, 8 * l);
+      }
+    }
+  }
+}
+
+// Stage:      dots
+// Function:   Per query g < job's G, the dot product of its HEAD_D elements with the key
+//             sums; 0 for the queries above G. One output beat of G_MAX int64.
+// Golden:     model/fdot_hls.py::acc_sums
+// Latency:    dot_loop's iterations (a key vector's beats) at one per cycle, plus the
+//             multiply-add depth
+// Loops:      dot_loop: II=1
+// Interfaces: queries [memory]: q (read);
+//             sums [memory]: ksum (read);
+//             frame [static]: g;
+//             out [level]: return
+// Parameters: HEAD_D, G_MAX, ELEM_W, LANE_ACC_W
+static beat_t dots(const elem_t q[G_MAX][HEAD_D], const ksum_t ksum[HEAD_D], HLS_UINT(8) g) {
+  sum_t acc[G_MAX];
+  for (int32_t k = 0; k < G_MAX; k++) {
+    HLS_UNROLL();
+    acc[k] = 0;
+  }
+dot_loop:
+  for (int32_t c = 0; c < FDOT_TOKEN_BEATS; c++) {
+    for (int32_t k = 0; k < G_MAX; k++) {
+      HLS_UNROLL();
+      for (int32_t l = 0; l < FDOT_LANES; l++) {
+        HLS_UNROLL();
+        acc[k] += (sum_t)(q[k][c * FDOT_LANES + l] * ksum[c * FDOT_LANES + l]);
+      }
+    }
+  }
+  beat_t out = 0;
+  for (int32_t k = 0; k < G_MAX; k++) {
+    HLS_UNROLL();
+    out.range(FDOT_SUM_W * k + FDOT_SUM_W - 1, FDOT_SUM_W * k) = k < (int32_t)g ? acc[k] : (sum_t)0;
+  }
+  return out;
+}
+
+//@wr
+#define FDOT_LANE_BYTES (FDOT_SUM_W / 8)  // bytes of one output lane
+
+// Stage:      lane_mask
+// Function:   The byte enables of a frame's log write: the bytes of its g output lanes
+//             (FDOT_LANE_BYTES each), so the lanes above g keep the log's old bytes.
+// Golden:     model/fdot_hls.py::log_strobe
+// Latency:    combinational (inlined)
+// Interfaces: frame [static]: g;
+//             mask [level]: return (bit b: byte b of the beat)
+// Parameters: G_MAX
+static inline HLS_INT(SLOT_BEAT_BYTES) lane_mask(HLS_UINT(8) g) {
+  HLS_INT(SLOT_BEAT_BYTES) m = 0;
+  for (int32_t k = 0; k < G_MAX; k++) {
+    HLS_UNROLL();
+    if (k < (int32_t)g) m.range(FDOT_LANE_BYTES * k + FDOT_LANE_BYTES - 1, FDOT_LANE_BYTES * k) = -1;
+  }
+  return m;
+}
+
+//@end
+// Stage:      frames
+// Function:   The call: per frame, the descriptor and query beats from in_s, the job,
+//             the key sums and the output beat (last set) to out_s.
+//@wr
+//             With STORE (cfg_user bit 1) the output beat is also written at beat f of
+//             the log (l_base), with the byte enables of the frame's g lanes only
+//             (lane_mask), through the manual-burst master (hls::burst_maxi).
+//@end
+// Golden:     model/fdot_hls.py::golden
+// Latency:    per frame 1 + FDOT_QBEATS beats in, key_sums, dots and the output beat;
+//             frames do not overlap
+// Loops:      frame_loop: not pipelined; load_loop: II=1
+// Interfaces: in [stream]: in_s;
+//             out [stream]: out_s;
+//@ro
+//             keys [memory]: res;
+//             call [static]: k_base, cfg_user, cfg_frames
+//@end
+//@wr
+//             keys [memory]: res (read; the log written);
+//             call [static]: k_base, l_base, cfg_user, cfg_frames
+//@end
+// Parameters: HEAD_D, G_MAX, ELEM_W, LANE_ACC_W
+//@ro
+static void frames(hls::stream<word_t> &in_s, hls::stream<word_t> &out_s, const beat_t *res,
+                   addr_t k_base, cfg_t cfg_user, frames_t cfg_frames) {
+//@end
+//@wr
+static void frames(hls::stream<word_t> &in_s, hls::stream<word_t> &out_s,
+                   hls::burst_maxi<beat_t> res, addr_t k_base, addr_t l_base, cfg_t cfg_user,
+                   frames_t cfg_frames) {
+//@end
+  elem_t q[G_MAX][HEAD_D];
+  ksum_t ksum[HEAD_D];
+frame_loop:
+  for (frames_t f = 0; f < cfg_frames; f++) {
+    const job_t j = decode(in_s.read().data, cfg_user);
+  load_loop:
+    for (int32_t b = 0; b < FDOT_QBEATS; b++) {
+      const beat_t w = in_s.read().data;
+      for (int32_t l = 0; l < FDOT_LANES; l++) {
+        HLS_UNROLL();
+        const int32_t e = b * FDOT_LANES + l;
+        q[e / HEAD_D][e % HEAD_D] = (elem_t)w.range(8 * l + 7, 8 * l);
+      }
+    }
+    key_sums(res, k_base, j, ksum);
+    word_t o;
+    o.data = dots(q, ksum, j.g);
+//@wr
+    if (cfg_user[1]) {  // STORE: the log beat, only the bytes of the frame's g lanes
+      res.write_request((size_t)(l_base / SLOT_BEAT_BYTES + f), 1);
+      res.write(o.data, lane_mask(j.g));
+      res.write_response();
+    }
+//@end
+    o.keep = -1;
+    o.strb = -1;
+    o.last = 1;
+    out_s.write(o);
+  }
+}
+#endif

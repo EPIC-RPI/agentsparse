@@ -1,0 +1,26 @@
+{
+ "results": {
+  "ruler_qa_squad": {
+   "sample_len": 100,
+   "4096,none": 0.6941666666666667,
+   "4096_stderr,none": "N/A"
+  }
+ },
+ "injector": {
+  "spec": null,
+  "summary": {
+   "targets": 0
+  },
+  "per_target": {}
+ },
+ "_run_meta": {
+  "model": "meta-llama/Llama-3.2-3B",
+  "tasks": [
+   "ruler_qa_squad"
+  ],
+  "limit": 100.0,
+  "dtype": "bfloat16",
+  "attn_implementation": "eager",
+  "max_length": 4096
+ }
+}

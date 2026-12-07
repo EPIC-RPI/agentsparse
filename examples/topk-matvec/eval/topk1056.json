@@ -1,0 +1,1 @@
+{"policy": "topk_activation", "config": {"k": 1056, "tie": "low_index"}, "include": ["*mlp.down_proj"]}

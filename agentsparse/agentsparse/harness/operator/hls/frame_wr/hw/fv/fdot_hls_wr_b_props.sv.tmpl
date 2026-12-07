@@ -1,0 +1,65 @@
+// Properties: fdot_hls_wr_b (asp prove; the package proves the rendered template once,
+//             tests/test_operator_hls_write.py)
+//
+// Assumed of the write port: wr_pending is the count of bursts requested (wr_fire, the
+// cycle before) and not yet acknowledged, one acknowledgement a cycle at most; of the
+// core: at most `OP_WR_MAX_PEND bursts without their response. Proven by k-induction
+// (seconds; pdr takes minutes on the wrapped counters). Asserted:
+// a response is offered only for an acknowledged burst not yet given, every acknowledged
+// burst is offered until taken, and the responses given never pass the acknowledgements.
+
+// prove: engine=smtbmc depth=8
+
+`include "op_wr_params.svh"
+
+/* verilator lint_off PROCASSINIT */  // checker state starts from declared values
+module fdot_hls_wr_b_props (
+    input logic clk,
+    input logic rst_n,
+    input logic wr_fire,
+    input logic [`OP_WR_PEND_W-1:0] wr_pending,
+    input logic b_valid,
+    input logic b_ready,
+    // the module's counters (bound by name): the invariant that makes the proof inductive
+    input logic [`OP_WR_PEND_W-1:0] issued_q,
+    input logic [`OP_WR_PEND_W-1:0] given_q
+);
+
+  localparam int unsigned PW = `OP_WR_PEND_W + 1;
+  logic seen_q = 1'b0;
+  logic [PW-1:0] pend_q = '0;  // bursts requested - acknowledged (the port's count)
+  logic [PW-1:0] owed_q = '0;  // acknowledged - responses given
+  logic live, ack;
+
+  assign live = rst_n && seen_q;
+  assign ack  = PW'(wr_pending) < pend_q;  // the port's count fell: a burst acknowledged
+
+  always_ff @(posedge clk) begin
+    seen_q <= seen_q || !rst_n;
+    if (!rst_n) begin
+      pend_q <= '0;
+      owed_q <= '0;
+    end else begin
+      pend_q <= PW'(wr_pending) + PW'(wr_fire);
+      owed_q <= owed_q + PW'(ack) - PW'(b_valid && b_ready);
+    end
+  end
+
+  always @(posedge clk) begin
+    if (live) begin
+      m_port : assume (PW'(wr_pending) == pend_q || PW'(wr_pending) + 1'b1 == pend_q);
+      // the core issues no burst while `OP_WR_MAX_PEND of its own are unanswered (its
+      // m_axi num_write_outstanding), so the counters never wrap
+      m_core_cap : assume (pend_q + owed_q <= PW'(`OP_WR_MAX_PEND));
+      a_b_owed : assert (b_valid == (owed_q != '0 || ack));
+      a_owed_bounded : assert (owed_q <= PW'(`OP_WR_MAX_PEND));
+      a_counts : assert (`OP_WR_PEND_W'(issued_q - wr_pending - given_q)
+                         == `OP_WR_PEND_W'(owed_q + PW'(ack)));
+      c_two_owed : cover (owed_q == PW'(2) && b_valid && b_ready);
+    end
+  end
+
+endmodule
+
+bind fdot_hls_wr_b fdot_hls_wr_b_props u_props (.*);
+/* verilator lint_on PROCASSINIT */

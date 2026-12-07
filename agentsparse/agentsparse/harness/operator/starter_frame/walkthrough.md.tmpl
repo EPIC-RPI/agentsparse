@@ -1,0 +1,59 @@
+## fdot
+
+**What it does.** The operator harness's frame starter. A frame is one decode step of one
+KV head: a descriptor beat (pages to read, how many queries count, a dense flag, the
+candidate page count) and `G_MAX` query vectors of `HEAD_D` int8. For each frame the unit
+reads the listed pages of the resident key image (operand 1) and returns one output beat:
+per query, the sum of its dot products with every key token read (`model/fdot.py::golden`).
+`cfg_user[0]` (`DENSE`) makes every frame read pages `0..n_cand-1`: the dense baseline in
+the same slot.
+
+**Why this shape.** It has the interface a page-attention engine needs (a descriptor, `G`
+queries sharing one selection, variable work per frame, many frames per call) with the
+simplest arithmetic that still uses every key byte, so the harness pieces around it
+(captured frames, per-frame records, fastsim) can be proven before the real engine exists.
+Replace the arithmetic in `fdot_acc` first, then the descriptor.
+
+**Timing.** Frames run one after another: `FRAME_BEATS` = 17 input beats, then the frame's
+pages at the memory's pace (64 beats per page, at most `MAX_OUT` requests outstanding), then
+the output beat; `done` 1 cycle after the last frame's `job_done`.
+
+## fdot_front
+
+**What it does.** Takes a frame's descriptor beat and query beats, holds them while the job
+runs, decodes the descriptor (clamping `n_sel` to `P_MAX` and `G` to `G_MAX`) and counts the
+call's frames (`model/fdot.py::front_job`).
+
+**Why this shape.** The queries are shifted in (no write at a computed index), so a frame's
+16 query beats need no memory; the frame is held until the job is done, so the fetch and
+accumulate stages read stable fields.
+
+**Timing.** 17 cycles to load a frame at one beat per cycle; `job_start` 1 cycle after its
+last beat; `done` 1 cycle after the last `job_done`.
+
+## fdot_fetch
+
+**What it does.** Issues one command per page to the library's `asp_burst_cut`, which cuts
+it into requests of at most `MAX_BURST` beats that never cross the slot's 4 KiB page, with
+at most `MAX_OUT` outstanding (`model/fdot.py::fetch_requests`).
+
+**Why this shape.** Requests are what the memory prices: whole 16-beat requests per page
+keep the port's outstanding cap from limiting it.
+
+**Timing.** First request 2 cycles after `job_start`, then one per cycle while fewer than
+`MAX_OUT` are outstanding; a 2 KiB page is four requests.
+
+## fdot_acc
+
+**What it does.** For each key beat, `G_MAX` groups of 32 MAC lanes (`asp_mac_lanes`)
+multiply the beat's lanes with the matching 32 elements of each query and accumulate over
+the whole job; `G_MAX` adder trees (`asp_adder_tree`) sum the lanes; one output beat holds
+the `G_MAX` int64 sums, zero for queries `g >= G` (`model/fdot.py::acc_sums`). A job with no
+page returns zeros without touching the lanes.
+
+**Why this shape.** Accumulating lane by lane over the job keeps one tree per query instead
+of one per token; spill registers on the response and output streams cut every ready path.
+
+**Timing.** One key beat per cycle; from the job's last key beat, 1 cycle in the response
+spill register, 1 in the MAC lanes and `STAGES` (3 at 32 lanes, `R = 2`) in the tree, then
+the output spill register.

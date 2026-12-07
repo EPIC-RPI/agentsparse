@@ -1,0 +1,335 @@
+AGENTSPARSE_FIT_SYNTH 320
+## puts "AGENTSPARSE_FIT_REGION 25 ranges, 2 sites prohibited"
+AGENTSPARSE_FIT_REGION 25 ranges, 2 sites prohibited
+Phase 1 Initialization
+Phase 1.1 Core Generation And Design Setup
+Phase 1.1 Core Generation And Design Setup | Checksum: 119165f0a
+Phase 1.2 Setup Constraints And Sort Netlist
+Phase 1.2 Setup Constraints And Sort Netlist | Checksum: 119165f0a
+Phase 1 Initialization | Checksum: 119165f0a
+Phase 2 Timer Update And Timing Data Collection
+Phase 2.1 Timer Update
+Phase 2.1 Timer Update | Checksum: 119165f0a
+Phase 2.2 Timing Data Collection
+Phase 2.2 Timing Data Collection | Checksum: 119165f0a
+Phase 2 Timer Update And Timing Data Collection | Checksum: 119165f0a
+Phase 3 Retarget
+Phase 3 Retarget | Checksum: 7ec29519
+Phase 4 Constant propagation
+Phase 4 Constant propagation | Checksum: 37ae49ac
+Phase 5 Sweep
+Phase 5 Sweep | Checksum: f1b7bcd5
+Phase 6 BUFG optimization
+Phase 6 BUFG optimization | Checksum: b934bd59
+Phase 7 Shift Register Optimization
+Phase 7 Shift Register Optimization | Checksum: b934bd59
+Phase 8 Post Processing Netlist
+Phase 8 Post Processing Netlist | Checksum: df91fa18
+Phase 9 Finalization
+Phase 9.1 Finalizing Design Cores and Updating Shapes
+Phase 9.1 Finalizing Design Cores and Updating Shapes | Checksum: 16ecea79f
+Phase 9.2 Verifying Netlist Connectivity
+Phase 9.2 Verifying Netlist Connectivity | Checksum: 16ecea79f
+Phase 9 Finalization | Checksum: 16ecea79f
+|  Phase                        |  #Cells created  |  #Cells Removed  |  #Constrained objects preventing optimizations  |
+|  Retarget                     |               0  |              63  |                                              0  |
+|  Constant propagation         |               0  |               0  |                                              0  |
+|  Sweep                        |               0  |               0  |                                              4  |
+|  BUFG optimization            |               2  |               0  |                                              0  |
+|  Shift Register Optimization  |               0  |               0  |                                              0  |
+|  Post Processing Netlist      |               0  |               0  |                                              1  |
+INFO: [Place 30-611] Multithreading enabled for place_design using a maximum of 8 CPUs
+Phase 1 Placer Initialization
+Phase 1.1 Placer Initialization Netlist Sorting
+Phase 1.1 Placer Initialization Netlist Sorting | Checksum: a386d2ba
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: 18fe56a08
+Phase 1.3 Build Placer Netlist Model
+Phase 1.3 Build Placer Netlist Model | Checksum: 23c9b5255
+Phase 1.4 Constrain Clocks/Macros
+Phase 1.4 Constrain Clocks/Macros | Checksum: 23c9b5255
+Phase 1 Placer Initialization | Checksum: 23c9b5255
+Phase 2 Global Placement
+Phase 2.1 Floorplanning
+Phase 2.1.1 Partition Driven Placement
+Phase 2.1.1.1 PBP: Partition Driven Placement
+Phase 2.1.1.1 PBP: Partition Driven Placement | Checksum: 21f5b355c
+Phase 2.1.1.2 PBP: Clock Region Placement
+Phase 2.1.1.2 PBP: Clock Region Placement | Checksum: 203a7c5a3
+Phase 2.1.1.3 PBP: Compute Congestion
+Phase 2.1.1.3 PBP: Compute Congestion | Checksum: 203a7c5a3
+Phase 2.1.1.4 PBP: UpdateTiming
+Phase 2.1.1.4 PBP: UpdateTiming | Checksum: 23c7a11d3
+Phase 2.1.1.5 PBP: Add part constraints
+Phase 2.1.1.5 PBP: Add part constraints | Checksum: 23c7a11d3
+Phase 2.1.1 Partition Driven Placement | Checksum: 23c7a11d3
+Phase 2.1 Floorplanning | Checksum: 1d33f50f1
+Phase 2.2 Physical Synthesis After Floorplan
+|  Optimization                         |  Added Cells  |  Removed Cells  |  Optimized Cells/Nets  |  Dont Touch  |  Iterations  |  Elapsed   |
+|  PSIP Post Floorplan SLR Replication  |            0  |              0  |                     0  |           0  |           1  |  00:00:01  |
+|  Total                                |            0  |              0  |                     0  |           0  |           1  |  00:00:01  |
+Phase 2.2 Physical Synthesis After Floorplan | Checksum: 1d33f50f1
+Phase 2.3 Update Timing before SLR Path Opt
+Phase 2.3 Update Timing before SLR Path Opt | Checksum: 1d33f50f1
+Phase 2.4 Post-Processing in Floorplanning
+Phase 2.4 Post-Processing in Floorplanning | Checksum: 255faa788
+Phase 2.5 Global Placement Core
+Phase 2.5.1 UpdateTiming Before Physical Synthesis
+Phase 2.5.1 UpdateTiming Before Physical Synthesis | Checksum: 29fe0d4e0
+Phase 2.5.2 Physical Synthesis In Placer
+|  Optimization                                     |  Added Cells  |  Removed Cells  |  Optimized Cells/Nets  |  Dont Touch  |  Iterations  |  Elapsed   |
+|  LUT Combining                                    |           50  |           2551  |                  2601  |           0  |           1  |  00:00:02  |
+|  Retime                                           |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Equivalent Driver Rewiring                       |            0  |              1  |                    32  |           0  |           1  |  00:00:03  |
+|  Very High Fanout                                 |          440  |              0  |                    16  |           1  |           1  |  00:00:14  |
+|  DSP Register                                     |          216  |              0  |                    14  |           0  |           1  |  00:00:04  |
+|  Shift Register to Pipeline                       |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Shift Register                                   |           15  |              0  |                    15  |           0  |           1  |  00:00:00  |
+|  BRAM Register                                    |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  URAM Register                                    |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Dynamic/Static Region Interface Net Replication  |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Fanout                                           |            9  |              0  |                     1  |           0  |           1  |  00:00:00  |
+|  Total                                            |          730  |           2552  |                  2679  |           1  |          11  |  00:00:23  |
+Phase 2.5.2 Physical Synthesis In Placer | Checksum: 24041201d
+Phase 2.5 Global Placement Core | Checksum: 16962efaa
+Phase 2 Global Placement | Checksum: 16962efaa
+Phase 3 Detail Placement
+Phase 3.1 Commit Multi Column Macros
+Phase 3.1 Commit Multi Column Macros | Checksum: 2179c3afd
+Phase 3.2 Commit Most Macros & LUTRAMs
+Phase 3.2 Commit Most Macros & LUTRAMs | Checksum: 1ada55437
+Phase 3.3 Small Shape DP
+Phase 3.3.1 Small Shape Clustering
+Phase 3.3.1 Small Shape Clustering | Checksum: 20929da0c
+Phase 3.3.2 Slice Area Swap
+Phase 3.3.2.1 Slice Area Swap Initial
+Phase 3.3.2.1 Slice Area Swap Initial | Checksum: 1b708bb72
+Phase 3.3.2 Slice Area Swap | Checksum: 1a81036e8
+Phase 3.3 Small Shape DP | Checksum: 10a1708ae
+Phase 3.4 Re-assign LUT pins
+Phase 3.4 Re-assign LUT pins | Checksum: 170e1fe44
+Phase 3.5 Pipeline Register Optimization
+Phase 3.5 Pipeline Register Optimization | Checksum: 1205a688f
+Phase 3.6 Fast Optimization
+Phase 3.6 Fast Optimization | Checksum: b0b68edb
+Phase 3 Detail Placement | Checksum: b0b68edb
+Phase 4 Post Placement Optimization and Clean-Up
+Phase 4.1 Post Commit Optimization
+Phase 4.1.1 Post Placement Optimization
+Phase 4.1.1.1 BUFG Insertion
+Phase 1 Physical Synthesis Initialization
+Phase 1 Physical Synthesis Initialization | Checksum: 184de7652
+INFO: [Place 46-35] Processed net u_unit2/u_vacc/u_rf/rot_q, inserted BUFG to drive 2430 loads.
+INFO: [Place 46-35] Processed net u_unit2/u_dot/u_chunk/spill_register_flushable_i/E[0], inserted BUFG to drive 2071 loads.
+INFO: [Place 46-35] Processed net u_unit2/u_dot/u_spill/spill_register_flushable_i/gen_spill_reg.a_full_q_reg_5[0], inserted BUFG to drive 2055 loads.
+INFO: [Place 46-35] Processed net u_unit2/u_vacc/u_seq/take_q_reg_0, inserted BUFG to drive 1762 loads.
+INFO: [Place 46-35] Processed net u_unit2/u_dot/u_chunk/spill_register_flushable_i/gen_spill_reg.a_full_q_reg_1[0], inserted BUFG to drive 1282 loads.
+INFO: [Place 46-34] Processed net u_unit2/u_smax/u_wpipe/gen_q[2].u_lut/weight_v_q_reg, BUFG insertion was skipped due to possible timing degradation.
+INFO: [Place 46-34] Processed net u_unit2/u_vacc/u_seq/weight_v_q_reg[0], BUFG insertion was skipped due to possible timing degradation.
+INFO: [Place 46-34] Processed net u_unit2/u_vacc/u_seq/tok_q[1135]_i_1_n_0, BUFG insertion was skipped due to possible timing degradation.
+INFO: [Place 46-35] Processed net u_soft_reset/FSM_sequential_state_q_reg[2]_1[0], inserted BUFG to drive 1024 loads.
+INFO: [Place 46-34] Processed net u_unit2/u_dot/u_chunk/spill_register_flushable_i/tv_q01_out, BUFG insertion was skipped due to possible timing degradation.
+INFO: [Place 46-34] Processed net u_unit2/u_kplanes/u_in/spill_register_flushable_i/st_v_q_reg_0[0], BUFG insertion was skipped due to possible timing degradation.
+INFO: [Place 46-34] Processed net u_unit2/u_vplanes/u_in/spill_register_flushable_i/gen_spill_reg.b_full_q_reg_1[0], BUFG insertion was skipped due to possible timing degradation.
+INFO: [Place 46-56] BUFG insertion identified 12 candidate nets. Inserted BUFG: 6, Replicated BUFG Driver: 0, Skipped due to Placement/Routing Conflicts: 0, Skipped due to Timing Degradation: 6, Skipped due to netlist editing failed: 0.
+Phase 4.1.1.1 BUFG Insertion | Checksum: 1d77834a4
+Phase 4.1.1.2 BUFG Replication
+INFO: [Place 46-63] BUFG replication identified 0 candidate nets: Replicated nets: 0, Replicated BUFGs: 0, Replicated BUFG Driver: 0, moved BUFGs: 0, Skipped due to Placement / Routing Conflict: 0, Skipped due to Timing: 0, Skipped due to constraints: 0
+Phase 4.1.1.2 BUFG Replication | Checksum: 1d77834a4
+Phase 4.1.1.3 Post Placement Timing Optimization
+INFO: [Place 30-746] Post Placement Timing Summary WNS=0.065. For the most accurate timing information please run report_timing.
+Phase 4.1.1.3 Post Placement Timing Optimization | Checksum: 1c188a3ed
+Phase 4.1.1.4 Replication
+INFO: [Place 46-19] Post Replication Timing Summary WNS=0.065. For the most accurate timing information please run report_timing.
+Phase 4.1.1.4 Replication | Checksum: 1c188a3ed
+Phase 4.1 Post Commit Optimization | Checksum: 1c188a3ed
+Phase 4.2 Post Placement Cleanup
+Phase 4.2 Post Placement Cleanup | Checksum: 2aff00a4a
+Phase 4.3 Placer Reporting
+Phase 4.3.1 Print Estimated Congestion
+INFO: [Place 30-612] Post-Placement Estimated Congestion 
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+| Direction | Region Size       | Region Size       | Region Size       |
+|___________|___________________|___________________|___________________|
+|      North|                2x2|                4x4|                8x8|
+|___________|___________________|___________________|___________________|
+|      South|                1x1|                1x1|                4x4|
+|___________|___________________|___________________|___________________|
+|       East|                4x4|                1x1|                8x8|
+|___________|___________________|___________________|___________________|
+|       West|                4x4|                4x4|                8x8|
+|___________|___________________|___________________|___________________|
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+| Direction | Region Size       | Region Size       | Region Size       |
+|___________|___________________|___________________|___________________|
+|      North|                2x2|                4x4|                8x8|
+|___________|___________________|___________________|___________________|
+|      South|                1x1|                1x1|                4x4|
+|___________|___________________|___________________|___________________|
+|       East|                4x4|                1x1|                8x8|
+|___________|___________________|___________________|___________________|
+|       West|                4x4|                4x4|                8x8|
+|___________|___________________|___________________|___________________|
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+| Direction | Region Size       | Region Size       | Region Size       |
+|___________|___________________|___________________|___________________|
+|      North|                1x1|                1x1|                1x1|
+|___________|___________________|___________________|___________________|
+|      South|                1x1|                1x1|                1x1|
+|___________|___________________|___________________|___________________|
+|       East|                1x1|                1x1|                1x1|
+|___________|___________________|___________________|___________________|
+|       West|                1x1|                1x1|                1x1|
+|___________|___________________|___________________|___________________|
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+| Direction | Region Size       | Region Size       | Region Size       |
+|___________|___________________|___________________|___________________|
+|      North|                1x1|                1x1|                1x1|
+|___________|___________________|___________________|___________________|
+|      South|                1x1|                1x1|                1x1|
+|___________|___________________|___________________|___________________|
+|       East|                1x1|                1x1|                1x1|
+|___________|___________________|___________________|___________________|
+|       West|                1x1|                1x1|                1x1|
+|___________|___________________|___________________|___________________|
+Phase 4.3.1 Print Estimated Congestion | Checksum: 2aff00a4a
+Phase 4.3 Placer Reporting | Checksum: 2aff00a4a
+Phase 4.4 Final Placement Cleanup
+Phase 4 Post Placement Optimization and Clean-Up | Checksum: 2af6860a5
+# puts "AGENTSPARSE_FIT_PLACED $t_place"
+AGENTSPARSE_FIT_PLACED 490
+INFO: [Route 35-254] Multithreading enabled for route_design using a maximum of 8 CPUs
+Phase 1 Build RT Design
+Phase 1 Build RT Design | Checksum: 26c0f444f
+Phase 2 Router Initialization
+Phase 2.1 Fix Topology Constraints
+Phase 2.1 Fix Topology Constraints | Checksum: 26c0f444f
+Phase 2.2 Pre Route Cleanup
+Phase 2.2 Pre Route Cleanup | Checksum: 26c0f444f
+Phase 2.3 Global Clock Net Routing
+ Number of Nodes with overlaps = 0
+Phase 2.3 Global Clock Net Routing | Checksum: 2d63cb510
+Phase 2.4 Update Timing
+Phase 2.4 Update Timing | Checksum: c3e489d7
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.110  | TNS=0.000  | WHS=0.002  | THS=0.000  |
+Phase 2 Router Initialization | Checksum: 11810cc76
+Phase 3 Initial Routing
+Phase 3.1 Global Routing
+Phase 3.1 Global Routing | Checksum: 11810cc76
+Phase 3.2 Initial Net Routing
+Phase 3.2 Initial Net Routing | Checksum: 217593289
+Phase 3 Initial Routing | Checksum: 20d3d195c
+Phase 4 Rip-up And Reroute
+Phase 4.1 Global Iteration 0
+ Number of Nodes with overlaps = 26420
+ Number of Nodes with overlaps = 3506
+ Number of Nodes with overlaps = 598
+ Number of Nodes with overlaps = 177
+ Number of Nodes with overlaps = 86
+ Number of Nodes with overlaps = 39
+ Number of Nodes with overlaps = 19
+ Number of Nodes with overlaps = 15
+ Number of Nodes with overlaps = 11
+ Number of Nodes with overlaps = 9
+ Number of Nodes with overlaps = 6
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.175 | TNS=-4.117 | WHS=0.019  | THS=0.000  |
+Phase 4.1 Global Iteration 0 | Checksum: 27392eeb7
+Phase 4.2 Global Iteration 1
+ Number of Nodes with overlaps = 485
+ Number of Nodes with overlaps = 80
+ Number of Nodes with overlaps = 26
+ Number of Nodes with overlaps = 12
+ Number of Nodes with overlaps = 7
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.073 | TNS=-0.574 | WHS=N/A    | THS=N/A    |
+Phase 4.2 Global Iteration 1 | Checksum: da926eca
+Phase 4.3 Global Iteration 2
+ Number of Nodes with overlaps = 192
+ Number of Nodes with overlaps = 48
+ Number of Nodes with overlaps = 39
+ Number of Nodes with overlaps = 22
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.012 | TNS=-0.024 | WHS=N/A    | THS=N/A    |
+Phase 4.3 Global Iteration 2 | Checksum: 294124f24
+Phase 4.4 Global Iteration 3
+ Number of Nodes with overlaps = 161
+ Number of Nodes with overlaps = 46
+ Number of Nodes with overlaps = 22
+ Number of Nodes with overlaps = 10
+ Number of Nodes with overlaps = 7
+ Number of Nodes with overlaps = 7
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.022  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+Phase 4.4 Global Iteration 3 | Checksum: 1ac67302c
+Phase 4 Rip-up And Reroute | Checksum: 1ac67302c
+Phase 5 Delay and Skew Optimization
+Phase 5.1 Delay CleanUp
+Phase 5.1 Delay CleanUp | Checksum: 1ac67302c
+Phase 5.2 Clock Skew Optimization
+Phase 5.2 Clock Skew Optimization | Checksum: 1ac67302c
+Phase 5 Delay and Skew Optimization | Checksum: 1ac67302c
+Phase 6 Post Hold Fix
+Phase 6.1 Hold Fix Iter
+Phase 6.1.1 Update Timing
+Phase 6.1.1 Update Timing | Checksum: 1f7aee179
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.022  | TNS=0.000  | WHS=0.019  | THS=0.000  |
+Phase 6.1 Hold Fix Iter | Checksum: 1f7aee179
+Phase 6 Post Hold Fix | Checksum: 1f7aee179
+Phase 7 Leaf Clock Prog Delay Opt
+Phase 7 Leaf Clock Prog Delay Opt | Checksum: 1c2606d37
+Phase 8 Route finalize
+Phase 8 Route finalize | Checksum: 1c2606d37
+Phase 9 Verifying routed nets
+Phase 9 Verifying routed nets | Checksum: 1c2606d37
+Phase 10 Depositing Routes
+Phase 10 Depositing Routes | Checksum: 1c2606d37
+Phase 11 Resolve XTalk
+Phase 11 Resolve XTalk | Checksum: 1c2606d37
+Phase 12 Post Router Timing
+INFO: [Route 35-57] Estimated Timing Summary | WNS=0.022  | TNS=0.000  | WHS=0.019  | THS=0.000  |
+INFO: [Route 35-327] The final timing numbers are based on the router estimated timing analysis. For a complete and accurate timing signoff, please run report_timing_summary.
+Phase 12 Post Router Timing | Checksum: 1c2606d37
+INFO: [Route 35-16] Router Completed Successfully
+Phase 13 Post-Route Event Processing
+Phase 13 Post-Route Event Processing | Checksum: d17e1950
+# puts "AGENTSPARSE_FIT_ROUTED $t_route"
+AGENTSPARSE_FIT_ROUTED 406
+AGENTSPARSE_PHYS regions 10 s
+AGENTSPARSE_PHYS bbox 1 s
+AGENTSPARSE_PHYS pblocks 0 s
+AGENTSPARSE_PHYS congestion 1 s
+AGENTSPARSE_PHYS complexity 3 s
+AGENTSPARSE_PHYS route 5 s
+AGENTSPARSE_PHYS fanout 2 s
+AGENTSPARSE_PHYS utilization 6 s
+# puts $fh $scope;
+# puts $fh "$t_synth $t_place $t_route";
+# puts "AGENTSPARSE_FIT_DONE $t_synth $t_place $t_route"
+AGENTSPARSE_FIT_DONE 320 490 406

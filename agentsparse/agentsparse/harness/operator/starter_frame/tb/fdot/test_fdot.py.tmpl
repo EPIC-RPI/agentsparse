@@ -1,0 +1,87 @@
+"""cocotb test of hw/rtl/fdot.sv in the harness's unit environment: output frames from
+model/fdot.py::golden on seeded frames (sparse, dense by descriptor, dense by DENSE, no
+page, G from 1 to G_MAX), under random input gaps and output back-pressure, against a
+stress memory (random latency and ready gaps) and against the card's memory model
+(OperandMemory, the call whose traffic is reported); the protocol monitor on every
+stream and on the request/response port."""
+
+import cocotb
+import numpy as np
+from config import PARAMS
+
+from agentsparse.harness.operator.model import feed
+from agentsparse.harness.operator.tb.common import (
+    IDLE,
+    P,
+    FixedMemory,
+    OperandMemory,
+    OperatorUnitEnv,
+    StreamSource,
+    report_traffic,
+    start,
+)
+from fdot import FRAME_BYTES, PAGE_BYTES, cfg_user, golden, pack_frame, random_frames
+
+BB = P["BEAT_BYTES"]
+K_BASE = 0x4000_0000  # where the key image sits (an operand-table entry)
+
+
+def _image(k: np.ndarray) -> dict[int, bytes]:
+    raw = k.tobytes()
+    return {K_BASE + i: raw[i:i + BB] for i in range(0, len(raw), BB)}
+
+
+def _source(x: np.ndarray) -> StreamSource:
+    beats = feed.frames(x.tobytes(), FRAME_BYTES, BB) if len(x) else []
+    return StreamSource([int.from_bytes(b, "little") for b, _ in beats],
+                        [last for _, last in beats])
+
+
+async def _call(dut, env, x, k, dense):
+    params = {**PARAMS, "DENSE": dense}
+    cycles = await env.call(len(x), cfg_user(params), [0, K_BASE, 0, 0],
+                            [len(x) * FRAME_BYTES, k.nbytes, 0, 0])
+    want = golden(x, k, **params)
+    got = np.frombuffer(b"".join(env.out), dtype="<i8").reshape(len(x), PARAMS["G_MAX"])
+    assert np.array_equal(got, want), f"got {got.tolist()}, want {want.tolist()}"
+    return cycles
+
+
+@cocotb.test()
+async def frames_match_golden(dut):
+    await start(dut, IDLE)
+    rng = np.random.default_rng(1)
+    n_pages = 20
+    k = rng.integers(-128, 128, (n_pages, PAGE_BYTES), dtype=np.int8)
+    q = rng.integers(-128, 128, (PARAMS["G_MAX"], PARAMS["HEAD_D"]), dtype=np.int8)
+    edge = np.stack([pack_frame(q[:1], [], n_pages),  # reads nothing: zeros
+                     pack_frame(q, [19, 0, 7], n_pages),
+                     pack_frame(q[:3], [], 3, dense=True),  # dense by its descriptor
+                     pack_frame(np.full_like(q, -128), list(range(12)), n_pages)])
+    mon = None
+    cases = [(edge, 0), (random_frames(rng, 5, n_pages), 0), (random_frames(rng, 2, n_pages), 1),
+             (edge[:0], 0)]
+    for i, (x, dense) in enumerate(cases):
+        env = OperatorUnitEnv(dut, i, source=_source(x),
+                              memory=FixedMemory(_image(k), BB, latency=(1, 30), p_req=0.7,
+                                                 p_rsp=0.7, seed=i),
+                              p_in=0.6, p_out=0.4, out_bytes=BB)
+        mon = mon or env.attach_monitors()
+        await _call(dut, env, x, k, dense)
+    mon.check()
+
+
+@cocotb.test()
+async def card_memory_traffic(dut):
+    await start(dut, IDLE)
+    rng = np.random.default_rng(2)
+    n_pages = 32
+    k = rng.integers(-128, 128, (n_pages, PAGE_BYTES), dtype=np.int8)
+    x = random_frames(rng, 4, n_pages, sel=PARAMS["P_MAX"])
+    env = OperatorUnitEnv(dut, 7, source=_source(x),
+                          memory=OperandMemory([(K_BASE, _image(k))], n_ids=1 << P["TAG_W"]),
+                          out_bytes=BB)
+    mon = env.attach_monitors()
+    cycles = await _call(dut, env, x, k, 0)
+    mon.check()
+    report_traffic(env, cycles, elems=len(x))

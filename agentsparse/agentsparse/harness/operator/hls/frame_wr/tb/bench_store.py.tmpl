@@ -1,0 +1,41 @@
+
+
+# ── the write variant: STORE through the slot's write port ───────────────────────────────
+
+
+@cocotb.test()
+async def store_writes_the_log(dut):
+    """STORE: every output frame also lands in the resident log through the write port
+    (tb.common.WritePort: gaps, late acknowledgements in order, the burst rules), only the
+    bytes of its g lanes (byte enables, wr_dstrb); the log after the call from
+    golden_resident, the frames from golden."""
+    from fdot_hls import golden_resident
+
+    from agentsparse.harness.operator.tb.common import WritePort
+
+    await start(dut, IDLE)
+    rng = np.random.default_rng(5)
+    n_pages = 12
+    k = rng.integers(-128, 128, (n_pages, PAGE_BYTES), dtype=np.int8)
+    x = random_frames(rng, 5, n_pages)
+    log = np.full((len(x) + 2, PARAMS["G_MAX"]), -1, dtype=np.int64)
+    log_base = K_BASE + 0x10_0000
+    image = {**_image(k), **{log_base + i: log.tobytes()[i:i + BB]
+                             for i in range(0, log.nbytes, BB)}}
+    wp = WritePort(image, 3, p_req=0.5, p_data=0.5, ack=(1, 30))
+    env = OperatorUnitEnv(dut, 9, source=_source(x),
+                          memory=FixedMemory(image, BB, latency=(1, 20), p_req=0.7, seed=9),
+                          write=wp, p_in=0.7, p_out=0.5, out_bytes=BB)
+    mon = env.attach_monitors()
+    params = {**PARAMS, "DENSE": 0, "STORE": 1}
+    await env.call(len(x), cfg_user(params), [0, K_BASE, log_base, 0],
+                   [x.nbytes, k.nbytes, log.nbytes, 0])
+    mon.check()
+    got = np.frombuffer(b"".join(env.out), dtype="<i8").reshape(len(x), PARAMS["G_MAX"])
+    assert np.array_equal(got, golden(x, k, **params))
+    after = np.frombuffer(b"".join(image[log_base + i] for i in range(0, log.nbytes, BB)),
+                          dtype="<i8").reshape(log.shape)
+    assert np.array_equal(after, golden_resident(x, k, log, **params)["log"])
+    assert wp.requests >= len(x)
+    full = (1 << BB) - 1  # the byte enables: a frame with g < G_MAX writes part of a beat
+    assert any(strb != full for _, _, strb in wp.writes), "no strobed write"

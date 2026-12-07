@@ -1,0 +1,18 @@
+# Sidecar of mul_or_sm_kc.sv: the parameterised lower-OR cell (harness.md 0.3). K and CORR
+# are set per run from the study's parameters (asp replay run/eval --set/--grid K=.. CORR=..).
+name = "mul_or_sm_kc"
+op = "mul"
+class = "approximate"
+signed = true
+widths = { a = 8, b = 8, y = 16 }
+latency = 0
+twin = "or_kc:mul_or_sm_kc"
+description = "Lower-OR multiplier over the sign-magnitude array: the K low partial-product columns are each one OR, the rest summed exactly; with CORR = 1 the correction constant of K is added when both operands are non-zero (K = 0 is exact)."
+source = "Study approx-mul: hw/rtl/mul_or_sm.sv with K and CORR as module parameters (replaces the per-variant copies in cells/gen/ for the accuracy path)."
+references = [
+  "C. R. Baugh and B. A. Wooley, 'A two's complement parallel array multiplication algorithm', IEEE Trans. Computers C-22(12), 1973",
+  "H. R. Mahdiani et al., lower-part-OR adder, IEEE TCAS-I 57(4), 2010 (the OR idea, for adders)",
+]
+[params]
+K = 4
+CORR = 0

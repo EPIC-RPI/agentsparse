@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+# Run outputs never enter this repository: write them to a data directory outside it
+# (tests/test_repo_hygiene.py checks the tracked tree).
+docs/results/
+out/
+runs/
+*.samples.jsonl

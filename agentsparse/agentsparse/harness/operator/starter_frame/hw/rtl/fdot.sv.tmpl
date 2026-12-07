@@ -1,0 +1,123 @@
+// Module:     fdot
+// Function:   The operator harness's frame starter: per input frame (one decode step of
+//             one KV head: a descriptor beat and G_MAX query vectors of HEAD_D int8), reads
+//             the key pages the descriptor lists from the resident key image (operand 1)
+//             and returns one output beat: per query, the sum of its dot products with
+//             every key read. cfg_user[0] (DENSE) reads every frame's pages 0..n_cand-1.
+// Golden:     model/fdot.py::golden
+// Latency:    per frame, about FRAME_BEATS + pages x PAGE_T x HEAD_D/MP_BEAT_BYTES beats of
+//             the memory's pace plus the round trip; done 1 cycle after the last output
+//             frame's handshake
+// Interfaces: call [req/resp]: start, done, cfg_user, cfg_frames, cfg_opnd_base,
+//             cfg_opnd_bytes (cfg_opnd_base[1]: the key image);
+//             in [stream]: in_valid, in_ready, in_data, in_last;
+//             req [stream]: req_valid, req_ready, req_addr, req_beats, req_tag;
+//             rsp [stream]: rsp_valid, rsp_ready, rsp_data, rsp_tag, rsp_last;
+//             out [stream]: out_valid, out_ready, out_data, out_last
+// Parameters: HEAD_D, ELEM_W, G_MAX, P_MAX, PAGE_IDX_W, N_CAND_W, ADDR_W, BEATS_W, TAG_W, BEAT_W,
+//             OUT_W, CFG_W, FRAMES_W, N_OPND, OPND_BYTES_W
+`include "mp_params.svh"
+`include "op_params.svh"
+`include "params.svh"
+
+module fdot (
+    input logic clk,
+    input logic rst_n,
+
+    input  logic                                   start,
+    output logic                                   done,
+    input  logic [                  `MP_CFG_W-1:0] cfg_user,
+    input  logic [               `OP_FRAMES_W-1:0] cfg_frames,
+    input  logic [      `OP_N_OPND*`MP_ADDR_W-1:0] cfg_opnd_base,
+    input  logic [`OP_N_OPND*`OP_OPND_BYTES_W-1:0] cfg_opnd_bytes,
+
+    input  logic                  in_valid,
+    output logic                  in_ready,
+    input  logic [`MP_BEAT_W-1:0] in_data,
+    input  logic                  in_last,
+
+    output logic                   req_valid,
+    input  logic                   req_ready,
+    output logic [ `MP_ADDR_W-1:0] req_addr,
+    output logic [`MP_BEATS_W-1:0] req_beats,
+    output logic [  `MP_TAG_W-1:0] req_tag,
+    input  logic                   rsp_valid,
+    output logic                   rsp_ready,
+    input  logic [ `MP_BEAT_W-1:0] rsp_data,
+    input  logic [  `MP_TAG_W-1:0] rsp_tag,
+    input  logic                   rsp_last,
+
+    output logic                 out_valid,
+    input  logic                 out_ready,
+    output logic [`MP_OUT_W-1:0] out_data,
+    output logic                 out_last
+);
+
+  logic job_start, job_done, job_dense, cpl, fetch_idle;
+  logic [`N_CAND_W-1:0] job_n;
+  logic [$clog2(`G_MAX+1)-1:0] job_g;
+  logic [`P_MAX*`PAGE_IDX_W-1:0] job_pages;
+  logic [`G_MAX*`HEAD_D*`ELEM_W-1:0] job_query;
+
+  fdot_front u_front (
+      .clk,
+      .rst_n,
+      .start,
+      .done,
+      .cfg_frames,
+      .cfg_user,
+      .in_valid,
+      .in_ready,
+      .in_data,
+      .in_last,
+      .job_start,
+      .job_done,
+      .job_n,
+      .job_g,
+      .job_dense,
+      .job_pages,
+      .job_query
+  );
+
+  fdot_fetch u_fetch (
+      .clk,
+      .rst_n,
+      .job_start,
+      .job_n,
+      .job_dense,
+      .job_pages,
+      .base(cfg_opnd_base[`MP_ADDR_W+:`MP_ADDR_W]),
+      .req_valid,
+      .req_ready,
+      .req_addr,
+      .req_beats,
+      .req_tag,
+      .cpl,
+      .idle(fetch_idle)
+  );
+
+  fdot_acc u_acc (
+      .clk,
+      .rst_n,
+      .job_start,
+      .job_n,
+      .job_g,
+      .job_query,
+      .job_done,
+      .rsp_valid,
+      .rsp_ready,
+      .rsp_data,
+      .rsp_tag,
+      .rsp_last,
+      .cpl,
+      .out_valid,
+      .out_ready,
+      .out_data,
+      .out_last
+  );
+
+  logic unused;
+  assign unused = &{1'b0, cfg_opnd_bytes, cfg_opnd_base[0+:`MP_ADDR_W],
+                    cfg_opnd_base[`OP_N_OPND*`MP_ADDR_W-1:2*`MP_ADDR_W], fetch_idle};
+
+endmodule : fdot

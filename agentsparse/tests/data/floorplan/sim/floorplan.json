@@ -1,0 +1,12 @@
+{
+ "format": "agentsparse-floorplan/1",
+ "top": "sim_kernel",
+ "hand_written": true,
+ "slr": {
+  "gen_0": 0,
+  "dbl_0": 1,
+  "pad_0": 1,
+  "add_0": 2,
+  "out_0": 0
+ }
+}

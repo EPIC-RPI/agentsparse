@@ -1,0 +1,94 @@
+{
+  "format": 2,
+  "model": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+  "revision": "fe8a4ea1ffedaf415f4da2f062534de366a451e6",
+  "module": "model.layers.20.mlp.down_proj",
+  "arrays": {
+    "input": {
+      "shape": [
+        32,
+        5632
+      ],
+      "dtype": "float32"
+    },
+    "weight": {
+      "shape": [
+        64,
+        5632
+      ],
+      "dtype": "float32"
+    },
+    "output": {
+      "shape": [
+        32,
+        64
+      ],
+      "dtype": "float32"
+    },
+    "input_int": {
+      "shape": [
+        32,
+        5632
+      ],
+      "dtype": "int8"
+    },
+    "input_scale": {
+      "shape": [
+        32
+      ],
+      "dtype": "float32"
+    },
+    "output_int": {
+      "shape": [
+        32,
+        64
+      ],
+      "dtype": "int64"
+    },
+    "position": {
+      "shape": [
+        32,
+        2
+      ],
+      "dtype": "int64"
+    },
+    "weight_int": {
+      "shape": [
+        64,
+        5632
+      ],
+      "dtype": "int8"
+    },
+    "weight_scale": {
+      "shape": [
+        64
+      ],
+      "dtype": "float32"
+    }
+  },
+  "samples": 32,
+  "source": {
+    "task": "wikitext",
+    "limit": 8,
+    "max_length": 2048,
+    "seed": 0,
+    "model_dtype": "bfloat16",
+    "sampling": "tokens drawn without replacement from the first max_length tokens of each document"
+  },
+  "policy": null,
+  "weight_rows": {
+    "start": 0,
+    "count": 64
+  },
+  "tool": {
+    "name": "torch-model-injector",
+    "version": "0.2.0.dev0"
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "02eac673ba0d5bfe90f36fc115a8ee9ea97c412d8d11f90fb119a70972b0971c",
+    "params_taken": {},
+    "numerics": "input int8 per_row_absmax, weight int8 per_row_absmax, cell exact",
+    "law": "div"
+  }
+}

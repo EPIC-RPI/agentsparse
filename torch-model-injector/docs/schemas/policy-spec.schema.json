@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/EPIC-RPI/agentsparse/blob/main/torch-model-injector/docs/schemas/policy-spec.schema.json",
+  "title": "torch-model-injector policy spec",
+  "description": "A single clause, an ordered list of clauses (first match wins), or {\"clauses\": [...]}.",
+  "$defs": {
+    "patterns": {
+      "oneOf": [
+        {"type": "string"},
+        {"type": "array", "items": {"type": "string"}}
+      ],
+      "description": "fnmatch-style globs over qualified module names"
+    },
+    "clause": {
+      "type": "object",
+      "required": ["policy"],
+      "additionalProperties": false,
+      "properties": {
+        "policy": {"type": "string", "description": "registry name (see `tmi policies`)"},
+        "config": {"type": "object", "description": "constructor kwargs; JSON-serializable"},
+        "include": {"$ref": "#/$defs/patterns"},
+        "exclude": {"$ref": "#/$defs/patterns"}
+      }
+    }
+  },
+  "oneOf": [
+    {"$ref": "#/$defs/clause"},
+    {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/clause"}},
+    {
+      "type": "object",
+      "required": ["clauses"],
+      "additionalProperties": false,
+      "properties": {"clauses": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/clause"}}}
+    }
+  ]
+}

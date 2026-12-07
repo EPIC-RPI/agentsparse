@@ -1,0 +1,10 @@
+# Test fixture: drifts from drift_cell.sv (module name, output width, latency).
+name = "drift_cell"
+op = "add"
+class = "exact"
+signed = true
+widths = { a = 8, b = 8, y = 10 }
+latency = 1
+twin = "drift_cell.py:numerical"
+description = "Drift fixture."
+source = "tests"

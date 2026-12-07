@@ -1,0 +1,107 @@
+{
+  "format": 2,
+  "model": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+  "revision": "fe8a4ea1ffedaf415f4da2f062534de366a451e6",
+  "module": "model.layers.10.mlp.down_proj",
+  "arrays": {
+    "input": {
+      "shape": [
+        50,
+        5632
+      ],
+      "dtype": "float32"
+    },
+    "weight": {
+      "shape": [
+        16,
+        5632
+      ],
+      "dtype": "float32"
+    },
+    "output": {
+      "shape": [
+        50,
+        16
+      ],
+      "dtype": "float32"
+    },
+    "input_int": {
+      "shape": [
+        50,
+        5632
+      ],
+      "dtype": "int8"
+    },
+    "input_scale": {
+      "shape": [
+        50
+      ],
+      "dtype": "float32"
+    },
+    "output_int": {
+      "shape": [
+        50,
+        16
+      ],
+      "dtype": "int64"
+    },
+    "position": {
+      "shape": [
+        50,
+        2
+      ],
+      "dtype": "int64"
+    },
+    "selected": {
+      "shape": [
+        50,
+        1408
+      ],
+      "dtype": "int64"
+    },
+    "weight_int": {
+      "shape": [
+        16,
+        5632
+      ],
+      "dtype": "int8"
+    },
+    "weight_scale": {
+      "shape": [
+        16
+      ],
+      "dtype": "float32"
+    }
+  },
+  "samples": 50,
+  "source": {
+    "task": "wikitext",
+    "limit": 8,
+    "max_length": 2048,
+    "seed": 0,
+    "model_dtype": "bfloat16",
+    "sampling": "tokens drawn without replacement from the first max_length tokens of each document"
+  },
+  "policy": {
+    "name": "topk_activation",
+    "config": {
+      "k": 1408,
+      "tie": "low_index"
+    }
+  },
+  "weight_rows": {
+    "start": 0,
+    "count": 16
+  },
+  "tool": {
+    "name": "torch-model-injector",
+    "version": "0.2.0.dev0"
+  },
+  "spec": {
+    "path": "eval/spec_eval.json",
+    "sha256": "581a0a80787d2b0dd11f98aaa144a36a7e69833c7b143e7373f93be91e2758cf",
+    "params_taken": {},
+    "numerics": "input int8 per_row_absmax, weight int8 per_row_absmax, cell exact",
+    "law": "div"
+  }
+}

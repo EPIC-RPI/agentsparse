@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "torch-model-injector"
+version = "0.2.0.dev0"
+description = "Generic, restorable model surgery for sparsity research: policy-based injection into any PyTorch/HuggingFace model, with lm-eval integration that reports accuracy and efficiency together"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+authors = [{ name = "Garrett Gagnon" }]
+# Floors are what the code's imports need, read from the code; the only set tested is the
+# reference environment in docs/INSTALL.md (docs/requirements.lock.txt).
+dependencies = [
+    "torch>=2.4",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+eval = [
+    "lm-eval>=0.4.13",        # HFLM's softmax_dtype (float32 scoring; checked at run time)
+    "transformers>=4.56",     # masking_utils.AttentionMaskInterface; from_pretrained(dtype=)
+    "datasets",
+    "accelerate",
+    "huggingface-hub",        # approx-check's text set, compressed checkpoints
+    "safetensors",            # compressed checkpoints (W8A8)
+    "pandas",                 # approx-check reads its text set (parquet)
+    "wonderwords",            # RULER tasks
+    "nltk",                   # RULER tasks
+]
+dev = ["pytest>=8", "ruff>=0.6", "jsonschema>=4"]
+
+[project.scripts]
+tmi = "torch_model_injector.cli:main"
+tmi-eval = "torch_model_injector.eval.run:main"
+
+[tool.setuptools.packages.find]
+include = ["torch_model_injector*"]
+
+[tool.ruff]
+line-length = 100
+lint.select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "studies/tests"]
+markers = [
+    "gpu: requires a CUDA GPU (deselect with '-m \"not gpu\"')",
+    "network: downloads a tiny model/dataset from the Hub (deselect with '-m \"not network\"')",
+]

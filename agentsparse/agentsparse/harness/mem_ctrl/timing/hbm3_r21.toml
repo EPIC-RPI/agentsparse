@@ -1,0 +1,37 @@
+# HBM3 6.4 Gb/s pseudo-channel, Ramulator 2.1 HBM3_6400Mbps preset
+# (ramulator2@38c51d4:python/ramulator/dram/hbm3.py:225-236) with the HBM3_4Gb organisation
+# (1 SID, 4 BG x 4 banks, 16K rows; hbm3.py:210-221). Provisional: JESD238 is paywalled.
+name = "hbm3_r21"
+status = "provisional"
+description = "HBM3 6.4 Gb/s pseudo-channel, Ramulator 2.1 preset (one end of the band)"
+tck_ps = 625             # 1.6 GHz CK [C]
+dual_cmd = true
+
+[geometry]
+bankgroups = 4
+banks_per_group = 4
+rows = 16384
+columns = 32             # (1<<5)<<3 columns at BL8: 32 transactions of 32 B per row [C]
+tx_bytes = 32            # 32-bit pseudo-channel x BL8 [C]
+
+[ns]
+RFC = 260                # hbm3.py _resolve_nRFC: channel density 4 Gb -> 260 ns [C]
+
+[ck]
+BL = 2                   # nBL 2 CK: 32 B per 1.25 ns = 25.6 GB/s per PC [C, I]
+CL = 20
+RCD = 31                 # nRCDRD [C]
+RP = 26
+RAS = 45
+RC = 72
+WR = 33
+RTP = 9
+CWL = 10
+CCD_S = 2
+CCD_L = 4
+RRD_S = 4
+RRD_L = 5
+FAW = 24
+WTR_S = 7
+WTR_L = 10
+REFI = 6240              # 3.9 us [C]

@@ -1,0 +1,17 @@
+AgentSparse
+Copyright 2026 The AgentSparse Authors
+
+This product was developed at the EPIC Lab, Rensselaer Polytechnic Institute.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository holds three packages, each in its own top-level directory:
+agentsparse/, agentsparse-hw-template/ and torch-model-injector/. Third-party material
+inside them keeps its own licence and notices, which are kept beside it. The main one:
+
+  agentsparse/agentsparse/harness/lib/third_party/THIRD_PARTY.md
+      RTL cells copied unmodified from the PULP platform's common_cells and axi
+      (Solderpad Hardware License 0.51, one file Apache-2.0) and from fable5_llm (MIT),
+      with each upstream LICENSE file in its directory.
+
+Look for further NOTICE, THIRD_PARTY or LICENSE files inside each directory.

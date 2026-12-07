@@ -1,0 +1,269 @@
+{
+  "name": "fx_rsqrt",
+  "kind": "vendored",
+  "category": "arithmetic",
+  "function": "Serial inverse square root 1/sqrt(v * 2**-p) -> r * 2**-30 * 2**e (r Q30 in (0.5, 1]): 512-entry Q15 seed over [1, 4) and two Newton steps on one shared 33x33 multiplier",
+  "keywords": [
+    "rsqrt",
+    "inverse square root",
+    "1/sqrt",
+    "rmsnorm",
+    "layernorm",
+    "newton",
+    "normalise",
+    "fixed point"
+  ],
+  "source": {
+    "repo": "https://github.com/coreyhahn/fable5_llm",
+    "tag": null,
+    "commit": "5da450c006b3ad14cf1f1c229309a5128f4cbd12",
+    "license": "MIT",
+    "credit": "Corey Hahn, fable5_llm (MIT; LICENSE kept beside the files)",
+    "file": "third_party/fable5_llm/rtl/fx_rsqrt.sv"
+  },
+  "origin": {
+    "by": "vendored",
+    "repo": "https://github.com/coreyhahn/fable5_llm",
+    "tag": null,
+    "commit": "5da450c006b3ad14cf1f1c229309a5128f4cbd12",
+    "license": "MIT",
+    "credit": "Corey Hahn, fable5_llm (MIT; LICENSE kept beside the files)",
+    "modified": false
+  },
+  "handshake": "req/resp: start pulse -> done pulse (a start while busy is dropped)",
+  "latency": "31 cycles (start high in cycle t, done high in t + 31; the header's 'about 26' is not what it does)",
+  "throughput": "1 job per 31 cycles (start may be given in the done cycle)",
+  "reset": "rstn: synchronous active low (connect rst_n)",
+  "golden": "model/fable5_fx.py::rsqrt_q",
+  "parameters": [
+    {
+      "name": "ROM_FILE",
+      "type": "string",
+      "default": "\"rsqrt_rom.hex\"",
+      "note": "absolute path of the ROM: lib.param_value(\"lib:third_party/fable5_llm/rtl/roms/rsqrt_rom.hex\"); the default is a bare name read relative to the tool's working directory"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "dir": "input",
+      "type": "wire"
+    },
+    {
+      "name": "rstn",
+      "dir": "input",
+      "type": "wire"
+    },
+    {
+      "name": "start",
+      "dir": "input",
+      "type": "wire"
+    },
+    {
+      "name": "v",
+      "dir": "input",
+      "type": "wire [47:0]"
+    },
+    {
+      "name": "p_in",
+      "dir": "input",
+      "type": "wire [5:0]"
+    },
+    {
+      "name": "done",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "r_out",
+      "dir": "output",
+      "type": "logic [31:0]"
+    },
+    {
+      "name": "e_out",
+      "dir": "output",
+      "type": "logic signed [7:0]"
+    }
+  ],
+  "fixture": "tb/third_party/rtl/tbw_fx_rsqrt.sv",
+  "bench": "tb/third_party/test_fx_rsqrt.py",
+  "tested": [
+    {
+      "point": {
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/rsqrt_rom.hex",
+        "N": 1500
+      },
+      "tier": "sim_rtl (merge tier)",
+      "test": "tests/test_lib_third_party.py"
+    },
+    {
+      "point": {
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/rsqrt_rom.hex",
+        "N": 50000
+      },
+      "tier": "sim_rtl (nightly)",
+      "test": "tests/test_lib_third_party.py"
+    }
+  ],
+  "replaces": [],
+  "notes": [
+    "upstream's bench covers v < 2**47 and p <= 47 (2,000 cases of their own law); ours covers v to 2**48 - 1 and p to 63, every seed segment's first and last mantissa (also reached from wide v at odd shifts), powers of two and neighbours, 1,500 random (merge tier) or 50,000 (nightly)",
+    "error against 1/sqrt(x), measured (model/fable5_fx_error.py): every mantissa m in [2**30, 2**32) (3 * 2**30 inputs, the even-exponent normalisation) gives relative error in [-1.863e-9, +2.322e-9]; a v wider than 32 bits adds at most 2**-31 on the high side: |rel| <= 2.8e-9 (2**-28.4) for every legal input (4,000 random wide: [-1.64e-9, +2.21e-9]). Upstream's own log says 2.0e-9",
+    "the seed ROM recomputed here (exact integer square roots) equals rsqrt_rom.hex word for word; the two Newton steps converge past a seed one unit off (such a ROM gives the same results), so the ROM comparison, not the bench, is what pins the table; a grossly wrong seed fails the bench",
+    "an RMSNorm over N = 2**k elements feeds sum(x**2) as v and p = (fraction bits of x**2) + k; there is no epsilon input (Llama's 1e-5 must be added into v by the caller, at v's scale)",
+    "upstream has no tag: pinned by bare commit 5da450c (third_party/pin.json); files byte-for-byte unmodified, MIT LICENSE in third_party/fable5_llm/LICENSE",
+    "ROM_FILE must name the ROM by absolute path: in a data sheet, a property file or measure --set write lib:third_party/fable5_llm/rtl/roms/<file> (lib.param_value turns it into this installation's path); upstream's default is a bare file name, read relative to each tool's working directory",
+    "start while busy is DROPPED silently (no busy output, no error): wait for done, or use asp_fx_stream (valid/ready, never drops)",
+    "start in the cycle done is high is taken (the unit is idle again): one job every LATENCY cycles at most",
+    "v and p are sampled only at start; done is one cycle wide; r and e hold their values from done until the next start",
+    "v = 0 is outside the domain and unguarded: done comes at the usual latency with an undefined result (no hang; tb zero_input_and_reset_mid_job)",
+    "reset (rstn, synchronous active low, our rst_n) mid-job abandons it: no done afterwards, the next job is exact",
+    "no ASAP7 run yet",
+    "proven (asp prove --library fx_rsqrt, abc pdr): as fx_recip with 31 cycles"
+  ],
+  "measured": [
+    {
+      "point": {
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/rsqrt_rom.hex"
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 452,
+      "lut_as_logic": 452,
+      "lut_as_memory": 0,
+      "ff": 185,
+      "bram_tiles": 0.5,
+      "uram": 0,
+      "dsp": 4,
+      "carry8": 11,
+      "wns_ns": 1.103,
+      "logic_levels": 6,
+      "fmax_est_mhz": 448.4,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "d58fcc0494c9e8aa5fc80340d6ef36d36051539d7154470cba0fc6b998baa6ae",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_fx_rsqrt.sv",
+          "third_party/fable5_llm/rtl/fx_rsqrt.sv",
+          "third_party/fable5_llm/rtl/roms/rsqrt_rom.hex"
+        ],
+        "params": {
+          "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/rsqrt_rom.hex"
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit b2f99a19d5, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "af6859e4fede46141d1b15040735173b77a33635d761f4086085646195b9755b",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit b2f99a19d5, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "b2f99a19d5",
+        "changed": [
+          "vivado.py (ooc, find_fmax)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure fx_rsqrt --set ROM_FILE=lib:third_party/fable5_llm/rtl/roms/rsqrt_rom.hex --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/rsqrt_rom.hex"
+      },
+      "tool": "vivado_impl",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 434,
+      "lut_as_logic": 434,
+      "lut_as_memory": 0,
+      "ff": 185,
+      "bram_tiles": 0.5,
+      "uram": 0,
+      "dsp": 4,
+      "carry8": 11,
+      "wns_ns": 0.587,
+      "logic_levels": 8,
+      "route_ok": true,
+      "synth": {
+        "lut": 452,
+        "lut_as_logic": 452,
+        "lut_as_memory": 0,
+        "ff": 185,
+        "bram_tiles": 0.5,
+        "uram": 0,
+        "dsp": 4,
+        "carry8": 11,
+        "wns_ns": 1.103,
+        "logic_levels": 6
+      },
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "stage": "out-of-context place and route (vivado_ooc.tcl, as asp synth --impl)",
+      "design": {
+        "sources_sha256": "d58fcc0494c9e8aa5fc80340d6ef36d36051539d7154470cba0fc6b998baa6ae",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_fx_rsqrt.sv",
+          "third_party/fable5_llm/rtl/fx_rsqrt.sv",
+          "third_party/fable5_llm/rtl/roms/rsqrt_rom.hex"
+        ],
+        "params": {
+          "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/rsqrt_rom.hex"
+        },
+        "tool": "vivado_impl",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit b2f99a19d5, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "4ba5992e833bd5233f4b8a3d2da5b58d51a11f3134afd9823d75d31d0cc34cb4",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit b2f99a19d5, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "b2f99a19d5",
+        "changed": [
+          "vivado.py (ooc)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure fx_rsqrt --set ROM_FILE=lib:third_party/fable5_llm/rtl/roms/rsqrt_rom.hex --steps vivado_impl --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/rsqrt_rom.hex"
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 913,
+      "ff": 296,
+      "carry": 50,
+      "dsp": 4,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "d58fcc0494c9e8aa5fc80340d6ef36d36051539d7154470cba0fc6b998baa6ae",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_fx_rsqrt.sv",
+          "third_party/fable5_llm/rtl/fx_rsqrt.sv",
+          "third_party/fable5_llm/rtl/roms/rsqrt_rom.hex"
+        ],
+        "params": {
+          "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/rsqrt_rom.hex"
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ],
+  "properties": "fv/fx_rsqrt_props.sv"
+}

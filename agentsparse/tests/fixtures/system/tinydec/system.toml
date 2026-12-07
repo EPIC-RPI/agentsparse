@@ -1,0 +1,247 @@
+# tinydec: the system-check tests' reference kernel (docs/system-check.md)
+# Declarations from K1's measured envelope (docs/system-check.md, "The reference kernel"):
+# per quantiser, with every code forced equal, |K1 value - K0 value| over 16 prompts x
+# 256 steps: delta_code about its largest value, tie_rate about twice its mean (the
+# expected tie rate is the mean error); logit_tie about 1.15 times the largest top-2
+# margin at a genuine free-running divergence over 40 prompts x 512 steps; block_rel 2.2
+# times the largest clean block error over those prompts. head_tie: the head's float error
+# on the kernel's own state, |K1 logit - K0 logit| up to 7.5e-5 over 40 prompts x 512 steps
+# with the head's codes equal, so a top-2 gap moves by at most about 1.5e-4; head_tie_rate:
+# no teacher-forced logit tie in those 20480 steps, declared 1e-4 per step.
+[system]
+format = 1
+name = "tinydec"
+emulator = "model/tinydec_emu.py:TinyDecEmulator"
+dims = {layers = 2, d_model = 64, kv_heads = 2, head_dim = 16, d_ff = 128, vocab = 512}
+# measurement.json (beside this file) is made by `asp bridge system measure` on 8 K1 runs; it
+# is not cited here: K1 is the kernel these tests check, so a citation would make every
+# check of tinydec a self-calibrated one (docs/system-check.md, "Self-calibrated tolerances")
+
+[[probe]]
+name = "block_in"
+index = ["step", "layer"]
+dtype = "float32"
+shape = ["d_model"]
+class = "fp-library"
+region = "probe_io"
+teacher = "layer"
+
+[[probe]]
+name = "kv_new"
+index = ["step", "layer"]
+dtype = "int8"
+shape = [2, "kv_heads", "head_dim"]
+class = "quantiser"
+quantiser = "kv_quant"
+region = "kv_cache"
+history = true
+
+[[probe]]
+name = "token"
+index = ["step"]
+dtype = "int32"
+shape = []
+class = "exact"
+region = "probe_tokens"
+teacher = "head"
+
+[[probe]]
+name = "attn_in_codes"
+index = ["step", "layer"]
+dtype = "int8"
+shape = ["d_model"]
+class = "quantiser"
+quantiser = "attn_in_quant"
+region = "probe_taps"
+optional = true
+
+[[probe]]
+name = "o_in_codes"
+index = ["step", "layer"]
+dtype = "int8"
+shape = ["d_model"]
+class = "quantiser"
+quantiser = "o_in_quant"
+region = "probe_taps"
+optional = true
+
+[[probe]]
+name = "mlp_in_codes"
+index = ["step", "layer"]
+dtype = "int8"
+shape = ["d_model"]
+class = "quantiser"
+quantiser = "mlp_in_quant"
+region = "probe_taps"
+optional = true
+
+[[probe]]
+name = "down_in_codes"
+index = ["step", "layer"]
+dtype = "int8"
+shape = ["d_ff"]
+class = "quantiser"
+quantiser = "down_in_quant"
+region = "probe_taps"
+optional = true
+
+[[probe]]                              # the kernel's values before rounding (measure)
+name = "attn_in_values"
+index = ["step", "layer"]
+dtype = "float32"
+shape = ["d_model"]
+class = "fp-library"
+quantiser = "attn_in_quant"
+region = "probe_values"
+role = "values"
+optional = true
+
+[[probe]]                              # the kernel's values before rounding (measure)
+name = "o_in_values"
+index = ["step", "layer"]
+dtype = "float32"
+shape = ["d_model"]
+class = "fp-library"
+quantiser = "o_in_quant"
+region = "probe_values"
+role = "values"
+optional = true
+
+[[probe]]                              # the kernel's values before rounding (measure)
+name = "mlp_in_values"
+index = ["step", "layer"]
+dtype = "float32"
+shape = ["d_model"]
+class = "fp-library"
+quantiser = "mlp_in_quant"
+region = "probe_values"
+role = "values"
+optional = true
+
+[[probe]]                              # the kernel's values before rounding (measure)
+name = "down_in_values"
+index = ["step", "layer"]
+dtype = "float32"
+shape = ["d_ff"]
+class = "fp-library"
+quantiser = "down_in_quant"
+region = "probe_values"
+role = "values"
+optional = true
+
+[[probe]]                              # the kernel's values before rounding (measure)
+name = "kv_values"
+index = ["step", "layer"]
+dtype = "float32"
+shape = [2, "kv_heads", "head_dim"]
+class = "fp-library"
+quantiser = "kv_quant"
+region = "probe_values"
+role = "values"
+optional = true
+
+[[probe]]                              # the head's codes, values and top-2 (measure)
+name = "head_codes"
+index = ["step"]
+dtype = "int8"
+shape = ["d_model"]
+class = "quantiser"
+quantiser = "head_in_quant"
+region = "probe_values"
+role = "head_codes"
+optional = true
+
+[[probe]]
+name = "head_values"
+index = ["step"]
+dtype = "float32"
+shape = ["d_model"]
+class = "fp-library"
+quantiser = "head_in_quant"
+region = "probe_values"
+role = "values"
+optional = true
+
+[[probe]]
+name = "top2_values"
+index = ["step"]
+dtype = "float32"
+shape = [2]
+class = "fp-library"
+region = "probe_values"
+role = "top2_values"
+optional = true
+
+[[probe]]
+name = "top2_ids"
+index = ["step"]
+dtype = "int32"
+shape = [2]
+class = "exact"
+region = "probe_values"
+role = "top2_ids"
+optional = true
+
+[[quantiser]]
+name = "attn_in_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 5e-5
+tie_rate = 5e-6
+upstream = "fp-library"
+
+[[quantiser]]
+name = "o_in_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 6e-3
+tie_rate = 2e-4
+upstream = "fp-library"
+
+[[quantiser]]
+name = "mlp_in_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 2e-3
+tie_rate = 5e-5
+upstream = "fp-library"
+
+[[quantiser]]
+name = "down_in_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 2.5e-3
+tie_rate = 3e-5
+upstream = "fp-library"
+
+[[quantiser]]
+name = "head_in_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 5e-3
+tie_rate = 1e-4
+upstream = "fp-library"
+
+[[quantiser]]
+name = "kv_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 1.2e-3
+tie_rate = 1e-4
+upstream = "fp-library"
+
+[[region_guard]]
+region = "kv_cache"
+range = "prompt"
+
+[tolerance]
+fp-basic = {ulp = 0}
+fp-library = {block_rel = 1e-4, max_tie_flips = 4}
+tie_budget = {confidence = 0.999}
+logit_tie = 4e-2
+head_tie = 2e-4
+head_tie_rate = 1e-4
+tie_k = 1.5
+
+[controls]
+default = ["swap_rows:layer=1,op=q_proj,rows=0,1", "scale_lsb:op=o_proj", "drop_append:layer=0", "shift_pos:delta=1"]

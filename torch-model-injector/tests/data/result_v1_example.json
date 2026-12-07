@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "label": "sparq-r2-k4",
+  "results": {
+    "lambada_openai": {
+      "name": "lambada_openai",
+      "alias": "lambada_openai",
+      "sample_len": 4,
+      "perplexity,none": 6107328.490896726,
+      "perplexity_stderr,none": 281468891.0002838,
+      "acc,none": 0.0,
+      "acc_stderr,none": 0.0
+    }
+  },
+  "task_info": {
+    "lambada_openai": {
+      "version": 1.0,
+      "n_samples": {
+        "original": 5153,
+        "effective": 4
+      }
+    }
+  },
+  "injector": {
+    "spec": {
+      "policy": "sparq",
+      "config": {
+        "r": 2,
+        "k": 4
+      }
+    },
+    "injected_targets": [
+      "model.layers.0.self_attn",
+      "model.layers.1.self_attn"
+    ],
+    "summary": {
+      "targets": 2,
+      "weighting": {
+        "attention": "kv_bytes_dense"
+      },
+      "mean_r": 2.0,
+      "mean_k": 4.0,
+      "mean_dense_prefix": 0.0,
+      "mean_calls": 1.0,
+      "mean_dense_rows": 0.0,
+      "mean_sparse_rows": 472.0,
+      "mean_kv_length": 59.5,
+      "mean_kv_length_sparse_rows": 59.5,
+      "mean_realized_r": 2.0,
+      "mean_realized_k": 3.9491524696350098,
+      "mean_alpha": 0.14565932005643845,
+      "mean_kv_bytes_dense": 1797376.0,
+      "total_kv_bytes_dense": 3594752.0,
+      "mean_kv_bytes_transferred": 583744.0,
+      "total_kv_bytes_transferred": 1167488.0,
+      "mean_transfer_ratio": 0.3247756729810568,
+      "mean_transfer_ratio_sparse_rows": 0.3247756729810568
+    },
+    "per_target": {
+      "model.layers.0.self_attn": {
+        "policy": "sparq",
+        "kind": "attention",
+        "config": {
+          "r": 2,
+          "k": 4,
+          "gqa": "shared",
+          "compensate": true,
+          "prefill": "sparse",
+          "dense_prefix": 0,
+          "q_chunk": 1024
+        },
+        "stats": {
+          "r": 2,
+          "k": 4,
+          "gqa": "shared",
+          "compensate": true,
+          "prefill": "sparse",
+          "dense_prefix": 0,
+          "calls": 1,
+          "dense_rows": 0,
+          "sparse_rows": 472,
+          "mean_kv_length": 59.5,
+          "mean_kv_length_sparse_rows": 59.5,
+          "realized_r": 2,
+          "mean_realized_k": 3.9491524696350098,
+          "mean_alpha": 0.14552298188209534,
+          "kv_bytes_dense": 1797376,
+          "kv_bytes_transferred": 583744,
+          "transfer_ratio": 0.3247756729810568,
+          "transfer_ratio_sparse_rows": 0.3247756729810568
+        }
+      },
+      "model.layers.1.self_attn": {
+        "policy": "sparq",
+        "kind": "attention",
+        "config": {
+          "r": 2,
+          "k": 4,
+          "gqa": "shared",
+          "compensate": true,
+          "prefill": "sparse",
+          "dense_prefix": 0,
+          "q_chunk": 1024
+        },
+        "stats": {
+          "r": 2,
+          "k": 4,
+          "gqa": "shared",
+          "compensate": true,
+          "prefill": "sparse",
+          "dense_prefix": 0,
+          "calls": 1,
+          "dense_rows": 0,
+          "sparse_rows": 472,
+          "mean_kv_length": 59.5,
+          "mean_kv_length_sparse_rows": 59.5,
+          "realized_r": 2,
+          "mean_realized_k": 3.9491524696350098,
+          "mean_alpha": 0.14579565823078156,
+          "kv_bytes_dense": 1797376,
+          "kv_bytes_transferred": 583744,
+          "transfer_ratio": 0.3247756729810568,
+          "transfer_ratio_sparse_rows": 0.3247756729810568
+        }
+      }
+    }
+  },
+  "_run_meta": {
+    "model": "hf-internal-testing/tiny-random-LlamaForCausalLM",
+    "tasks": [
+      "lambada_openai"
+    ],
+    "limit": 4.0,
+    "device": "cuda:0",
+    "dtype": "bfloat16",
+    "batch_size": "4",
+    "attn_implementation": "tmi_attention",
+    "max_length": 2048,
+    "max_gen_toks": 256,
+    "task_metadata": {
+      "pretrained": "hf-internal-testing/tiny-random-LlamaForCausalLM",
+      "tokenizer": "hf-internal-testing/tiny-random-LlamaForCausalLM"
+    },
+    "seeds": {
+      "random_seed": 0,
+      "numpy_random_seed": 1234,
+      "torch_random_seed": 1234,
+      "fewshot_random_seed": 1234
+    },
+    "elapsed_s": 8.5,
+    "timestamp": "2026-09-04T10:31:05-0400",
+    "torch_model_injector": "0.1.0",
+    "torch_model_injector_commit": "abc1234+dirty",
+    "torch": "2.14.0+cu130",
+    "transformers": "5.16.1",
+    "lm_eval": "0.4.13",
+    "python": "3.12.14",
+    "host": "unrecorded",
+    "gpu": "NVIDIA RTX A6000"
+  }
+}

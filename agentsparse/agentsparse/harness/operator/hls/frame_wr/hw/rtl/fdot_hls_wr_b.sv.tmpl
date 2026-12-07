@@ -1,0 +1,47 @@
+// Module:     fdot_hls_wr_b
+// Function:   The AXI B channel of the generated core's write master, from the slot's
+//             write port: the port counts bursts requested and not yet acknowledged
+//             (wr_pending); this module counts the bursts requested and the responses
+//             given (both modulo 2**`OP_WR_PEND_W), so requested - wr_pending is the
+//             number acknowledged, and offers one response for each acknowledged burst
+//             not yet given (the core takes them in order, as AXI B with one ID).
+// Golden:     model/fdot_hls.py::b_responses
+// Latency:    a burst acknowledged (wr_pending falls) -> b_valid the same cycle
+// Interfaces: burst [pulse]: wr_fire (a write request taken);
+//             acks [level]: wr_pending;
+//             b [stream]: b_valid, b_ready (no payload)
+// Parameters: WR_PEND_W
+`include "op_wr_params.svh"
+
+module fdot_hls_wr_b (
+    input logic clk,
+    input logic rst_n,
+
+    input  logic                     wr_fire,
+    input  logic [`OP_WR_PEND_W-1:0] wr_pending,
+    output logic                     b_valid,
+    input  logic                     b_ready
+);
+
+  localparam int unsigned PEND_W = `OP_WR_PEND_W;  // bits of wr_pending and the counters
+
+  logic [PEND_W-1:0] issued_q, issued_d, given_q, given_d;
+
+  assign b_valid = (issued_q - wr_pending) != given_q;  // acknowledged, not yet given
+
+  always_comb begin
+    issued_d = issued_q + PEND_W'(wr_fire);
+    given_d  = given_q + PEND_W'(b_valid && b_ready);
+  end
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) begin
+      issued_q <= '0;
+      given_q  <= '0;
+    end else begin
+      issued_q <= issued_d;
+      given_q  <= given_d;
+    end
+  end
+
+endmodule : fdot_hls_wr_b

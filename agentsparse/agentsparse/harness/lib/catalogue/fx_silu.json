@@ -1,0 +1,260 @@
+{
+  "name": "fx_silu",
+  "kind": "vendored",
+  "category": "arithmetic",
+  "function": "Pipelined SiLU x * sigmoid(x), Q12 in (21 signed bits) -> Q12 out (16 signed bits, saturating): sigmoid a 256-segment piecewise-linear Q15 table over [-16, 16), one input a cycle",
+  "keywords": [
+    "silu",
+    "swish",
+    "swiglu",
+    "sigmoid",
+    "activation",
+    "gate",
+    "piecewise linear",
+    "llama mlp",
+    "fixed point"
+  ],
+  "source": {
+    "repo": "https://github.com/coreyhahn/fable5_llm",
+    "tag": null,
+    "commit": "5da450c006b3ad14cf1f1c229309a5128f4cbd12",
+    "license": "MIT",
+    "credit": "Corey Hahn, fable5_llm (MIT; LICENSE kept beside the files)",
+    "file": "third_party/fable5_llm/rtl/fx_silu.sv"
+  },
+  "origin": {
+    "by": "vendored",
+    "repo": "https://github.com/coreyhahn/fable5_llm",
+    "tag": null,
+    "commit": "5da450c006b3ad14cf1f1c229309a5128f4cbd12",
+    "license": "MIT",
+    "credit": "Corey Hahn, fable5_llm (MIT; LICENSE kept beside the files)",
+    "modified": false
+  },
+  "handshake": "valid-only (in_valid -> out_valid, fixed latency, no ready)",
+  "latency": "7 cycles (in_valid in cycle t, out_valid in t + 7)",
+  "throughput": "1 input per cycle, no back-pressure",
+  "reset": "rstn unused (pipeline flushes itself)",
+  "golden": "model/fable5_fx.py::silu_q",
+  "parameters": [
+    {
+      "name": "ROM_FILE",
+      "type": "string",
+      "default": "\"sigmoid_pair_rom.hex\"",
+      "note": "absolute path of the ROM: lib.param_value(\"lib:third_party/fable5_llm/rtl/roms/sigmoid_pair_rom.hex\"); the default is a bare name read relative to the tool's working directory"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "dir": "input",
+      "type": "wire"
+    },
+    {
+      "name": "rstn",
+      "dir": "input",
+      "type": "wire"
+    },
+    {
+      "name": "in_valid",
+      "dir": "input",
+      "type": "wire"
+    },
+    {
+      "name": "in_x",
+      "dir": "input",
+      "type": "wire signed [20:0]"
+    },
+    {
+      "name": "out_valid",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "out_y",
+      "dir": "output",
+      "type": "logic signed [15:0]"
+    }
+  ],
+  "fixture": "tb/third_party/rtl/tbw_fx_silu.sv",
+  "bench": "tb/third_party/test_fx_silu.py",
+  "tested": [
+    {
+      "point": {
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/sigmoid_pair_rom.hex"
+      },
+      "tier": "sim_rtl (merge tier)",
+      "test": "tests/test_lib_third_party.py"
+    },
+    {
+      "point": {
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/sigmoid_pair_rom.hex",
+        "RANGE": "full",
+        "IDLE": 0.05
+      },
+      "tier": "sim_rtl (nightly)",
+      "test": "tests/test_lib_third_party.py"
+    }
+  ],
+  "replaces": [],
+  "notes": [
+    "LIMIT: kept as vendored, unchanged; for gate inputs that exceed +8 (Llama-3.1-8B: up to +23.4, in 17 of 32 layers) use asp_silu (ours, the same method with an unclipped 21-bit output). Clean+approx test (torch_model_injector.approx_check, 16 x 1024 wikitext-2 tokens, bf16): Llama-3.1-8B-Instruct mean log-likelihood +0.0014 nats/token (interval [+0.00001, +0.0028], resolved), greedy agreement 96.9 %, last hidden state 6.9 % relative RMS off, worst token 9.6 nats; asp_silu +0.0002 [-0.0007, +0.0010], 98.7 %, 2.1 %, 2.4 nats. Llama-3.2-1B: fx_silu -0.0015 [-0.0023, -0.0006], asp_silu +0.0005 [-0.0003, +0.0013]. Both inside the test's +-0.005 nats mark",
+    "upstream has no tag: pinned by bare commit 5da450c (third_party/pin.json); files byte-for-byte unmodified, MIT LICENSE in third_party/fable5_llm/LICENSE; needs fx_pkg.sv (rounding and clip helpers, vendored with it)",
+    "ROM_FILE: lib:third_party/fable5_llm/rtl/roms/sigmoid_pair_rom.hex (absolute path; see fx_recip)",
+    "valid-only: no ready. A stream consumer needs a FIFO of 8 or more entries and a credit count in front of in_valid (not provided)",
+    "OUTPUT SATURATES AT 32767/4096 = 7.99976: silu(x) for x >= 8.0024 comes out as 7.99976 (error x - 8 at large x, 248 at the input limit of 256); silu(x) for x < 0 never saturates (its minimum is -0.278)",
+    "error against x * sigmoid(x), every one of the 2**21 inputs (model/fable5_fx_error.py): |x| < 8: at most 1.90 LSB of Q12 (4.6e-4), mean 0.47 LSB; -16 <= x < -8: 1.19 LSB; x < -16: 0.007 LSB",
+    "upstream's bench puts 127 of its 1,636 inputs in the interpolated range; ours feeds every input of [-16.25, 16.25) (133,120) plus the ends and 2,000 random beyond (merge tier), every one of the 2**21 inputs nightly, with random gaps, out_valid checked every cycle",
+    "rstn is unused (lint waiver upstream): the valid pipeline has no reset, so out_valid is undefined for the first 7 cycles after power-up, reset or not; it flushes itself after 7 cycles with in_valid low (FPGA flops start at 0; an ASIC or a random-start simulation sees junk)",
+    "no ASAP7 run yet",
+    "proven (asp prove --library fx_silu, abc pdr): out_valid is in_valid seven cycles earlier once eight edges have passed; live in every simulation holding the cell"
+  ],
+  "measured": [
+    {
+      "point": {
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/sigmoid_pair_rom.hex"
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 174,
+      "lut_as_logic": 173,
+      "lut_as_memory": 1,
+      "ff": 93,
+      "bram_tiles": 0.5,
+      "uram": 0,
+      "dsp": 3,
+      "carry8": 27,
+      "wns_ns": 0.813,
+      "logic_levels": 8,
+      "fmax_est_mhz": 396.8,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "a5063795efbad083e9df0003ec57fb4e9a2db259fc24282b156cc58b25277efb",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_fx_silu.sv",
+          "third_party/fable5_llm/rtl/fx_pkg.sv",
+          "third_party/fable5_llm/rtl/fx_silu.sv",
+          "third_party/fable5_llm/rtl/roms/sigmoid_pair_rom.hex"
+        ],
+        "params": {
+          "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/sigmoid_pair_rom.hex"
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit b2f99a19d5, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "af6859e4fede46141d1b15040735173b77a33635d761f4086085646195b9755b",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit b2f99a19d5, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "b2f99a19d5",
+        "changed": [
+          "vivado.py (ooc, find_fmax)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure fx_silu --set ROM_FILE=lib:third_party/fable5_llm/rtl/roms/sigmoid_pair_rom.hex --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/sigmoid_pair_rom.hex"
+      },
+      "tool": "vivado_impl",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 174,
+      "lut_as_logic": 173,
+      "lut_as_memory": 1,
+      "ff": 93,
+      "bram_tiles": 0.5,
+      "uram": 0,
+      "dsp": 3,
+      "carry8": 27,
+      "wns_ns": 0.429,
+      "logic_levels": 8,
+      "route_ok": true,
+      "synth": {
+        "lut": 174,
+        "lut_as_logic": 173,
+        "lut_as_memory": 1,
+        "ff": 93,
+        "bram_tiles": 0.5,
+        "uram": 0,
+        "dsp": 3,
+        "carry8": 27,
+        "wns_ns": 0.813,
+        "logic_levels": 8
+      },
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "stage": "out-of-context place and route (vivado_ooc.tcl, as asp synth --impl)",
+      "design": {
+        "sources_sha256": "a5063795efbad083e9df0003ec57fb4e9a2db259fc24282b156cc58b25277efb",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_fx_silu.sv",
+          "third_party/fable5_llm/rtl/fx_pkg.sv",
+          "third_party/fable5_llm/rtl/fx_silu.sv",
+          "third_party/fable5_llm/rtl/roms/sigmoid_pair_rom.hex"
+        ],
+        "params": {
+          "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/sigmoid_pair_rom.hex"
+        },
+        "tool": "vivado_impl",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit b2f99a19d5, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "4ba5992e833bd5233f4b8a3d2da5b58d51a11f3134afd9823d75d31d0cc34cb4",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit b2f99a19d5, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "b2f99a19d5",
+        "changed": [
+          "vivado.py (ooc)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure fx_silu --set ROM_FILE=lib:third_party/fable5_llm/rtl/roms/sigmoid_pair_rom.hex --steps vivado_impl --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/sigmoid_pair_rom.hex"
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 267,
+      "ff": 195,
+      "carry": 63,
+      "dsp": 2,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 22,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "a5063795efbad083e9df0003ec57fb4e9a2db259fc24282b156cc58b25277efb",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_fx_silu.sv",
+          "third_party/fable5_llm/rtl/fx_pkg.sv",
+          "third_party/fable5_llm/rtl/fx_silu.sv",
+          "third_party/fable5_llm/rtl/roms/sigmoid_pair_rom.hex"
+        ],
+        "params": {
+          "ROM_FILE": "lib:third_party/fable5_llm/rtl/roms/sigmoid_pair_rom.hex"
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ],
+  "properties": "fv/fx_silu_props.sv"
+}

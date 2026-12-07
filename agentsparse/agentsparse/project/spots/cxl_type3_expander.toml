@@ -1,0 +1,168 @@
+# Landing spot: a unit in the controller of a CXL type-3 memory expander (provisional).
+name = "cxl_type3_expander"
+title = "A unit in a CXL type-3 expander's controller, delivering over the link to the host"
+status = "provisional"
+what = """
+A unit in the controller of a CXL memory expander, between device DRAM and the CXL link
+(placements P1/P2 of the profile). It reads device DRAM itself and what it delivers crosses
+the link to the host, so the link, not the device DRAM, is usually the bound: a unit that
+reduces bytes on the link is what published CXL near-data work targets. The job pays an
+offload command and the link's load-to-use once. No CXL device was available (the U280 host
+has none); every number is from published measurements of real expanders or from
+simulation papers.
+"""
+placement = "P1/P2 of near_data_nodes.md §5: between the link front-end and the DRAM scheduler of a type-3 controller, issuing its own device reads."
+scope = "one CXL type-3 expander and its host link, one job = one offloaded command"
+harness = "memory-path"
+profile = "docs/landing-spots/profiles/near_data_nodes.md"
+# request_bytes is the fixed fetch unit: a shorter read is rounded up to it
+request_bytes_kind = "atom"
+ordering = "CXL.mem ordering between concurrent requests is not established from public sources [U] (near_data_nodes.md §3); host requests may complete out of order."
+backpressure = "The host consumes over the link at its rate; the device must not exceed link credits (CRC/retry and credit return not modelled, near_data_nodes.md §6)."
+not_modelled = [
+  "coherence (HDM-DB back-invalidation): unknown everywhere in the sources (near_data_nodes.md §7)",
+  "link CRC/retry and credit return (near_data_nodes.md §6)",
+  "a passive-expander baseline the host reads directly (no offload command, host-side outstanding misses): here the baseline is the same job through the same offload path",
+  "tail latency (p99.99 > 700 ns to > 1 us, near_data_nodes.md §4)",
+]
+
+[coefficients.clock_mhz]
+value = 2000
+low = 1000
+high = 2000
+unit = "MHz"
+status = "inferred"
+source = "near_data_nodes.md §4 and §7 (TRACE controller in ASAP7 at 2 GHz, S8 [D, synthesis]; M2NDP NDP units at 2 GHz, 1 GHz costs 10 % performance, S7 [D, simulation])"
+range = "the two models' clocks: 2 GHz, and M2NDP's 1 GHz sensitivity point"
+measure = "E3: ASAP7 synthesis of the unit at 2 GHz with a 64/128 B per cycle datapath"
+
+[coefficients.request_bytes]
+value = 64
+unit = "bytes"
+status = "documented"
+source = "near_data_nodes.md §3 (DRAM access granularity behind the controller 64 B for DDR5, S7 §III-E [D]; CXL.mem 64 B lines)"
+
+[coefficients.bandwidth]
+value = 200
+low = 76.8
+high = 409.6
+unit = "GB/s"
+status = "inferred"
+source = "near_data_nodes.md §2B and §7 (Structera A: 4 DDR5 channels up to 6400 MT/s, up to 200 GB/s, S21 [D vendor]; M2NDP models 32-channel LPDDR5 at 409.6 GB/s, S7 [D, simulation]); §4 (the four measured expanders have 2-4 channels, S3 [D])"
+range = "low: two DDR5-4800 channels (2 x 38.4 GB/s) as in the two-channel devices of S3 [I]; nominal: Structera A; high: M2NDP's modelled device"
+doc = "device DRAM bandwidth behind the controller"
+
+[coefficients.latency]
+value = 35.5
+low = 35.5
+high = 81.3
+unit = "ns"
+status = "inferred"
+source = "near_data_nodes.md §3 and §4 (device-local controller service time 71 cycles = 35.5 ns at 2 GHz for a plain type-3 controller incl. a 58-cycle DRAM window, TRACE ASAP7 model, S8 §IV-E [D]); memory_controller.md §4b (DDR5 row conflict 45.8 ns [I])"
+range = "low/nominal: TRACE's plain controller (a model, metadata hit, no queueing); high: that plus a DDR5 row conflict, a stand-in for queueing [I]"
+measure = "not measurable without a CXL device; E3 gives the unit's added cycles at 2 GHz"
+
+[coefficients.in_flight]
+value = 64
+low = 16
+high = 128
+unit = "count"
+status = "unknown"
+source = "near_data_nodes.md §5 P2 and §6 row 1 (outstanding requests device-specific [U]; 64 µthread slots per NDP unit in M2NDP, S7 [D, simulation])"
+range = "nominal: M2NDP's 64 slots; low 1/4 and high 2x of it, an assumption"
+measure = "vendor data only (near_data_nodes.md §8)"
+
+[coefficients.consumer_bandwidth]
+value = 23
+low = 18
+high = 52
+unit = "GB/s"
+status = "measured"
+source = "near_data_nodes.md §4 and §7 (MLC bandwidth of four real CXL 1.1 expanders: 24 / 22 / 18 / 52 GB/s, S3 Table 1 [D measured]; link ~32 GB/s per direction at x8, ~64 at x16 Gen5, S1 [D])"
+range = "the four measured devices; nominal their median (23 GB/s) [I]"
+doc = "the link to the host as achieved, not nominal"
+measure = "E2: MLC bandwidth to the CXL NUMA node on a CXL-capable Xeon"
+
+[coefficients.job_offload]
+value = 1000
+low = 150
+high = 2000
+unit = "ns"
+status = "inferred"
+source = "near_data_nodes.md §2B and §7 (offload over CXL.io/PCIe '~1 us or higher' vs memory-mapped CXL.mem commands with load-to-use 'as low as ~150 ns', M2NDP S7 §II-A citing others [D-secondary])"
+range = "low: a memory-mapped CXL.mem command (M2NDP); nominal: the CXL.io path; high: 'or higher' read as up to 2 us, an assumption"
+measure = "not measurable without a CXL device (near_data_nodes.md §7); the U280's XRT kernel-start cost is a pessimistic PCIe analogue"
+
+[coefficients.job_link_latency]
+value = 255
+low = 214
+high = 394
+unit = "ns"
+status = "measured"
+source = "near_data_nodes.md §4 and §7 (host idle load-to-use of four CXL expanders: 214 / 271 / 394 / 239 ns, MLC, S3 Table 1 [D measured])"
+range = "the four measured devices; nominal their median (255 ns) [I]"
+doc = "the first delivered line's trip to the host, paid once per job"
+measure = "E2: MLC idle latency to the CXL node"
+
+[[difference]]
+topic = "Memory"
+harness = "U280 HBM2 pseudo-channel, 32 B beats, 9.6 GB/s per port at 300 MHz"
+spot = "DDR5/LPDDR5 channels at 25.6-51.2 GB/s each, 64/32 B granules"
+consequence = "Bandwidth per port in the harness is lower than one DDR5 channel."
+source = "near_data_nodes.md §6 P2 row (1)"
+
+[[difference]]
+topic = "Round trip"
+harness = "86 cycles = 287 ns at 300 MHz"
+spot = "~29 ns DRAM window + queueing in a 2 GHz controller"
+consequence = "The harness has more latency to hide per request: conservative on latency hiding, not on bandwidth."
+source = "near_data_nodes.md §6 P2 row (2), §7"
+
+[[difference]]
+topic = "Outstanding requests"
+harness = "17 per port"
+spot = "device-specific [U]"
+consequence = "Priced as a range around M2NDP's 64 slots."
+source = "near_data_nodes.md §6 P2 row (3)"
+
+[[difference]]
+topic = "Clock"
+harness = "300 MHz"
+spot = "1-2 GHz"
+consequence = "The unit's cycles are assumed to hold at the controller clock; E3 (ASAP7 at 2 GHz) checks it."
+source = "near_data_nodes.md §6 P2 row (4)"
+
+[[difference]]
+topic = "Consumer"
+harness = "stream out, sink/drain/throttled"
+spot = "the host over a 32-64 GB/s per direction link (18-52 GB/s measured)"
+consequence = "Model the consumer as throttled at the link:device ratio; priced as consumer_bandwidth."
+source = "near_data_nodes.md §6 P2 row (5)"
+
+[[difference]]
+topic = "Channels"
+harness = "one port per unit instance"
+spot = "4-32 channels per device"
+consequence = "The device DRAM bound is the whole device; the harness measured one port."
+source = "near_data_nodes.md §6 P2 row (6)"
+
+[[difference]]
+topic = "Who issues requests"
+harness = "the unit chooses its addresses"
+spot = "transparent placement (P1): host-chosen 64 B line requests; offloaded kernel (P2): the unit"
+consequence = "This spot prices P2. A transparent unit must be fed a captured host line-address trace and needs a per-request latency counter (not in the harness contract)."
+source = "near_data_nodes.md §1 key structural fact, §6 P1 row"
+
+[[difference]]
+topic = "Link and coherence"
+harness = "no CXL link in the loop (U280: PCIe Gen4 x8 + CCIX, no CXL); no coherence agent"
+spot = "CXL.mem with HDM-H or HDM-DB coherence"
+consequence = "Coherence is assumed away; state it."
+source = "near_data_nodes.md §6 general differences, §7"
+
+[[difference]]
+topic = "Area and timing"
+harness = "FPGA fabric"
+spot = "ASIC controller logic"
+consequence = "Area and clock come from the ASAP7 flow; compare with TRACE's 71/84/89 cycles and 6.66/7.14 mm2 at the same PDK and clock."
+source = "near_data_nodes.md §6 general differences, §8 E3"

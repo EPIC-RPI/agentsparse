@@ -1,0 +1,19 @@
+# Sidecar of mul_cmp42.sv (cell contract: docs/contracts/harness.md, section "replay").
+name = "mul_cmp42"
+op = "mul"
+class = "approximate"
+signed = true
+widths = { a = 8, b = 8, y = 16 }
+latency = 0
+twin = "agentsparse.harness.cells.model.mul_cmp42:numerical"
+description = """Sign-magnitude multiplier with one layer of approximate 4:2 compressors (Momeni \
+et al. Design 2) over full groups of four bits in the K low columns of the magnitude array; \
+everything else exact. The compressor outputs 1 for four zero inputs, so a zero operand does \
+not give a zero product when K >= 4."""
+source = "Written for this library. The compressor logic is Design 2 of Momeni et al., taken from the truth table (Table III) of the author's version of the paper (Politecnico di Torino repository, handle 11583/2524909); its placement (one layer, row-ordered groups of four, K low columns, sign-magnitude) is this library's own and differs from the paper's Dadda-tree multipliers. Not derived from the earlier same-author cells (they have no multipliers)."
+references = [
+  "A. Momeni, J. Han, P. Montuschi and F. Lombardi, 'Design and analysis of approximate compressors for multiplication', IEEE Trans. Computers 64(4), 2015, pp. 984-994, doi:10.1109/TC.2014.2308214",
+]
+
+[params]
+K = 6

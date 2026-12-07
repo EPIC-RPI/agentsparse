@@ -1,0 +1,208 @@
+{
+ "block": {
+  "blocks": 4096,
+  "class": "fp-library",
+  "err_max": 3.728477688123887e-05,
+  "ulp_max": 10485760
+ },
+ "divergence_margins": [
+  0.007237911224365234,
+  0.0019485950469970703,
+  0.007455348968505859,
+  0.009767293930053711,
+  0.0014684200286865234,
+  0.0053462982177734375,
+  0.002834320068359375
+ ],
+ "emulator": {
+  "sha256": "dac6565016525ea38952b97f487c4c8db0b2068030128af5ef95d6678141896c",
+  "spec": "model/tinydec_emu.py:TinyDecEmulator"
+ },
+ "format": "system-measure",
+ "head": {
+  "err_max": 7.128715515136719e-05,
+  "logit_ties": 0,
+  "steps": 2048
+ },
+ "manifest_name": "tinydec",
+ "procedure": "docs/system-check.md, Measuring the tolerances",
+ "quantisers": {
+  "attn_in_quant": {
+   "bias": "",
+   "bias_checked": true,
+   "codes": 262144,
+   "err_max": 3.0517578125e-05,
+   "err_mean": 2.215729029253488e-06,
+   "err_sign_following": -2.1006803962997367e-08,
+   "err_signed_mean": 1.0109223347321006e-08,
+   "err_small_large": 0.25549348999047594,
+   "source": "values",
+   "tie_rate": 0.0,
+   "ties": 0
+  },
+  "down_in_quant": {
+   "bias": "",
+   "bias_checked": true,
+   "codes": 524288,
+   "err_max": 0.0016326904296875,
+   "err_mean": 1.4725109615429735e-05,
+   "err_sign_following": 1.2205551760948938e-05,
+   "err_signed_mean": 4.3562207322454805e-07,
+   "err_small_large": 0.20551903421953963,
+   "source": "values",
+   "tie_rate": 9.5367431640625e-06,
+   "ties": 5
+  },
+  "head_in_quant": {
+   "bias": "",
+   "bias_checked": true,
+   "codes": 131072,
+   "err_max": 3.814697265625e-05,
+   "err_mean": 2.3134478723818575e-06,
+   "err_sign_following": -3.396526970789182e-08,
+   "err_signed_mean": 2.233487084168928e-08,
+   "err_small_large": 0.2581627379832994,
+   "source": "values",
+   "tie_rate": 0.0,
+   "ties": 0
+  },
+  "kv_quant": {
+   "bias": "",
+   "bias_checked": true,
+   "codes": 262144,
+   "err_max": 0.00096893310546875,
+   "err_mean": 4.8703909577341165e-05,
+   "err_sign_following": -4.8672418735407064e-05,
+   "err_signed_mean": -1.2949701355680077e-07,
+   "err_small_large": 0.25642494812311156,
+   "source": "values",
+   "tie_rate": 8.7738037109375e-05,
+   "ties": 23
+  },
+  "mlp_in_quant": {
+   "bias": "",
+   "bias_checked": true,
+   "codes": 262144,
+   "err_max": 0.001739501953125,
+   "err_mean": 2.242906890126406e-05,
+   "err_sign_following": -1.7127881490885954e-07,
+   "err_signed_mean": -4.0099313070030007e-07,
+   "err_small_large": 0.8294266177461647,
+   "source": "values",
+   "tie_rate": 7.62939453125e-06,
+   "ties": 2
+  },
+  "o_in_quant": {
+   "bias": "",
+   "bias_checked": true,
+   "codes": 262144,
+   "err_max": 0.0044097900390625,
+   "err_mean": 9.368100927262257e-05,
+   "err_sign_following": 1.5233560314992234e-05,
+   "err_signed_mean": -3.889113607574712e-06,
+   "err_small_large": 0.7463787220057804,
+   "source": "values",
+   "tie_rate": 7.2479248046875e-05,
+   "ties": 19
+  }
+ },
+ "runs": [
+  {
+   "kernel": "emulator:tinydec-K1:c873d0323506",
+   "kernel_digest": "c873d0323506748bb63c7d34b77572209078e903a6375674be4cfd5aeb580ee7",
+   "manifest_sha256": "4286733985fdd19ec8fcbae382c132b8604e3cf58caac7f59a953cb699c16379",
+   "run_json_sha256": "fe2ef5638c8438652e52e023c86b7b3301d74b4d64d69d5ed3cf5a611d9262e4",
+   "steps": 256,
+   "workload": "tinydec prompt 1"
+  },
+  {
+   "kernel": "emulator:tinydec-K1:c873d0323506",
+   "kernel_digest": "c873d0323506748bb63c7d34b77572209078e903a6375674be4cfd5aeb580ee7",
+   "manifest_sha256": "4286733985fdd19ec8fcbae382c132b8604e3cf58caac7f59a953cb699c16379",
+   "run_json_sha256": "ed302e86dfa5b01587aab26486c499eb37deaf95c90f08c6126331bdc71df8d6",
+   "steps": 256,
+   "workload": "tinydec prompt 2"
+  },
+  {
+   "kernel": "emulator:tinydec-K1:c873d0323506",
+   "kernel_digest": "c873d0323506748bb63c7d34b77572209078e903a6375674be4cfd5aeb580ee7",
+   "manifest_sha256": "4286733985fdd19ec8fcbae382c132b8604e3cf58caac7f59a953cb699c16379",
+   "run_json_sha256": "1633f427bd4ea81f6eb2dd79a278b4f7fe747e82096acd65d6160ca4e0b6a31a",
+   "steps": 256,
+   "workload": "tinydec prompt 3"
+  },
+  {
+   "kernel": "emulator:tinydec-K1:c873d0323506",
+   "kernel_digest": "c873d0323506748bb63c7d34b77572209078e903a6375674be4cfd5aeb580ee7",
+   "manifest_sha256": "4286733985fdd19ec8fcbae382c132b8604e3cf58caac7f59a953cb699c16379",
+   "run_json_sha256": "6f5f3e5290af0cf1d8210e35a48492ccecaade5ab5b39214e3fbc8fbad32b419",
+   "steps": 256,
+   "workload": "tinydec prompt 4"
+  },
+  {
+   "kernel": "emulator:tinydec-K1:c873d0323506",
+   "kernel_digest": "c873d0323506748bb63c7d34b77572209078e903a6375674be4cfd5aeb580ee7",
+   "manifest_sha256": "4286733985fdd19ec8fcbae382c132b8604e3cf58caac7f59a953cb699c16379",
+   "run_json_sha256": "d1932a7ceb52bd53a219b30cb737ea478c2f2bc60faa1ff6935b77762b89d8d1",
+   "steps": 256,
+   "workload": "tinydec prompt 5"
+  },
+  {
+   "kernel": "emulator:tinydec-K1:c873d0323506",
+   "kernel_digest": "c873d0323506748bb63c7d34b77572209078e903a6375674be4cfd5aeb580ee7",
+   "manifest_sha256": "4286733985fdd19ec8fcbae382c132b8604e3cf58caac7f59a953cb699c16379",
+   "run_json_sha256": "0fba0e58afe8494bc93da8a8c49f9e7cd9cf615e589ebdeafdee325748f19f3d",
+   "steps": 256,
+   "workload": "tinydec prompt 6"
+  },
+  {
+   "kernel": "emulator:tinydec-K1:c873d0323506",
+   "kernel_digest": "c873d0323506748bb63c7d34b77572209078e903a6375674be4cfd5aeb580ee7",
+   "manifest_sha256": "4286733985fdd19ec8fcbae382c132b8604e3cf58caac7f59a953cb699c16379",
+   "run_json_sha256": "2e20b21f220e96c455adb2e401c1ba74f5022357059a82a27ac74a5d958f6476",
+   "steps": 256,
+   "workload": "tinydec prompt 7"
+  },
+  {
+   "kernel": "emulator:tinydec-K1:c873d0323506",
+   "kernel_digest": "c873d0323506748bb63c7d34b77572209078e903a6375674be4cfd5aeb580ee7",
+   "manifest_sha256": "4286733985fdd19ec8fcbae382c132b8604e3cf58caac7f59a953cb699c16379",
+   "run_json_sha256": "a5107a5fe2dcedc8a872181a1732ebd604218e974ef36c44556399e90c7e92f3",
+   "steps": 256,
+   "workload": "tinydec prompt 8"
+  }
+ ],
+ "suggested": {
+  "block_rel": 8.202650913872551e-05,
+  "head_tie": 0.00014257431030273438,
+  "logit_tie": 0.011232388019561767,
+  "quantisers": {
+   "attn_in_quant": {
+    "delta_code": 3.0517578125e-05,
+    "tie_rate": 4.431458058506976e-06
+   },
+   "down_in_quant": {
+    "delta_code": 0.0016326904296875,
+    "tie_rate": 2.945021923085947e-05
+   },
+   "head_in_quant": {
+    "delta_code": 3.814697265625e-05,
+    "tie_rate": 4.626895744763715e-06
+   },
+   "kv_quant": {
+    "delta_code": 0.00096893310546875,
+    "tie_rate": 0.00017547607421875
+   },
+   "mlp_in_quant": {
+    "delta_code": 0.001739501953125,
+    "tie_rate": 4.485813780252812e-05
+   },
+   "o_in_quant": {
+    "delta_code": 0.0044097900390625,
+    "tie_rate": 0.00018736201854524515
+   }
+  },
+  "ulp": 10485760
+ },
+ "version": 1
+}

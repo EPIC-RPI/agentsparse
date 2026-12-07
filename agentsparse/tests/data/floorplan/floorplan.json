@@ -1,0 +1,22 @@
+{
+ "format": "agentsparse-floorplan/1",
+ "top": "toy_kernel",
+ "slr": {
+  "load_0": 0,
+  "scale_0": 1,
+  "scale_1": 2,
+  "mix_0": 2,
+  "x_store_0": 0,
+  "store_0": 1
+ },
+ "inputs": {
+  "graph": {
+   "path": "tapa_work/graph.json",
+   "sha256": "898f84c8e903dbf72dfe31e2831d7b2b4287b9c5b2d784724dbf21df3d1b7f8f"
+  },
+  "connectivity": {
+   "path": "link.ini",
+   "sha256": "3ed0b6a0657d285e1195f4f769920147adf47937d745138cbb34acb6cecf392a"
+  }
+ }
+}

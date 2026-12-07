@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project><platform><device><core>
+<kernel name="op_krnl">
+<arg name="in_mem" addressQualifier="1" id="0" port="m_axi_in" size="0x8" offset="0x800" type="void*"/>
+<arg name="res_mem" addressQualifier="1" id="1" port="m_axi_res" size="0x8" offset="0x808" type="void*"/>
+<arg name="out_mem" addressQualifier="1" id="2" port="m_axi_out" size="0x8" offset="0x810" type="void*"/>
+</kernel>
+</core></device></platform></project>

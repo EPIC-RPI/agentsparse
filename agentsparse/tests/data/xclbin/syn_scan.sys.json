@@ -1,0 +1,23 @@
+{
+ "system_diagram_metadata": {
+  "xclbin": {
+   "user_regions": [
+    {
+     "available_resources": {
+      "LUT": "1133280",
+      "REG": "2266560",
+      "BRAM": "1776",
+      "DSP": "8304",
+      "URAM": ""
+     },
+     "compute_units": [
+      {
+       "cu_name": "GridScan",
+       "actual_resources": []
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

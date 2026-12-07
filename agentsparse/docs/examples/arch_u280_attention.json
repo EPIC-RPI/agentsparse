@@ -1,0 +1,20 @@
+{
+  "name": "u280-decode-attention-4cu",
+  "description": "The current anchor: one Vitis kernel slot per attention compute unit, four CUs on disjoint HBM channels, XRT host. Budget is the measured post-route footprint of one CU (48.5k LUT / 307 DSP) with headroom for sparse-mode growth.",
+  "platform": {
+    "part": "xcu280-fsvh2892-2L-e",
+    "clk_mhz": 300,
+    "hbm_channel_gbps": 14.4,
+    "device": {"lut": 1303680, "ff": 2607360, "bram_tiles": 2016, "uram": 960, "dsp": 9024}
+  },
+  "slots": {
+    "attention_cu": {
+      "count": 4,
+      "interface": {"control": "s_axilite", "memory": ["m_axi"], "beat_bits": 512,
+                    "args": ["q", "K", "KT", "V", "vmean", "out", "n", "scale_q", "mode", "g", "group_mask", "b", "k_blocks", "layout", "scale_q_hat"]},
+      "channels": {"K": [16, 18, 20, 22], "KT": [17, 19, 21, 23], "V": [24, 25, 26, 27], "small": [28]},
+      "budget": {"lut": 65000, "ff": 90000, "bram_tiles": 128, "dsp": 400},
+      "throughput": {"beats_per_cycle": 1.0, "note": "one 512-bit beat per cycle per port; dense mode measured at 79% of one channel"}
+    }
+  }
+}

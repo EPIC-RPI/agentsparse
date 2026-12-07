@@ -1,0 +1,43 @@
+# puts "AGENTSPARSE_FIT_SYNTH $t_synth"
+AGENTSPARSE_FIT_SYNTH 124
+## puts "AGENTSPARSE_FIT_REGION 25 ranges, 2 sites prohibited"
+AGENTSPARSE_FIT_REGION 25 ranges, 2 sites prohibited
+INFO: [Place 30-746] Post Placement Timing Summary WNS=0.501. For the most accurate timing information please run report_timing.
+INFO: [Place 30-612] Post-Placement Estimated Congestion 
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+| Direction | Region Size       | Region Size       | Region Size       |
+|___________|___________________|___________________|___________________|
+|      North|                1x1|                1x1|                4x4|
+|___________|___________________|___________________|___________________|
+|      South|                1x1|                1x1|                2x2|
+|___________|___________________|___________________|___________________|
+|       East|                1x1|                1x1|                4x4|
+|___________|___________________|___________________|___________________|
+|       West|                1x1|                1x1|                8x8|
+|___________|___________________|___________________|___________________|
+
+# puts "AGENTSPARSE_FIT_PLACED $t_place"
+AGENTSPARSE_FIT_PLACED 215
+Phase 4.1 Global Iteration 0
+ Number of Nodes with overlaps = 4549
+ Number of Nodes with overlaps = 694
+ Number of Nodes with overlaps = 162
+ Number of Nodes with overlaps = 60
+ Number of Nodes with overlaps = 30
+ Number of Nodes with overlaps = 16
+ Number of Nodes with overlaps = 10
+ Number of Nodes with overlaps = 7
+ Number of Nodes with overlaps = 7
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 5
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 0
+Phase 4.1 Global Iteration 0 | Checksum: 222b257f9
+INFO: [Route 35-57] Estimated Timing Summary | WNS=0.233  | TNS=0.000  | WHS=0.019  | THS=0.000  |
+INFO: [Route 35-16] Router Completed Successfully
+# puts "AGENTSPARSE_FIT_ROUTED $t_route"
+AGENTSPARSE_FIT_ROUTED 65
+# puts "AGENTSPARSE_FIT_DONE $t_synth $t_place $t_route"
+AGENTSPARSE_FIT_DONE 124 215 65

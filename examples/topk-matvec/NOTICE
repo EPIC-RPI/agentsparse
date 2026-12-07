@@ -1,0 +1,9 @@
+topk-matvec: a worked example study for AgentSparse
+Copyright 2026 The AgentSparse Authors
+
+This product was developed at the EPIC Lab, Rensselaer Polytechnic Institute.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Model-derived files (captures/, data/, eval/f32/) come from TinyLlama-1.1B-Chat-v1.0
+(Apache-2.0) run on WikiText-2 (CC BY-SA 3.0); see data/ATTRIBUTION.md.

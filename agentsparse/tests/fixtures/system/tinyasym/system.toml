@@ -1,0 +1,195 @@
+# tinyasym: the system-check tests' second reference kernel (docs/system-check.md):
+# asymmetric per-token codes with a zero point per vector, three histories, forced tokens,
+# the head's codes and top-2 logits. Every path is exact on its stand-in: delta 0 at every
+# quantiser, the block probe fp-basic at 0 ulp, no logit tie.
+[system]
+format = 1
+name = "tinyasym"
+emulator = "model/asym_emu.py:AsymEmulator"
+dims = {layers = 1, d_model = 16, vocab = 64}
+
+[[probe]]
+name = "block_in"
+index = ["step", "layer"]
+dtype = "float32"
+shape = ["d_model"]
+class = "fp-basic"
+region = "dump"
+teacher = "layer"
+
+[[probe]]
+name = "k_new"
+index = ["step", "layer"]
+dtype = "int8"
+shape = ["d_model"]
+class = "quantiser"
+quantiser = "k_quant"
+region = "k_port"
+history = true
+
+[[probe]]
+name = "v_new"
+index = ["step", "layer"]
+dtype = "int8"
+shape = ["d_model"]
+class = "quantiser"
+quantiser = "v_quant"
+region = "v_port"
+history = true
+
+[[probe]]
+name = "sv_new"
+index = ["step", "layer"]
+dtype = "uint16"
+shape = []
+class = "quantiser"
+quantiser = "sv_quant"
+region = "sv_port"
+history = true
+
+[[probe]]
+name = "attn_in_codes"
+index = ["step", "layer"]
+dtype = "int16"
+shape = ["d_model"]
+class = "quantiser"
+quantiser = "attn_in_quant"
+region = "dump"
+
+[[probe]]
+name = "attn_in_z"
+index = ["step", "layer"]
+dtype = "int16"
+shape = []
+class = "exact"
+region = "dump"
+
+[[probe]]
+name = "o_in_codes"
+index = ["step", "layer"]
+dtype = "int16"
+shape = ["d_model"]
+class = "quantiser"
+quantiser = "o_in_quant"
+region = "dump"
+optional = true
+
+[[probe]]
+name = "token"
+index = ["step"]
+dtype = "int32"
+shape = []
+class = "exact"
+region = "dump"
+teacher = "head"
+
+[[probe]]
+name = "token_fed"
+index = ["step"]
+dtype = "int32"
+shape = []
+class = "exact"
+region = "dump"
+role = "token_fed"
+optional = true
+
+[[probe]]
+name = "head_codes"
+index = ["step"]
+dtype = "int16"
+shape = ["d_model"]
+class = "quantiser"
+quantiser = "head_in_quant"
+region = "dump"
+role = "head_codes"
+optional = true
+
+[[probe]]
+name = "head_z"
+index = ["step"]
+dtype = "int16"
+shape = []
+class = "exact"
+region = "dump"
+optional = true
+
+[[probe]]
+name = "top2_values"
+index = ["step"]
+dtype = "float32"
+shape = [2]
+class = "fp-basic"
+region = "dump"
+role = "top2_values"
+optional = true
+
+[[probe]]
+name = "top2_ids"
+index = ["step"]
+dtype = "int32"
+shape = [2]
+class = "exact"
+region = "dump"
+role = "top2_ids"
+optional = true
+
+[[quantiser]]
+name = "attn_in_quant"
+rule = {rounding = "half_even", qmin = 0, qmax = 255, zero_point = "attn_in_z"}
+eps_code = 1e-2
+delta_code = 0
+tie_rate = 0
+upstream = "exact"
+
+[[quantiser]]
+name = "head_in_quant"
+rule = {rounding = "half_even", qmin = 0, qmax = 255, zero_point = "head_z"}
+eps_code = 1e-2
+delta_code = 0
+tie_rate = 0
+upstream = "exact"
+
+[[quantiser]]
+name = "k_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 0
+tie_rate = 0
+upstream = "fp-basic"
+
+[[quantiser]]
+name = "v_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 0
+tie_rate = 0
+upstream = "fp-basic"
+
+[[quantiser]]
+name = "sv_quant"
+rule = {rounding = "half_even", qmin = 1, qmax = 65535}
+eps_code = 1e-2
+delta_code = 0
+tie_rate = 0
+upstream = "fp-basic"
+
+[[quantiser]]
+name = "o_in_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 0
+tie_rate = 0
+upstream = "fp-basic"
+
+[[region_guard]]
+region = "k_port"
+range = "prompt"
+
+[tolerance]
+fp-basic = {ulp = 0}
+logit_tie = 0
+head_tie = 0
+head_tie_rate = 0
+
+[controls]
+default = ["swap_rows:op=proj,rows=0,1", "drop_append:layer=0", "shift_pos:delta=1"]

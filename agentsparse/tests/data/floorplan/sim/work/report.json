@@ -1,0 +1,73 @@
+{
+ "area": {
+  "breakdown": {
+   "add": {
+    "area": {
+     "source": "hls",
+     "total": {
+      "BRAM_18K": 0,
+      "DSP": 0,
+      "FF": 100,
+      "LUT": 100,
+      "URAM": 0
+     }
+    },
+    "count": 1
+   },
+   "dbl": {
+    "area": {
+     "source": "hls",
+     "total": {
+      "BRAM_18K": 0,
+      "DSP": 0,
+      "FF": 100,
+      "LUT": 100,
+      "URAM": 0
+     }
+    },
+    "count": 1
+   },
+   "gen": {
+    "area": {
+     "source": "hls",
+     "total": {
+      "BRAM_18K": 0,
+      "DSP": 0,
+      "FF": 100,
+      "LUT": 100,
+      "URAM": 0
+     }
+    },
+    "count": 1
+   },
+   "out": {
+    "area": {
+     "source": "hls",
+     "total": {
+      "BRAM_18K": 0,
+      "DSP": 0,
+      "FF": 100,
+      "LUT": 100,
+      "URAM": 0
+     }
+    },
+    "count": 1
+   },
+   "pad": {
+    "area": {
+     "source": "hls",
+     "total": {
+      "BRAM_18K": 0,
+      "DSP": 0,
+      "FF": 100,
+      "LUT": 100,
+      "URAM": 0
+     }
+    },
+    "count": 1
+   }
+  }
+ },
+ "name": "sim_kernel",
+ "schema": "synthetic"
+}

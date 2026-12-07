@@ -1,0 +1,115 @@
+// Properties: fdot_hls (asp prove fdot_hls; live assertions in every simulation, the operator
+//             kernel's included)
+//
+// The slot's streams keep the valid/ready contract at the unit's ports, whatever the
+// generated core inside does: the input and response streams it receives, the request
+// and output streams it drives; and it never asks for more than the slot's burst.
+//@wr
+// The write port's request and beat streams it drives keep the contract too, a write
+// burst within the slot's burst.
+//@end
+
+`include "mp_params.svh"
+
+module fdot_hls_props #(
+//@ro
+    parameter int unsigned RW = 1,  // request payload bits
+    parameter int unsigned BW = 1   // request beats bits
+//@end
+//@wr
+    parameter int unsigned RW = 1,  // request payload bits
+    parameter int unsigned BW = 1,  // request beats bits
+    parameter int unsigned WW = 1,  // write request payload bits
+    parameter int unsigned DW = 1   // write beat payload bits
+//@end
+) (
+    input logic          clk,
+    input logic          rst_n,
+    input logic          in_valid,
+    input logic          in_ready,
+    input logic          in_last,
+    input logic          req_valid,
+    input logic          req_ready,
+    input logic [RW-1:0] req_payload,
+    input logic [BW-1:0] req_beats,
+    input logic          rsp_valid,
+    input logic          rsp_ready,
+    input logic          rsp_last,
+    input logic          out_valid,
+    input logic          out_ready,
+//@ro
+    input logic          out_last
+//@end
+//@wr
+    input logic          out_last,
+    input logic          wr_valid,
+    input logic          wr_ready,
+    input logic [WW-1:0] wr_payload,
+    input logic [BW-1:0] wr_beats,
+    input logic          wr_dvalid,
+    input logic          wr_dready,
+    input logic [DW-1:0] wd_payload
+//@end
+);
+
+  /* verilator lint_off PROCASSINIT */  // a checker register starts from a declared value
+  logic seen_q = 1'b0;  // a reset has passed
+  logic [7:0] out_q = '0;  // requests taken whose last beat has not come back
+  /* verilator lint_on PROCASSINIT */
+
+  always_ff @(posedge clk) begin
+    seen_q <= seen_q || !rst_n;
+    if (!rst_n) out_q <= '0;
+    else out_q <= out_q + 8'(req_valid && req_ready) - 8'(rsp_valid && rsp_ready && rsp_last);
+  end
+  always @(posedge clk) begin  // sampled at the edge, as the module samples its inputs
+    if (seen_q && rst_n) m_rsp_outstanding : assume (!rsp_valid || out_q != '0);
+  end
+  always_comb begin
+    if (seen_q && rst_n && req_valid)
+      a_burst : assert (req_beats != '0 && req_beats <= BW'(`MP_MAX_BURST));
+//@wr
+    if (seen_q && rst_n && wr_valid)
+      a_wr_burst : assert (wr_beats != '0 && wr_beats <= BW'(`MP_MAX_BURST));
+//@end
+  end
+
+  asp_stream_in_chk #(.W(1)) u_in_chk (
+      .clk, .rst_n, .valid(in_valid), .ready(in_ready), .data(in_last)
+  );
+  asp_stream_out_chk #(.W(RW), .FAIR(2)) u_req_chk (
+      .clk, .rst_n, .valid(req_valid), .ready(req_ready), .data(req_payload)
+  );
+  asp_stream_out_chk #(.W(1), .FAIR(2)) u_out_chk (
+      .clk, .rst_n, .valid(out_valid), .ready(out_ready), .data(out_last)
+  );
+//@wr
+  asp_stream_out_chk #(.W(WW)) u_wr_chk (
+      .clk, .rst_n, .valid(wr_valid), .ready(wr_ready), .data(wr_payload)
+  );
+  asp_stream_out_chk #(.W(DW)) u_wd_chk (
+      .clk, .rst_n, .valid(wr_dvalid), .ready(wr_dready), .data(wd_payload)
+  );
+//@end
+
+endmodule
+
+//@ro
+bind fdot_hls fdot_hls_props #(.RW($bits({req_addr, req_beats, req_tag})),
+                               .BW($bits(req_beats))) u_props (
+    .clk, .rst_n, .in_valid, .in_ready, .in_last, .req_valid, .req_ready,
+    .req_payload({req_addr, req_beats, req_tag}), .req_beats, .rsp_valid, .rsp_ready,
+    .rsp_last, .out_valid, .out_ready, .out_last
+);
+//@end
+//@wr
+bind fdot_hls fdot_hls_props #(.RW($bits({req_addr, req_beats, req_tag})),
+                               .BW($bits(req_beats)), .WW($bits({wr_addr, wr_beats})),
+                               .DW($bits({wr_data, wr_dstrb, wr_dlast}))) u_props (
+    .clk, .rst_n, .in_valid, .in_ready, .in_last, .req_valid, .req_ready,
+    .req_payload({req_addr, req_beats, req_tag}), .req_beats, .rsp_valid, .rsp_ready,
+    .rsp_last, .out_valid, .out_ready, .out_last, .wr_valid, .wr_ready,
+    .wr_payload({wr_addr, wr_beats}), .wr_beats, .wr_dvalid, .wr_dready,
+    .wd_payload({wr_data, wr_dstrb, wr_dlast})
+);
+//@end

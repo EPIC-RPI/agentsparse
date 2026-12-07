@@ -1,0 +1,73 @@
+"""Golden vectors for the frame unit's C testbench (tb/hls/tb_fdot_hls.cpp).
+
+`asp regress` runs `python model/gen_vectors.py --out DIR` with the point's parameters in
+the environment. One case per directory: x.bin (the call's input frames, int8), k.bin
+(the key image, int8), y_ref.bin (the golden output frames, int64 G_MAX per frame), and
+meta frames / frame_bytes / image_bytes / dense. Every expected value is
+model/fdot_hls.py::golden's.
+#@wr
+The unit also writes each output beat into a log after the image when STORE (meta store)
+is set, only the bytes of the frame's g lanes: log_ref.bin is the log after the call
+(model/fdot_hls.py::golden_resident from a log of all ones), which the testbench compares.
+#@end
+"""
+
+from __future__ import annotations
+
+import numpy as np
+from agentsparse.flow import vectors
+from config import PARAMS
+from fdot_hls import FRAME_BYTES, PAGE_BYTES, golden, pack_frame, random_frames
+#@wr
+from fdot_hls import golden_resident
+#@end
+
+
+def cases() -> dict[str, tuple[np.ndarray, np.ndarray, int]]:
+    """name -> (frames, key image, DENSE)."""
+    rng = np.random.default_rng(3)
+    n_pages = 20
+    k = rng.integers(-128, 128, (n_pages, PAGE_BYTES), dtype=np.int8)
+    q = rng.integers(-128, 128, (PARAMS["G_MAX"], PARAMS["HEAD_D"]), dtype=np.int8)
+    edge = np.stack([pack_frame(q[:1], [], n_pages),  # reads nothing: zeros
+                     pack_frame(q, [19, 0, 7], n_pages),
+                     pack_frame(q[:3], [], 3, dense=True),  # dense by its descriptor
+                     pack_frame(np.full_like(q, -128), list(range(PARAMS["P_MAX"])), n_pages)])
+    return {
+        "edge": (edge, k, 0),
+        "random": (random_frames(rng, 6, n_pages), k, 0),
+        "dense": (random_frames(rng, 3, n_pages), k, 1),
+#@wr
+        "store": (random_frames(rng, 4, n_pages), k, 2),  # DENSE 0, STORE 1
+#@end
+    }
+
+
+def main() -> int:
+    out = vectors.cli_out(__doc__)
+    written = {}
+    for name, (x, k, dense) in cases().items():
+#@ro
+        y = golden(x, k, **{**PARAMS, "DENSE": dense})
+        written[name] = ({"x": x.astype(np.int8), "k": k.astype(np.int8),
+                          "y_ref": y.astype(np.int64)},
+                         {"frames": len(x), "frame_bytes": FRAME_BYTES, "image_bytes": k.nbytes,
+                          "dense": dense})
+#@end
+#@wr
+        store, dense = dense >> 1, dense & 1
+        y = golden(x, k, **{**PARAMS, "DENSE": dense})
+        log = np.full((len(x), PARAMS["G_MAX"]), -1, dtype=np.int64)
+        log_ref = golden_resident(x, k, log, **{**PARAMS, "DENSE": dense, "STORE": store})
+        written[name] = ({"x": x.astype(np.int8), "k": k.astype(np.int8),
+                          "y_ref": y.astype(np.int64), "log_ref": log_ref["log"]},
+                         {"frames": len(x), "frame_bytes": FRAME_BYTES, "image_bytes": k.nbytes,
+                          "dense": dense, "store": store})
+#@end
+    for name in vectors.write(out, written):
+        print(f"{name}: {written[name][1]}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

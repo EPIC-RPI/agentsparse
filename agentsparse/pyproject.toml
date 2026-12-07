@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentsparse"
+version = "0.2.0.dev0"
+description = "Experimental tooling for taking a hardware idea to tested RTL and recorded FPGA evidence, driven by a coding agent: studies, typed records, harnesses, open-tool and Vivado flows"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+authors = [{ name = "Garrett Gagnon" }]
+dependencies = [
+    "numpy>=1.26",
+]
+
+[project.scripts]
+asp = "agentsparse.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+# The injector (torch-model-injector) is no dependency and no extra: no package index serves
+# it. It is installed from its directory beside this one when wanted (docs/INSTALL.md,
+# step 3): `pip install -e ../torch-model-injector`. Its torch-free spec parser serves the
+# bridge's checks, spec.json, `replay run`, `regress --replay` and the agreement step (the
+# sibling directory or $ASP_INJECTOR is enough, or that install with --no-deps); with
+# PyTorch and its `tmi`, model evaluation (`asp replay eval|emu`). No `asp` command imports
+# it to load.
+
+[tool.setuptools.packages.find]
+include = ["agentsparse*"]
+
+[tool.setuptools.package-data]
+agentsparse = ["hwtools/tcl/*.tcl", "results/schema.json", "flow/data/*.mk", "flow/data/*.tcl", "flow/data/*.json",
+               "flow/data/hls/*.h", "bridge/data/*.py", "harness/**/*.sv", "harness/**/*.svh",
+               "harness/**/*.tcl", "harness/**/*.json", "harness/**/*.toml", "harness/**/*.md",
+               "harness/cells/rtl/*", "harness/cells/tb/*/*.py", "harness/replay/rtl/gen/*",
+               "harness/replay/tb/*/*.py", "harness/stream/tb/*/*.py",
+               "verify/data/*.tcl", "verify/data/*.sv", "verify/props/*.sv", "asic/tcl/*.tcl", "browser/data/*",
+               "project/spots/*.toml", "memplan/data/*.toml", "guide/skilldata/*.md", "guide/skilldata/*.json",
+               "guide/skilldata/*/*.md",
+               "harness/lib/tb/*/*.py", "harness/operator/starter_frame/**/*.tmpl",
+               "harness/operator/hls/frame/**/*.tmpl",
+               "harness/lib/third_party/*/LICENSE", "harness/lib/third_party/*.vlt",
+               "harness/lib/third_party/*/rtl/roms/*.hex", "export/data/*",
+               "floorplan/rtl/*.sv", "floorplan/tb/*/*.py",
+               # read at run time (xclbin run, fastsim, the cell catalogue, the HLS write
+               # frame) and the harnesses' calibration records and reports
+               "foreign/*.cpp", "harness/**/*.cpp", "harness/**/*.h", "harness/**/*.jsonl",
+               "harness/**/*.rpt", "harness/**/*.tmpl", "asic/*.md", "browser/*.md"]
+
+[tool.ruff]
+line-length = 100
+lint.select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+# Test tiers (docs/testing.md; scripts/run_tests.py --tier ci|merge|nightly|card). Most
+# markers are assigned centrally in tests/conftest.py from the tests' tool gates.
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+    "sim: RTL simulation smoke (Verilator + cocotb), about a minute at most, no host slot; merge tier",
+    "slow_sim: RTL simulation sweeps (modules, widths, traffic), no host slot; nightly tier",
+    "eda: open EDA tools (yosys, Verilator lint, Verible), seconds, no host slot; merge tier",
+    "vendor: Vivado, Vitis HLS, OpenROAD/ORFS/FakeRAM, ASAP7 STA; host slots; nightly",
+    "card: the FPGA card and XRT, under the card lock; card tier, by hand",
+    "gpu: a CUDA GPU; card tier, by hand",
+    "hardware: legacy (before the tiers); a test with only this marker is slow_sim",
+    "load_scaled: a CPU-bound tool run whose per-test bound grows with the host's load, up to cap_s (tests/conftest.py)",
+]

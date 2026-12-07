@@ -1,0 +1,13 @@
+#cr	slr	region	slices	ramb18	uram	dsp	plat_lut	plat_ff	plat_b36	plat_b18	plat_uram	plat_dsp	kern_lut	kern_ff	kern_b36	kern_b18	kern_uram	kern_dsp	plat_lut_pos	kern_lut_pos
+X0Y0	SLR0	pblock_dynamic_SLR0	1000	48	8	60	3040	5000	4	2	0	0	1	2	0	0	0	0	3000	1
+X0Y1	SLR0	pblock_dynamic_SLR0	1000	48	8	60	3040	5000	4	2	0	0	1	2	0	0	0	0	3000	1
+X0Y2	SLR1	pblock_dynamic_SLR1	1000	48	8	60	240	400	0	0	0	0	1	2	0	0	0	0	200	1
+X0Y3	SLR1	pblock_dynamic_SLR1	1000	48	8	60	240	400	0	0	0	0	1	2	0	0	0	0	200	1
+X0Y4	SLR2	pblock_dynamic_SLR2	1000	48	8	60	140	300	0	0	0	0	1	2	0	0	0	0	100	1
+X0Y5	SLR2	pblock_dynamic_SLR2	1000	48	8	60	140	300	0	0	0	0	1	2	0	0	0	0	100	1
+X1Y0	SLR0	pblock_dynamic_SLR0	1000	48	8	60	3040	5000	4	2	0	0	1	2	0	0	0	0	3000	1
+X1Y1	SLR0	pblock_dynamic_SLR0	1000	48	8	60	3040	5000	4	2	0	0	1	2	0	0	0	0	3000	1
+X1Y2	SLR1	pblock_dynamic_SLR1	1000	48	8	60	240	400	0	0	0	0	1	2	0	0	0	0	200	1
+X1Y3	SLR1	pblock_dynamic_SLR1	1000	48	8	60	240	400	0	0	0	0	1	2	0	0	0	0	200	1
+X1Y4	SLR2	pblock_dynamic_SLR2	1000	48	8	60	140	300	0	0	0	0	1	2	0	0	0	0	100	1
+X1Y5	SLR2	pblock_dynamic_SLR2	1000	48	8	60	140	300	0	0	0	0	1	2	0	0	0	0	100	1

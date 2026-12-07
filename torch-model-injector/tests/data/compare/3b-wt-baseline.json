@@ -1,0 +1,30 @@
+{
+ "results": {
+  "wikitext": {
+   "sample_len": 16,
+   "word_perplexity,none": 10.006531526800487,
+   "word_perplexity_stderr,none": "N/A",
+   "byte_perplexity,none": 1.5365571688501571,
+   "byte_perplexity_stderr,none": "N/A",
+   "bits_per_byte,none": 0.6197014445633389,
+   "bits_per_byte_stderr,none": "N/A"
+  }
+ },
+ "injector": {
+  "spec": null,
+  "summary": {
+   "targets": 0
+  },
+  "per_target": {}
+ },
+ "_run_meta": {
+  "model": "meta-llama/Llama-3.2-3B",
+  "tasks": [
+   "wikitext"
+  ],
+  "limit": 16.0,
+  "dtype": "bfloat16",
+  "attn_implementation": "eager",
+  "max_length": 8192
+ }
+}

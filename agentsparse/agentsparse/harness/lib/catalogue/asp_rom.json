@@ -1,0 +1,295 @@
+{
+  "name": "asp_rom",
+  "kind": "own",
+  "category": "memory",
+  "function": "Read-only table of 2**AW words with a registered read; contents are the INIT parameter, written by the study's Python (model/asp_rom.py::init_literal)",
+  "keywords": [
+    "rom",
+    "table",
+    "lookup",
+    "lut",
+    "exp table",
+    "reciprocal seed",
+    "constant"
+  ],
+  "handshake": "memory (rd_addr -> rd_data)",
+  "latency": "1 cycle (rd_addr in cycle t -> rd_data in cycle t+1)",
+  "throughput": "1 read per cycle",
+  "reset": "none",
+  "source": {
+    "file": "rtl/asp_rom.sv",
+    "license": "Apache-2.0",
+    "golden": "model/asp_rom.py"
+  },
+  "origin": {
+    "by": "ours",
+    "license": "Apache-2.0"
+  },
+  "parameters": [
+    {
+      "name": "AW",
+      "type": "int unsigned",
+      "default": "4"
+    },
+    {
+      "name": "DW",
+      "type": "int unsigned",
+      "default": "8"
+    },
+    {
+      "name": "INIT",
+      "type": "logic [(2**AW)*DW-1:0]",
+      "default": "'0"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "rd_addr",
+      "dir": "input",
+      "type": "logic [AW-1:0]"
+    },
+    {
+      "name": "rd_data",
+      "dir": "output",
+      "type": "logic [DW-1:0]"
+    }
+  ],
+  "bench": "tb/asp_rom/test_asp_rom.py",
+  "tested": [
+    {
+      "point": {
+        "AW": 4,
+        "DW": 8,
+        "SEED": 1
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "AW": 1,
+        "DW": 1,
+        "SEED": 2
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "AW": 9,
+        "DW": 13,
+        "SEED": 3
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    }
+  ],
+  "formal": "none: no handshake (a memory port)",
+  "mutation": {
+    "module": "asp_rom",
+    "point": {
+      "AW": 4,
+      "DW": 8,
+      "SEED": 1
+    },
+    "engine": "agentsparse.verify.mutate (asp mutate's operators)",
+    "seed": 1,
+    "argued": "uninformative: the module has no mutation site outside the parameter guard and the part-select (which the operator set does not mutate); the bench checks every word of a random table at three shapes instead",
+    "sampled": 12,
+    "killed": 0,
+    "survived": 8,
+    "invalid": 4,
+    "survivors": [
+      "rtl/asp_rom.sv:33 [stuck] `AW < 1 || DW < 1` -> `1'b0`",
+      "rtl/asp_rom.sv:33 [rel] `<` -> `<=`",
+      "rtl/asp_rom.sv:33 [const] `1` -> `2`",
+      "rtl/asp_rom.sv:33 [const] `1` -> `0`",
+      "rtl/asp_rom.sv:33 [logic] `||` -> `&&`",
+      "rtl/asp_rom.sv:33 [rel] `<` -> `<=`",
+      "rtl/asp_rom.sv:33 [const] `1` -> `2`",
+      "rtl/asp_rom.sv:33 [const] `1` -> `0`"
+    ],
+    "initial_state": "re-run on 2026-11-23 at the same point and draw: random registers and random stream payload (the default since 2026-11-23) 0 killed / 8 survived; random registers, held inputs 0 / 8; zero start 0 / 8",
+    "design": {
+      "sources_sha256": null,
+      "digest_of": "the files byte for byte (survivors name lines)",
+      "files": [
+        "agentsparse/flow/tb.py",
+        "agentsparse/verify/mutate.py",
+        "agentsparse/verify/props/asp_prove_reset.sv",
+        "agentsparse/verify/props/asp_prove_rst_ni.sv",
+        "agentsparse/verify/props/asp_stream_in_chk.sv",
+        "agentsparse/verify/props/asp_stream_order_chk.sv",
+        "agentsparse/verify/props/asp_stream_out_chk.sv",
+        "cocotb_run.py",
+        "fv/asp_rom_props.sv",
+        "model/asp_rom.py",
+        "monitor.py",
+        "mutate_lib.py",
+        "protocol.py",
+        "rtl/asp_rom.sv",
+        "tb/asp_rom/test_asp_rom.py"
+      ],
+      "params": {
+        "AW": 4,
+        "DW": 8,
+        "INIT": 0,
+        "SEED": 1
+      },
+      "recorded": "backfilled 2026-11-25: files it ran are absent at the commit that wrote this record (a988447), so what it ran is unknown"
+    },
+    "stale": "cannot be reproduced by the tool today: mutate_lib passes the bench-only SEED to the module as a parameter and builds no INIT, and Verilator now refuses the design ('Parameters from the command line were not found in the design: SEED'); a re-run on 2026-11-25 gave 12 of 12 invalid. Kept as the last record, not current; re-run once mutate_lib builds the ROM point as tests/test_lib_own.py run_own does (python -m agentsparse.harness.lib.mutate_lib asp_rom --set AW=4 --set DW=8 --set SEED=1 --write)"
+  },
+  "replaces": [
+    "nothing yet; a planned exp2 table of a paged-attention study (spa_exp) needs it (no initial/$readmemh under S3)"
+  ],
+  "notes": [
+    "Vivado out of context times no path for this bare memory (ports unconstrained, the read register sits inside the RAM or right after the address port): measured bare, the timing verdict read 'failed' with WNS NA, a flow limit (no I/O delays in the OOC script), not a timing failure. The entries here are measured between registers (measure --wrap), where there is a path to time: Vivado timing met, WNS +1.147 ns at 300 MHz",
+    "AW 9 x DW 13 random table: no BRAM at this size, the table maps to LUTs (the vivado entry; an earlier unrecorded figure of 241 LUT + 13 FF is dropped)"
+  ],
+  "measured": [
+    {
+      "point": {
+        "AW": 9,
+        "DW": 13,
+        "INIT": "random, seed 3 (tests/test_lib_own.py rom_contents)"
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 249,
+      "lut_as_logic": 249,
+      "lut_as_memory": 0,
+      "ff": 35,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 2,
+      "wns_ns": 1.147,
+      "logic_levels": 7,
+      "fmax_est_mhz": 457.4,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "wrapped": "between registers: every input but clk and every output through a flop (wrapper_ff 22 bits; ff counts them where the tool keeps them as flops, not where it absorbs them into a block RAM or DSP register, so ff - wrapper_ff is not the cell's own flop count; timing is flop -> module -> flop)",
+      "wrapper_ff": 22,
+      "design": {
+        "sources_sha256": "b670c5f775a6956e9b155f10daa8134964414b8e5807f494346a02a8acd6d27a",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_rom.sv"
+        ],
+        "params": {
+          "AW": 9,
+          "DW": 13,
+          "INIT": "random, seed 3 (tests/test_lib_own.py rom_contents)"
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit bd6ab15482, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "964c4934b78740aa5cfc78e1e24f61b8c45a4c9d159622b4c1b304559f6b2012",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit bd6ab15482, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "bd6ab15482",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)",
+          "measure.py (register_wrapper)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_rom --set AW=9 --set DW=13 --set 'INIT=random, seed 3 (tests/test_lib_own.py rom_contents)' --steps vivado --clk-mhz 300 --wrap --write"
+      }
+    },
+    {
+      "point": {
+        "AW": 9,
+        "DW": 13,
+        "INIT": "random, seed 3 (tests/test_lib_own.py rom_contents)"
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 146.68938,
+      "cells": 1352,
+      "worst_slack_ps": 2907.07,
+      "tns_ps": 0.0,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "wrapped": "between registers: every input but clk and every output through a flop (wrapper_ff 22 bits; ff counts them where the tool keeps them as flops, not where it absorbs them into a block RAM or DSP register, so ff - wrapper_ff is not the cell's own flop count; timing is flop -> module -> flop)",
+      "wrapper_ff": 22,
+      "design": {
+        "sources_sha256": "b670c5f775a6956e9b155f10daa8134964414b8e5807f494346a02a8acd6d27a",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_rom.sv"
+        ],
+        "params": {
+          "AW": 9,
+          "DW": 13,
+          "INIT": "random, seed 3 (tests/test_lib_own.py rom_contents)"
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit bd6ab15482, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "cdb2973e7ad7cd57770d74fa238492cab7783ce49ae08c25e2f9be4c4ae27970",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit bd6ab15482, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "bd6ab15482",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)",
+          "measure.py (register_wrapper)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_rom --set AW=9 --set DW=13 --set 'INIT=random, seed 3 (tests/test_lib_own.py rom_contents)' --steps asap7 --clk-mhz 300 --wrap --write"
+      }
+    },
+    {
+      "point": {
+        "AW": 9,
+        "DW": 13,
+        "INIT": "random, seed 3 (tests/test_lib_own.py rom_contents)"
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 104,
+      "ff": 35,
+      "carry": 0,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "wrapped": "between registers: every input but clk and every output through a flop (wrapper_ff 22 bits; ff counts them where the tool keeps them as flops, not where it absorbs them into a block RAM or DSP register, so ff - wrapper_ff is not the cell's own flop count; timing is flop -> module -> flop)",
+      "wrapper_ff": 22,
+      "design": {
+        "sources_sha256": "b670c5f775a6956e9b155f10daa8134964414b8e5807f494346a02a8acd6d27a",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_rom.sv",
+          "param INIT (random, seed 3 (tests/test_lib_own.py rom_contents))"
+        ],
+        "params": {
+          "AW": 9,
+          "DW": 13,
+          "INIT": "random, seed 3 (tests/test_lib_own.py rom_contents)"
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "fc8422ca3706ad7839447d531cf380e2022147065976f74f3b5fd0d982e8765b",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ]
+}

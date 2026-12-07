@@ -1,0 +1,50 @@
+Phase 2.2 Pre Route Cleanup
+INFO: [Route 35-445] Local routing congestion detected. At least 456 CLBs have high pin utilization, which can impact runtime and timing closure. Top ten contiguous CLBs with high pin utilization are:
+INFO: [Place 30-746] Post Placement Timing Summary WNS=-1.518. For the most accurate timing information please run report_timing.
+INFO: [Place 30-612] Post-Placement Estimated Congestion
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+| Direction | Region Size       | Region Size       | Region Size       |
+|___________|___________________|___________________|___________________|
+|      North|              32x32|              64x64|              32x32|
+|___________|___________________|___________________|___________________|
+|      South|              32x32|              64x64|              32x32|
+|___________|___________________|___________________|___________________|
+|       East|              32x32|              32x32|              64x64|
+|___________|___________________|___________________|___________________|
+|       West|              32x32|              32x32|              64x64|
+|___________|___________________|___________________|___________________|
+
+INFO: [Route 35-449] Initial Estimated Congestion
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+|           |___________________|___________________|___________________|
+| Direction | Size   | % Tiles  | Size   | % Tiles  | Size   | % Tiles  |
+|___________|________|__________|________|__________|________|__________|
+|      NORTH|   64x64|      2.10|   64x64|      2.61|   32x32|      1.93|
+|___________|________|__________|________|__________|________|__________|
+|      SOUTH|   64x64|      1.81|   64x64|      2.10|   64x64|      1.77|
+|___________|________|__________|________|__________|________|__________|
+|       EAST|   32x32|      2.19|   64x64|      2.62|   32x32|      2.07|
+|___________|________|__________|________|__________|________|__________|
+|       WEST|   64x64|      1.95|   64x64|      2.09|   64x64|      2.16|
+|___________|________|__________|________|__________|________|__________|
+Congestion Report
+GLOBAL Congestion bounded by tiles (Lower Left Tile -> Upper Right Tile):
+NORTH
+	INT_X11Y35->INT_X58Y98 (CLEM_X11Y35->CLEL_R_X58Y98)
+	INT_X32Y48->INT_X63Y79 (CLEM_X32Y48->CLEL_R_X63Y79)
+SOUTH
+	INT_X32Y48->INT_X63Y79 (CLEM_X32Y48->CLEL_R_X63Y79)
+
+INFO: [Route 35-448] Estimated Global/Short routing congestion is level 6 (64x64). Congestion levels of 5 and greater can reduce routability and impact timing closure.
+INFO: [Route 35-581] Estimated Timing congestion is level 6 (64x64). Congestion levels of 5 and greater may impact timing closure.
+Phase 4 Rip-up And Reroute
+Phase 4.1 Global Iteration 0
+ Number of Nodes with overlaps = 202503
+ Number of Nodes with overlaps = 78688
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-3.633 | TNS=-60988.539| WHS=N/A    | THS=N/A    |
+ Number of Nodes with overlaps = 6788
+CRITICAL WARNING: [Route 35-162] 6858 signals failed to route due to routing congestion. Please run report_route_status to get a full summary of the design's routing.
+CRITICAL WARNING: [Route 35-2] Design is not legally routed. There are 6279 node overlaps.
+INFO: [Route 35-77] Router completed with failures. Please check the log file for Critical Warnings and run report_route_status for a summary of routing status.

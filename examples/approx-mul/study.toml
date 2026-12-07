@@ -1,0 +1,26 @@
+# The one description of this study (contract docs/contracts/study.md in the agentsparse
+# package). `asp new` fills [study] and [harness]; edit the rest by hand.
+
+[study]
+name       = "approx-mul"
+visibility = "open"            # or "private"
+flavor     = "rtl"             # or "hls"
+top        = "mul_or_sm"
+package    = "0.2.0.dev0"      # package version the study was last run against
+# framework     = "<commit>"   # optional: pins the records to one framework commit
+# framework_pin = "warn"       # with framework: keep records off the pin, marked
+
+[target]
+clk_mhz = 300
+part    = "site"               # FPGA part from the site config, or an explicit part
+asic    = "asap7"              # or "none"
+
+[harness]
+name     = "replay"            # "memory-path", "stream", "operator", "mem-ctrl", "replay", "none"
+baseline = "mul_exact"         # baseline unit in that harness: the exact 8x8 multiplier
+
+[style]
+max_module_statements = 120    # S10 ceiling in statements (hardware-style 1.4; 200 structural)
+waivers = []                   # none: every module meets the style contract
+
+# The package's docs/contracts/study.md lists every section and key.

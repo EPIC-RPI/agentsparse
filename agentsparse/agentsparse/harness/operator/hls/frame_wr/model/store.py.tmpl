@@ -1,0 +1,80 @@
+
+
+# ── the write variant (asp harness init --starter frame --flavor hls --writes) ───────────
+# STORE (cfg_user bit 1, PER_CALL): each frame's output beat is also written into the
+# resident log (operand 2, optional) at beat f, through the slot's write port
+# (hw/rtl/fdot_hls.sv maps the core's AXI write channels onto it, fdot_hls_wr_b gives
+# the B responses), with byte enables: only the bytes of the frame's g query lanes
+# (log_strobe), so the lanes above g keep what the log held. The harness reads the log
+# back after the call and compares it with golden_resident (the workload names the
+# range).
+
+SIGNATURE = {**SIGNATURE, "operands": [
+    *SIGNATURE["operands"],
+    {"name": "log", "role": "resident", "opnd": 2, "dtype": "int64",
+     "shape": ["log_rows", PARAMS["G_MAX"]], "layout": "row", "optional": True}]}
+CSR = {**CSR, "STORE": (1, 1)}
+_read_cfg_user, _read_golden, _read_workload = cfg_user, golden, workload
+
+
+def cfg_user(params: dict[str, Any]) -> int:  # noqa: F811
+    """cfg_user of a call at ``params``: bit 0 DENSE, bit 1 STORE."""
+    return _read_cfg_user(params) | (int(params.get("STORE", 0)) & 1) << 1
+
+
+def golden(x: np.ndarray, k: np.ndarray, log: Any = None, **params: Any) -> np.ndarray:  # noqa: F811
+    """Output frames as without the log (the unit never reads it)."""
+    return _read_golden(x, k, **params)
+
+
+LANE_BYTES = 8  # one int64 sum of an output beat
+
+
+def log_strobe(frame: np.ndarray, dense_call: int = 0) -> int:
+    """The byte enables of a frame's log write: the bytes of its g lanes (bit b: byte b
+    of the beat)."""
+    return (1 << LANE_BYTES * front_job(frame, dense_call)["g"]) - 1
+
+
+def golden_resident(x: np.ndarray, k: np.ndarray, log: Any = None, **params: Any
+                    ) -> dict[str, np.ndarray]:
+    """The resident operands after the call: the key image unchanged; with STORE row f of
+    the log holds output frame f's first g lanes (its byte enables), the lanes above g
+    and the rows after the frames as before."""
+    out: dict[str, np.ndarray] = {"k": np.asarray(k, dtype=np.int8)}
+    if log is not None:
+        after = np.array(log, dtype=np.int64).reshape(-1, PARAMS["G_MAX"])
+        if int(params.get("STORE", 0)):
+            y = golden(x, k, **params)
+            dense = int(params.get("DENSE", 0))
+            for f, frame in enumerate(np.asarray(x, dtype=np.int8)):
+                g = front_job(frame, dense)["g"]
+                after[f, :g] = y[f, :g]
+        out["log"] = after
+    return out
+
+
+def b_responses(fires: list[int], pending: list[int], readies: list[int],
+                pend_w: int = 6) -> list[int]:
+    """fdot_hls_wr_b, cycle by cycle: ``b_valid`` for each cycle's ``wr_fire``,
+    ``wr_pending`` and ``b_ready`` (the counters modulo ``2**pend_w``)."""
+    m = (1 << pend_w) - 1
+    issued = given = 0
+    out = []
+    for fire, pend, ready in zip(fires, pending, readies, strict=True):
+        valid = int(((issued - pend) & m) != given)
+        out.append(valid)
+        issued, given = (issued + fire) & m, (given + (valid & ready)) & m
+    return out
+
+
+def workload(point: dict[str, Any], params: dict[str, Any]) -> dict[str, Any]:  # noqa: F811
+    """With STORE the read variant's operands plus a log of ``frames + 2`` rows (filled
+    with -1, so a row written by mistake shows), read back after the call; without, the
+    read variant's call."""
+    w = _read_workload(point, params)
+    if not int(params.get("STORE", 0)):
+        return w
+    log = np.full((int(point.get("frames", 4)) + 2, PARAMS["G_MAX"]), -1, dtype=np.int64)
+    return {**w, "operands": [*w["operands"], log],
+            "readback": {"log": ("log", 0, log.nbytes)}}

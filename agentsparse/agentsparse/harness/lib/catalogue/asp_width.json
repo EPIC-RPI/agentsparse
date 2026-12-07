@@ -1,0 +1,293 @@
+{
+  "name": "asp_width",
+  "kind": "own",
+  "category": "stream",
+  "function": "Stream width adapter: pack narrow beats into wide ones, serialise wide into narrow, or wire",
+  "keywords": [
+    "width",
+    "pack",
+    "serialize",
+    "upsize",
+    "downsize",
+    "gearbox"
+  ],
+  "handshake": "valid/ready; ready combinational from out_ready",
+  "latency": "packing: 1 cycle from the word that completes an output word to out_valid; serialising and equal widths: combinational",
+  "throughput": "the narrow side's rate",
+  "reset": "synchronous active-low rst_n",
+  "source": {
+    "file": "rtl/asp_width.sv",
+    "license": "Apache-2.0",
+    "golden": "model/asp_width.py"
+  },
+  "origin": {
+    "by": "ours",
+    "license": "Apache-2.0"
+  },
+  "parameters": [
+    {
+      "name": "IN_W",
+      "type": "int unsigned",
+      "default": "256"
+    },
+    {
+      "name": "OUT_W",
+      "type": "int unsigned",
+      "default": "256"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "rst_n",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "in_valid",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "in_ready",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "in_data",
+      "dir": "input",
+      "type": "logic [IN_W-1:0]"
+    },
+    {
+      "name": "in_last",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "out_valid",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "out_ready",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "out_data",
+      "dir": "output",
+      "type": "logic [OUT_W-1:0]"
+    },
+    {
+      "name": "out_last",
+      "dir": "output",
+      "type": "logic"
+    }
+  ],
+  "bench": "tb/asp_width/test_asp_width.py",
+  "tested": [
+    {
+      "point": {
+        "IN_W": 256,
+        "OUT_W": 512
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_harness_sim.py"
+    },
+    {
+      "point": {
+        "IN_W": 256,
+        "OUT_W": 1024
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_harness_sim.py"
+    },
+    {
+      "point": {
+        "IN_W": 1024,
+        "OUT_W": 256
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_harness_sim.py"
+    },
+    {
+      "point": {
+        "IN_W": 512,
+        "OUT_W": 512
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_harness_sim.py"
+    },
+    {
+      "point": {
+        "IN_W": 8,
+        "OUT_W": 24
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_rtl.py (equivalence to the pre-rewrite version)"
+    },
+    {
+      "point": {
+        "IN_W": 24,
+        "OUT_W": 8
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_rtl.py (equivalence to the pre-rewrite version)"
+    },
+    {
+      "point": {
+        "IN_W": 32,
+        "OUT_W": 256
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_rtl.py (equivalence to the pre-rewrite version)"
+    },
+    {
+      "point": {
+        "IN_W": 512,
+        "OUT_W": 64
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_rtl.py (equivalence to the pre-rewrite version)"
+    },
+    {
+      "point": {
+        "IN_W": 16,
+        "OUT_W": 16
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_rtl.py (equivalence to the pre-rewrite version)"
+    }
+  ],
+  "replaces": [],
+  "notes": [],
+  "measured": [
+    {
+      "point": {
+        "IN_W": 256,
+        "OUT_W": 512
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 267,
+      "lut_as_logic": 267,
+      "lut_as_memory": 0,
+      "ff": 774,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 0,
+      "wns_ns": 2.503,
+      "logic_levels": 1,
+      "fmax_est_mhz": 1204.3,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "dbff4029d71c58b08321dc9963fb339c9c152c0cf8f8d94de261f53e938bdf66",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_width.sv"
+        ],
+        "params": {
+          "IN_W": 256,
+          "OUT_W": 512
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit a9884475e2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "2daf58f89b88814a7c1bc56a6bb5363d354bd8984623ff1f9fb9204ca938aee2",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit a9884475e2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "a9884475e2",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_width --set IN_W=256 --set OUT_W=512 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "IN_W": 256,
+        "OUT_W": 512
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 543.14874,
+      "cells": 4517,
+      "worst_slack_ps": 3077.27,
+      "tns_ps": 0.0,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "dbff4029d71c58b08321dc9963fb339c9c152c0cf8f8d94de261f53e938bdf66",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_width.sv"
+        ],
+        "params": {
+          "IN_W": 256,
+          "OUT_W": 512
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 58c5ea03c7, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 58c5ea03c7, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "58c5ea03c7",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_width --set IN_W=256 --set OUT_W=512 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "IN_W": 256,
+        "OUT_W": 512
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 517,
+      "ff": 771,
+      "carry": 0,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "dbff4029d71c58b08321dc9963fb339c9c152c0cf8f8d94de261f53e938bdf66",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_width.sv"
+        ],
+        "params": {
+          "IN_W": 256,
+          "OUT_W": 512
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ]
+}

@@ -1,0 +1,408 @@
+{
+  "name": "stream_arbiter",
+  "kind": "vendored",
+  "category": "arbiter",
+  "function": "Round-robin arbiter of N_INP valid/ready streams into one",
+  "keywords": [
+    "arbiter",
+    "round robin",
+    "stream mux",
+    "merge streams",
+    "multi-engine"
+  ],
+  "source": {
+    "repo": "https://github.com/pulp-platform/common_cells",
+    "tag": "v1.40.0",
+    "commit": "1281545696eb3fcba50ec5b4275993476a3c710e",
+    "file": "third_party/common_cells/src/stream_arbiter.sv",
+    "license": "SHL-0.51",
+    "credit": "PULP platform (ETH Zurich, University of Bologna)"
+  },
+  "origin": {
+    "by": "vendored",
+    "repo": "https://github.com/pulp-platform/common_cells",
+    "tag": "v1.40.0",
+    "commit": "1281545696eb3fcba50ec5b4275993476a3c710e",
+    "license": "SHL-0.51",
+    "credit": "PULP platform (ETH Zurich, University of Bologna)",
+    "modified": false
+  },
+  "handshake": "valid/ready in and out; decision locked while stalled",
+  "latency": "0 cycles",
+  "throughput": "1 item per cycle",
+  "reset": "asynchronous active-low rst_ni (drive it from a register, the rst_ni of the unit top's asp_rst_bridge; never from rst_n or logic: lint S15)",
+  "parameters": [
+    {
+      "name": "DATA_T",
+      "type": "type",
+      "default": "logic",
+      "note": "payload type"
+    },
+    {
+      "name": "N_INP",
+      "type": "integer",
+      "default": "-1",
+      "note": "inputs (default -1: must be set)"
+    },
+    {
+      "name": "ARBITER",
+      "type": "untyped",
+      "default": "\"rr\"",
+      "note": "\"rr\" or \"prio\""
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "rst_ni",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "inp_data_i",
+      "dir": "input",
+      "type": "DATA_T [N_INP-1:0]"
+    },
+    {
+      "name": "inp_valid_i",
+      "dir": "input",
+      "type": "logic [N_INP-1:0]"
+    },
+    {
+      "name": "inp_ready_o",
+      "dir": "output",
+      "type": "logic [N_INP-1:0]"
+    },
+    {
+      "name": "oup_data_o",
+      "dir": "output",
+      "type": "DATA_T"
+    },
+    {
+      "name": "oup_valid_o",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "oup_ready_i",
+      "dir": "input",
+      "type": "logic"
+    }
+  ],
+  "fixture": "tb/third_party/rtl/tbw_stream_arbiter.sv",
+  "bench": "tb/third_party/test_stream_arbiter.py",
+  "tested": [
+    {
+      "point": {
+        "N": 3,
+        "W": 8
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_third_party.py"
+    },
+    {
+      "point": {
+        "N": 8,
+        "W": 32
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_third_party.py"
+    }
+  ],
+  "replaces": [],
+  "notes": [],
+  "measured": [
+    {
+      "point": {
+        "N": 3,
+        "W": 8
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 20,
+      "lut_as_logic": 20,
+      "lut_as_memory": 0,
+      "ff": 6,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 0,
+      "wns_ns": 2.574,
+      "logic_levels": 2,
+      "fmax_est_mhz": 1316.9,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "81f70b4566386620027b304eb99d167ea0577f4badf8e28f91f1e17f504bac04",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_stream_arbiter.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv",
+          "third_party/common_cells/src/stream_arbiter.sv",
+          "third_party/common_cells/src/stream_arbiter_flushable.sv"
+        ],
+        "params": {
+          "N": 3,
+          "W": 8
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 1ea03a6cea, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "9b0f62cc617ed32c05ee28f409e48d828254320c0e1f1317995b408639f0f4bb",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 1ea03a6cea, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "1ea03a6cea",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure stream_arbiter --set N=3 --set W=8 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "N": 8,
+        "W": 32
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 140,
+      "lut_as_logic": 140,
+      "lut_as_memory": 0,
+      "ff": 12,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 0,
+      "wns_ns": 2.286,
+      "logic_levels": 3,
+      "fmax_est_mhz": 954.8,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "81f70b4566386620027b304eb99d167ea0577f4badf8e28f91f1e17f504bac04",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_stream_arbiter.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv",
+          "third_party/common_cells/src/stream_arbiter.sv",
+          "third_party/common_cells/src/stream_arbiter_flushable.sv"
+        ],
+        "params": {
+          "N": 8,
+          "W": 32
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 1ea03a6cea, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "9b0f62cc617ed32c05ee28f409e48d828254320c0e1f1317995b408639f0f4bb",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 1ea03a6cea, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "1ea03a6cea",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure stream_arbiter --set N=8 --set W=32 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "N": 3,
+        "W": 8
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 11.28492,
+      "cells": 89,
+      "worst_slack_ps": 3074.04,
+      "tns_ps": 0.0,
+      "async_flops": 6,
+      "recovery_ps": 3286.57,
+      "removal_ps": 23.71,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "81f70b4566386620027b304eb99d167ea0577f4badf8e28f91f1e17f504bac04",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_stream_arbiter.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv",
+          "third_party/common_cells/src/stream_arbiter.sv",
+          "third_party/common_cells/src/stream_arbiter_flushable.sv"
+        ],
+        "params": {
+          "N": 3,
+          "W": 8
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 58c5ea03c7, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 58c5ea03c7, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "58c5ea03c7",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure stream_arbiter --set N=3 --set W=8 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "N": 8,
+        "W": 32
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 55.8414,
+      "cells": 537,
+      "worst_slack_ps": 2954.31,
+      "tns_ps": 0.0,
+      "async_flops": 12,
+      "recovery_ps": 3274.4,
+      "removal_ps": -6.42,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "81f70b4566386620027b304eb99d167ea0577f4badf8e28f91f1e17f504bac04",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_stream_arbiter.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv",
+          "third_party/common_cells/src/stream_arbiter.sv",
+          "third_party/common_cells/src/stream_arbiter_flushable.sv"
+        ],
+        "params": {
+          "N": 8,
+          "W": 32
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 58c5ea03c7, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 58c5ea03c7, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "58c5ea03c7",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure stream_arbiter --set N=8 --set W=32 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "N": 3,
+        "W": 8
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 23,
+      "ff": 6,
+      "carry": 0,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "81f70b4566386620027b304eb99d167ea0577f4badf8e28f91f1e17f504bac04",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_stream_arbiter.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv",
+          "third_party/common_cells/src/stream_arbiter.sv",
+          "third_party/common_cells/src/stream_arbiter_flushable.sv"
+        ],
+        "params": {
+          "N": 3,
+          "W": 8
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    },
+    {
+      "point": {
+        "N": 8,
+        "W": 32
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 277,
+      "ff": 12,
+      "carry": 0,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "81f70b4566386620027b304eb99d167ea0577f4badf8e28f91f1e17f504bac04",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_stream_arbiter.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv",
+          "third_party/common_cells/src/stream_arbiter.sv",
+          "third_party/common_cells/src/stream_arbiter_flushable.sv"
+        ],
+        "params": {
+          "N": 8,
+          "W": 32
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ]
+}

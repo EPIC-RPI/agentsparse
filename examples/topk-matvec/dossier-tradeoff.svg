@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="tp" viewBox="0 0 560 300" role="img" aria-label="Perplexity (eval; lower is better) against Bytes read ÷ baseline  (sim_rtl; lower is better)">
+<style>
+.tp { --ink:#0b0b0b; --ink2:#52514e; --grid:#e3e2de; --s1:#2a78d6; --surf:#fcfcfb; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .tp {
+  --ink:#f0efec; --ink2:#c3c2b7; --grid:#3a3936; --s1:#3987e5; --surf:#1a1a19; } }
+:root[data-theme="dark"] .tp { --ink:#f0efec; --ink2:#c3c2b7; --grid:#3a3936;
+  --s1:#3987e5; --surf:#1a1a19; }
+.tp text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink2); }
+.tp .lab { fill: var(--ink); }
+.tp .ax { stroke: var(--ink2); stroke-width: 1; }
+.tp .gr { stroke: var(--grid); stroke-width: 1; }
+.tp .ln { stroke: var(--s1); stroke-width: 2; fill: none; }
+.tp .pt { fill: var(--s1); stroke: var(--surf); stroke-width: 2; }
+.tp .bp { fill: var(--surf); stroke: var(--ink2); stroke-width: 2; }
+.tp .hit { fill: transparent; }
+</style>
+<title>Perplexity against Bytes read per design point</title>
+<line class="gr" x1="64" x2="536" y1="248.0" y2="248.0"/>
+<text x="58" y="252.0" text-anchor="end">12.5</text>
+<line class="gr" x1="64" x2="536" y1="209.7" y2="209.7"/>
+<text x="58" y="213.7" text-anchor="end">15</text>
+<line class="gr" x1="64" x2="536" y1="171.3" y2="171.3"/>
+<text x="58" y="175.3" text-anchor="end">17.5</text>
+<line class="gr" x1="64" x2="536" y1="133.0" y2="133.0"/>
+<text x="58" y="137.0" text-anchor="end">20</text>
+<line class="gr" x1="64" x2="536" y1="94.7" y2="94.7"/>
+<text x="58" y="98.7" text-anchor="end">22.5</text>
+<line class="gr" x1="64" x2="536" y1="56.3" y2="56.3"/>
+<text x="58" y="60.3" text-anchor="end">25</text>
+<line class="gr" x1="64" x2="536" y1="18.0" y2="18.0"/>
+<text x="58" y="22.0" text-anchor="end">27.5</text>
+<line class="ax" x1="64.0" x2="64.0" y1="248" y2="252"/>
+<text x="64.0" y="265" text-anchor="middle">0</text>
+<line class="ax" x1="158.4" x2="158.4" y1="248" y2="252"/>
+<text x="158.4" y="265" text-anchor="middle">0.2</text>
+<line class="ax" x1="252.8" x2="252.8" y1="248" y2="252"/>
+<text x="252.8" y="265" text-anchor="middle">0.4</text>
+<line class="ax" x1="347.2" x2="347.2" y1="248" y2="252"/>
+<text x="347.2" y="265" text-anchor="middle">0.6</text>
+<line class="ax" x1="441.6" x2="441.6" y1="248" y2="252"/>
+<text x="441.6" y="265" text-anchor="middle">0.8</text>
+<line class="ax" x1="536.0" x2="536.0" y1="248" y2="252"/>
+<text x="536.0" y="265" text-anchor="middle">1</text>
+<line class="ax" x1="64" x2="536" y1="248" y2="248"/>
+<text x="300.0" y="290" text-anchor="middle">Bytes read ÷ baseline  (sim_rtl; lower is better)</text>
+<text transform="translate(14 133.0) rotate(-90)" text-anchor="middle">Perplexity (eval; lower is better)</text>
+<path class="ln" d="M123.0,36.7 L152.5,137.8 L182.0,173.7"/>
+<g><title>K = 704: Perplexity 26.28, Bytes read ×0.125</title>
+<circle class="hit" cx="123.0" cy="36.7" r="12"/>
+<circle class="pt" cx="123.0" cy="36.7" r="5"/>
+<text class="lab" x="132.0" y="28.7" text-anchor="start">K = 704</text></g>
+<g><title>K = 1056: Perplexity 19.69, Bytes read ×0.188</title>
+<circle class="hit" cx="152.5" cy="137.8" r="12"/>
+<circle class="pt" cx="152.5" cy="137.8" r="5"/>
+<text class="lab" x="161.5" y="129.8" text-anchor="start">K = 1056</text></g>
+<g><title>K = 1408: Perplexity 17.35, Bytes read ×0.25</title>
+<circle class="hit" cx="182.0" cy="173.7" r="12"/>
+<circle class="pt" cx="182.0" cy="173.7" r="5"/>
+<text class="lab" x="191.0" y="165.7" text-anchor="start">K = 1408</text></g>
+<g><title>Baseline: dense: Perplexity 14.79, Bytes read ×1</title>
+<circle class="hit" cx="536.0" cy="212.9" r="12"/>
+<rect class="bp" x="531.0" y="207.9" width="10" height="10" rx="1"/>
+<text class="lab" x="527.0" y="204.9" text-anchor="end">Baseline: dense</text></g>
+</svg>

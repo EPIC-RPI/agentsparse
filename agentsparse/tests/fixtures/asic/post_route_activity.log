@@ -1,0 +1,154 @@
+OpenROAD f12e2f474102bfb875eeee57fb610d7d7de17770 
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+ASP area_logic_um2 87.0863400000003
+ASP area_macro_um2 0.0
+ASP core_area_um2 256.34556
+ASP cells 602
+ASP seq_cells 50
+ASP macros 0
+ASP fill_cells 11491
+ASP period_ps 3333.300049
+ASP activity_matched 83
+ASP activity_unmatched 18
+ASP activity_cycles 304
+ASP wns_ps 2292.7029255677858
+ASP whs_ps 92.59461290296001
+ASP tns_ps 0.0
+ASP ths_ps 0.0
+ASP power_internal_w 8.781265205470845e-5
+ASP power_switching_w 8.70549920364283e-5
+ASP power_leak_w 1.148973254316843e-7
+ASP power_total_w 0.00017498254601377994
+ASP_REPORTS_BEGIN
+Startpoint: _946_ (falling edge-triggered flip-flop clocked by clk')
+Endpoint: _976_ (falling edge-triggered flip-flop clocked by clk')
+Path Group: clk
+Path Type: max
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk' (fall edge)
+ 103.78  103.78   clock network delay (propagated)
+   0.00  103.78 v _946_/CLK (DFFLQNx2_ASAP7_75t_R)
+  70.87  174.64 v _946_/QN (DFFLQNx2_ASAP7_75t_R)
+  14.03  188.67 ^ _727_/Y (INVx4_ASAP7_75t_R)
+  20.61  209.27 v _927_/CON (HAxp5_ASAP7_75t_R)
+  11.91  221.18 ^ _896_/Y (INVx3_ASAP7_75t_R)
+  18.54  239.73 v _926_/CON (HAxp5_ASAP7_75t_R)
+  11.37  251.10 ^ _895_/Y (INVx3_ASAP7_75t_R)
+  21.07  272.18 v _925_/CON (HAxp5_ASAP7_75t_R)
+  11.38  283.56 ^ _894_/Y (INVx3_ASAP7_75t_R)
+  19.60  303.16 v _924_/CON (HAxp5_ASAP7_75t_R)
+  11.18  314.34 ^ _893_/Y (INVx3_ASAP7_75t_R)
+  19.70  334.04 v _923_/CON (HAxp5_ASAP7_75t_R)
+  10.77  344.81 ^ _892_/Y (INVx3_ASAP7_75t_R)
+  18.75  363.56 v _922_/CON (HAxp5_ASAP7_75t_R)
+  10.23  373.79 ^ _891_/Y (INVx3_ASAP7_75t_R)
+  17.50  391.29 v _921_/CON (HAxp5_ASAP7_75t_R)
+   9.66  400.95 ^ _890_/Y (INVx3_ASAP7_75t_R)
+  16.77  417.72 v _920_/CON (HAxp5_ASAP7_75t_R)
+   9.47  427.19 ^ _889_/Y (INVx3_ASAP7_75t_R)
+  17.39  444.57 v _919_/CON (HAxp5_ASAP7_75t_R)
+   9.71  454.28 ^ _888_/Y (INVx3_ASAP7_75t_R)
+  17.47  471.75 v _918_/CON (HAxp5_ASAP7_75t_R)
+   9.80  481.55 ^ _887_/Y (INVx3_ASAP7_75t_R)
+  18.17  499.72 v _917_/CON (HAxp5_ASAP7_75t_R)
+   9.78  509.50 ^ _886_/Y (INVx3_ASAP7_75t_R)
+  17.93  527.42 v _916_/CON (HAxp5_ASAP7_75t_R)
+   9.87  537.29 ^ _885_/Y (INVx3_ASAP7_75t_R)
+  17.69  554.99 v _915_/CON (HAxp5_ASAP7_75t_R)
+   9.80  564.79 ^ _884_/Y (INVx3_ASAP7_75t_R)
+  16.86  581.65 v _914_/CON (HAxp5_ASAP7_75t_R)
+   9.53  591.18 ^ _883_/Y (INVx3_ASAP7_75t_R)
+  17.08  608.26 v _913_/CON (HAxp5_ASAP7_75t_R)
+   9.61  617.88 ^ _882_/Y (INVx3_ASAP7_75t_R)
+  16.88  634.76 v _912_/CON (HAxp5_ASAP7_75t_R)
+   9.47  644.23 ^ _881_/Y (INVx3_ASAP7_75t_R)
+  17.21  661.44 v _911_/CON (HAxp5_ASAP7_75t_R)
+   9.61  671.05 ^ _880_/Y (INVx3_ASAP7_75t_R)
+  17.66  688.70 v _910_/CON (HAxp5_ASAP7_75t_R)
+   9.64  698.34 ^ _879_/Y (INVx3_ASAP7_75t_R)
+  17.20  715.55 v _909_/CON (HAxp5_ASAP7_75t_R)
+   9.66  725.21 ^ _878_/Y (INVx3_ASAP7_75t_R)
+  17.65  742.86 v _908_/CON (HAxp5_ASAP7_75t_R)
+  10.02  752.88 ^ _877_/Y (INVx3_ASAP7_75t_R)
+  17.68  770.56 v _907_/CON (HAxp5_ASAP7_75t_R)
+   9.73  780.29 ^ _876_/Y (INVx3_ASAP7_75t_R)
+  19.40  799.69 v _906_/CON (HAxp5_ASAP7_75t_R)
+  10.23  809.92 ^ _875_/Y (INVx3_ASAP7_75t_R)
+  18.46  828.38 v _905_/CON (HAxp5_ASAP7_75t_R)
+   9.83  838.21 ^ _874_/Y (INVx3_ASAP7_75t_R)
+  18.22  856.44 v _904_/CON (HAxp5_ASAP7_75t_R)
+   9.96  866.40 ^ _873_/Y (INVx3_ASAP7_75t_R)
+  17.66  884.06 v _903_/CON (HAxp5_ASAP7_75t_R)
+   9.65  893.71 ^ _872_/Y (INVx3_ASAP7_75t_R)
+  16.84  910.55 v _902_/CON (HAxp5_ASAP7_75t_R)
+   9.98  920.53 ^ _871_/Y (INVx3_ASAP7_75t_R)
+  17.67  938.20 v _901_/CON (HAxp5_ASAP7_75t_R)
+  10.63  948.83 ^ _870_/Y (INVx3_ASAP7_75t_R)
+  19.13  967.96 v _900_/CON (HAxp5_ASAP7_75t_R)
+  10.18  978.14 ^ _869_/Y (INVx3_ASAP7_75t_R)
+  17.45  995.59 v _899_/CON (HAxp5_ASAP7_75t_R)
+  10.29 1005.88 ^ _868_/Y (INVx3_ASAP7_75t_R)
+  19.50 1025.38 v _898_/CON (HAxp5_ASAP7_75t_R)
+  18.08 1043.46 ^ _898_/SN (HAxp5_ASAP7_75t_R)
+   9.12 1052.57 v _857_/Y (INVx2_ASAP7_75t_R)
+  22.74 1075.32 v _858_/Y (AO211x2_ASAP7_75t_R)
+  39.22 1114.53 v _859_/Y (OA211x2_ASAP7_75t_R)
+   0.73 1115.27 v _976_/D (DFFLQNx2_ASAP7_75t_R)
+        1115.27   data arrival time
+
+3333.30 3333.30   clock clk' (fall edge)
+  86.62 3419.92   clock network delay (propagated)
+   0.05 3419.97   clock reconvergence pessimism
+        3419.97 v _976_/CLK (DFFLQNx2_ASAP7_75t_R)
+ -12.00 3407.97   library setup time
+        3407.97   data required time
+---------------------------------------------------------
+        3407.97   data required time
+        -1115.27   data arrival time
+---------------------------------------------------------
+        2292.70   slack (MET)
+
+
+Startpoint: _956_ (falling edge-triggered flip-flop clocked by clk')
+Endpoint: _956_ (falling edge-triggered flip-flop clocked by clk')
+Path Group: clk
+Path Type: min
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk' (fall edge)
+ 102.32  102.32   clock network delay (propagated)
+   0.00  102.32 v _956_/CLK (DFFLQNx2_ASAP7_75t_R)
+  67.48  169.81 v _956_/QN (DFFLQNx2_ASAP7_75t_R)
+  11.32  181.13 ^ _768_/Y (INVx4_ASAP7_75t_R)
+  26.94  208.07 ^ _774_/Y (OA211x2_ASAP7_75t_R)
+   0.16  208.23 ^ _956_/D (DFFLQNx2_ASAP7_75t_R)
+         208.23   data arrival time
+
+   0.00    0.00   clock clk' (fall edge)
+ 102.37  102.37   clock network delay (propagated)
+  -0.05  102.32   clock reconvergence pessimism
+         102.32 v _956_/CLK (DFFLQNx2_ASAP7_75t_R)
+  13.31  115.63   library hold time
+         115.63   data required time
+---------------------------------------------------------
+         115.63   data required time
+        -208.23   data arrival time
+---------------------------------------------------------
+          92.59   slack (MET)
+
+
+Group                    Internal    Switching      Leakage        Total
+                            Power        Power        Power        Power
+------------------------------------------------------------------------
+Sequential           3.184702e-05 1.066200e-05 1.404482e-08 4.252307e-05  24.3%
+Combinational        5.596560e-05 7.639298e-05 1.008524e-07 1.324594e-04  75.7%
+Macro                0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+Pad                  0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+------------------------------------------------------------------------
+Total                8.781265e-05 8.705499e-05 1.148973e-07 1.749825e-04 100.0%
+                            50.2%        49.8%         0.1%
+ASP_REPORTS_END

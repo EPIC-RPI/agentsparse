@@ -1,0 +1,35 @@
+{
+ "system_diagram_metadata": {
+  "xclbin": {
+   "user_regions": [
+    {
+     "available_resources": {
+      "LUT": "1133280",
+      "REG": "2266560",
+      "BRAM": "1776",
+      "DSP": "8304",
+      "URAM": ""
+     },
+     "compute_units": [
+      {
+       "cu_name": "op_krnl_1",
+       "actual_resources": []
+      }
+     ]
+    }
+   ],
+   "platform": {
+    "dynamic_used": [
+     {
+      "design_state": "routed",
+      "LUT": "93252",
+      "REG": "97019",
+      "BRAM": "6",
+      "DSP": "324",
+      "URAM": "0"
+     }
+    ]
+   }
+  }
+ }
+}

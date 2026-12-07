@@ -1,0 +1,57 @@
+// Properties: fdot (asp prove fdot; live assertions in every simulation, the operator
+//             kernel's included)
+// prove:      HEAD_D=64 G_MAX=2 PAGE_T=1 P_MAX=2 PAGE_IDX_W=3 N_CAND_W=2 LANE_ACC_W=8 MAX_OUT=2
+//
+// The slot's streams keep the valid/ready contract at the unit's ports: the input and
+// response streams it receives, the request and output streams it drives.
+
+module fdot_props #(
+    parameter int unsigned RW = 1  // request payload bits
+) (
+    input logic          clk,
+    input logic          rst_n,
+    input logic          in_valid,
+    input logic          in_ready,
+    input logic          in_last,
+    input logic          req_valid,
+    input logic          req_ready,
+    input logic [RW-1:0] req_payload,
+    input logic          rsp_valid,
+    input logic          rsp_ready,
+    input logic          rsp_last,
+    input logic          out_valid,
+    input logic          out_ready,
+    input logic          out_last
+);
+
+  /* verilator lint_off PROCASSINIT */  // a checker register starts from a declared value
+  logic seen_q = 1'b0;  // a reset has passed
+  logic [7:0] out_q = '0;  // requests taken whose last beat has not come back
+  /* verilator lint_on PROCASSINIT */
+
+  always_ff @(posedge clk) begin
+    seen_q <= seen_q || !rst_n;
+    if (!rst_n) out_q <= '0;
+    else out_q <= out_q + 8'(req_valid && req_ready) - 8'(rsp_valid && rsp_ready && rsp_last);
+  end
+  always @(posedge clk) begin  // sampled at the edge, as the module samples its inputs
+    if (seen_q && rst_n) m_rsp_outstanding : assume (!rsp_valid || out_q != '0);
+  end
+
+  asp_stream_in_chk #(.W(1)) u_in_chk (
+      .clk, .rst_n, .valid(in_valid), .ready(in_ready), .data(in_last)
+  );
+  asp_stream_out_chk #(.W(RW), .FAIR(2)) u_req_chk (
+      .clk, .rst_n, .valid(req_valid), .ready(req_ready), .data(req_payload)
+  );
+  asp_stream_out_chk #(.W(1), .FAIR(2)) u_out_chk (
+      .clk, .rst_n, .valid(out_valid), .ready(out_ready), .data(out_last)
+  );
+
+endmodule
+
+bind fdot fdot_props #(.RW($bits({req_addr, req_beats, req_tag}))) u_props (
+    .clk, .rst_n, .in_valid, .in_ready, .in_last, .req_valid, .req_ready,
+    .req_payload({req_addr, req_beats, req_tag}), .rsp_valid, .rsp_ready, .rsp_last,
+    .out_valid, .out_ready, .out_last
+);

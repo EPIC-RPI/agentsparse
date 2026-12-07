@@ -1,0 +1,4 @@
+part	xcsyn3-test-1-e
+scope	level0_i/ulp/toy_kernel/inst
+dcp	impl_1/level0_wrapper_routed.dcp
+shell	synthetic_syn3_shell_202601_1

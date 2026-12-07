@@ -1,0 +1,111 @@
+# asp memplan docs/examples/memplan_llama32_1b.toml
+# Llama-3.2-1B decode on the U280, batch 1, laid out as the 8B plan
+# (memplan_llama31_8b.toml): 24 weight masters, 8 attention engines with the KV image
+# of one KV head each, the embedding table in DDR. Everything fits in HBM at every
+# context. The engine numbers are the 8B engine's halved for a head dimension of 64,
+# which nobody has built (docs/memplan.md).
+
+title = "Llama-3.2-1B decode"
+card = "u280"
+clock_mhz = 300
+
+[kernel]
+name = "llm_krnl"
+
+[sweep]
+wbits = [4, 8]
+ctx = [4096, 16384, 65536]
+attn = ["dense", "sparse"]
+w_width = [256, 512]
+
+[params]
+L = 16
+d = 2048
+ffn = 8192
+nkv = 8
+hd = 64
+vocab = 128256
+# every linear layer (q, k, v, o, gate, up, down) and the LM head (tied to the
+# embedding, but read as a quantised matrix a token)
+w_count = "L * (2*d*d + 2*d*nkv*hd + 3*d*ffn) + vocab*d"
+w_rows = "L * (3*d + 2*nkv*hd + 2*ffn) + vocab"
+w_bytes = "w_count * (0.5 + 2/128) if wbits == 4 else w_count + 2 * w_rows"
+n_w = 24
+n_attn = 8
+frames = "L * nkv"
+planes_tok = "2 * hd"
+meta_tok = "(32 + 2*hd) / 16 + hd / 16"
+cent_tok = "hd / 16"
+dense_tok = "4481744 / 16384 * hd / 128"
+sparse_frame = "(138264 + (334680 - 138264) / (16384 - 4096) * (ctx - 4096)) * hd / 128"
+eng_cycles = "(9438 + (22979 - 9438) / (16384 - 4096) * (ctx - 4096)) * hd / 128"
+
+[source]
+L = "published: config.json of meta-llama/Llama-3.2-1B-Instruct (also d, ffn, nkv, hd, vocab)"
+w_bytes = "assumed: int4 in groups of 128 with one fp16 scale (2/128 B a weight); int8 with one fp16 scale per output row"
+n_w = "derived: the 8B plan's 24 weight masters"
+meta_tok = "derived: KV layout of the flagship design with hd = 64"
+dense_tok = "simulated: the 8B engine's dense frame bytes (fastsim, a study not included here), scaled by hd / 128"
+sparse_frame = "simulated: the 8B engine's u4lv frame bytes at 4k and 16k (fastsim, Q7), line through the two"
+eng_cycles = "simulated: the 8B engine's u4lv cycles at 4k and 16k (fastsim, Q7), line through the two"
+hd_scaling = "assumed: an hd = 64 engine reads half the bytes and takes half the cycles of the hd = 128 engine; no such engine exists (op_spa assumes D = 128)"
+extrapolation = "assumed: the engine's bytes and cycles at 65,536 tokens extend the 4k-16k line"
+dense_reader = "assumed: dense attention is a port-bound reader of the whole image on each KV master, not the engine's dense mode"
+
+[[unit]]
+name = "wmat"
+count = "n_w"
+phase = "weights"
+width = "w_width"
+args = "w{k}_mem"
+
+[[unit]]
+name = "attn"
+count = "n_attn"
+phase = "attention"
+cycles_per_token = "L * ceil(nkv / n_attn) * eng_cycles if attn == 'sparse' else 0"
+args = { HBM = "e{k}_mem", DDR = "d{k}_mem" }
+
+[[unit]]
+name = "embed"
+count = 1
+phase = "embed"
+args = "emb_mem"
+
+[[resident]]
+name = "weights"
+unit = "wmat"
+bytes = "w_bytes"
+memory = ["HBM"]
+read = "w_bytes"
+
+[[resident]]
+name = "kv_meta"
+unit = "attn"
+shards = "nkv"
+bytes = "meta_tok * ctx * L * nkv"
+memory = ["HBM"]
+share = "kv"
+per = "frame"
+frames = "frames"
+read = "(dense_tok - planes_tok) * ctx if attn == 'dense' else cent_tok * ctx"
+
+[[resident]]
+name = "kv_planes"
+unit = "attn"
+shards = "nkv"
+bytes = "planes_tok * ctx * L * nkv"
+memory = ["HBM", "DDR"]
+share = "kv"
+per = "frame"
+frames = "frames"
+read = "planes_tok * ctx if attn == 'dense' else sparse_frame - cent_tok * ctx"
+shape = "'stream' if attn == 'dense' else 'gather'"
+beats = "hd // 8"      # one 16-token page slice of 2 bits x hd lanes
+
+[[resident]]
+name = "embedding"
+unit = "embed"
+bytes = "vocab * d * 2"
+memory = ["DDR"]
+read = "d * 2"

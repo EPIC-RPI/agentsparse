@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feasibility dossier: approx-mul</title>
+<style>
+:root { --fg:#1d1f23; --muted:#5b6170; --bg:#ffffff; --line:#d9dce3; --head:#f3f4f7;
+  --accent:#2f5d9e; --warn-bg:#fff2d6; --warn-fg:#6b4500; --stamp-bg:#7a1020;
+  --stamp-fg:#ffffff; --code:#f1f2f5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --fg:#e6e8ec; --muted:#a4aab6; --bg:#16181c; --line:#343842; --head:#22252b;
+  --accent:#8fb3ec; --warn-bg:#3b2f12; --warn-fg:#f3d48a; --code:#262a31; } }
+:root[data-theme="dark"] {
+  --fg:#e6e8ec; --muted:#a4aab6; --bg:#16181c; --line:#343842; --head:#22252b;
+  --accent:#8fb3ec; --warn-bg:#3b2f12; --warn-fg:#f3d48a; --code:#262a31; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.7rem; margin: .2rem 0 1rem; }
+h2 { font-size: 1.3rem; margin: 2.2rem 0 .6rem; padding-top: .6rem;
+  border-top: 1px solid var(--line); }
+h3 { font-size: 1.05rem; margin: 1.6rem 0 .4rem; }
+p.lead { font-size: 1.05rem; }
+p.small { color: var(--muted); font-size: .88rem; }
+p.empty { background: var(--warn-bg); color: var(--warn-fg); padding: .5rem .75rem;
+  border-radius: 6px; }
+.stamp { background: var(--stamp-bg); color: var(--stamp-fg); font-weight: 600;
+  padding: .35rem .75rem; border-radius: 4px; letter-spacing: .02em; }
+.stamp-fixed { position: sticky; top: 0; z-index: 2; border-radius: 0; text-align: center; }
+code { background: var(--code); padding: 0 .25em; border-radius: 3px; font-size: .9em; }
+p, li { overflow-wrap: break-word; }
+p code, li code { word-break: break-all; }
+td code { word-break: normal; }
+a.rec { color: var(--accent); text-decoration: none; }
+.tw { overflow-x: auto; margin: .4rem 0 1rem; }
+table { border-collapse: collapse; font-size: .88rem; min-width: 50%; }
+th, td { border: 1px solid var(--line); padding: .3rem .5rem; text-align: left;
+  vertical-align: top; }
+th { background: var(--head); font-weight: 600; }
+td { font-variant-numeric: tabular-nums; }
+tr:target td { background: var(--warn-bg); }
+.caption { margin: .8rem 0 .2rem; }
+p.sub { color: var(--muted); margin: -.6rem 0 1.2rem; }
+td.num { text-align: right; white-space: nowrap; }
+th.num { text-align: right; }
+.dim { color: var(--muted); font-size: .86em; margin-left: .3em; }
+sup.mk { color: var(--warn-fg); font-weight: 700; margin-left: .1em; cursor: help;
+  line-height: 0; }
+table.tradeoff { font-size: .88rem; }
+main:has(table.tradeoff) { max-width: 1320px; }
+table.tradeoff th { vertical-align: bottom; }
+table.tradeoff td:first-child { white-space: nowrap; font-weight: 600; }
+table.tradeoff td:first-child, table.tradeoff th:first-child { position: sticky; left: 0;
+  background: var(--bg); z-index: 1; }
+table.tradeoff th:first-child, table.tradeoff tr.base td:first-child { background: var(--head); }
+table.tradeoff tr.base td { background: var(--head); }
+table.tradeoff td.nm { color: var(--muted); font-style: italic; font-size: .82em;
+  text-align: center; }
+table.tradeoff th .tier { display: block; font-weight: 400; color: var(--muted);
+  font-size: .8em; }
+table.questions td:first-child { white-space: nowrap; font-weight: 600; }
+figure { margin: .8rem 0 1.2rem; max-width: min(620px, 100%); }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { color: var(--muted); font-size: .85rem; }
+details { margin: .2rem 0 1rem; }
+details > summary { cursor: pointer; color: var(--accent); }
+@media (max-width: 640px) { body { font-size: 14px; } main { padding: 16px 16px 48px; }
+  h1 { font-size: 1.35rem; } }
+@media print { .stamp-fixed { position: fixed; top: 0; left: 0; right: 0; }
+  main { padding-top: 40px; } .tw { overflow: visible; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Feasibility dossier: approx-mul</h1>
+<ul><li><strong>Unit.</strong> An 8x8 signed approximate multiplier described at the logic level: partial products are generated exactly; the K least-significant columns of the partial-product array are not compressed with adders but reduced with a bitwise OR per column (no carries out of those columns), and a constant correction term may be added. K is the design parameter (0 is the exact multiplier). The researcher has this as a sketch, not a netlist: making it precise is part of the job. … (the rest of the paragraph is in brief.md)</li><li><strong>Landing spot.</strong> The multipliers of an int8 multiply-accumulate array (the framework's replay core). Harness: <code>replay</code>, baseline unit <code>mul_exact</code>.</li><li><strong>Workload.</strong> TinyLlama-1.1B <code>mlp.down_proj</code> (int8 activations and weights), wikitext.</li><li><strong>Baseline.</strong> The exact 8x8 multiplier in the same core.</li></ul>
+<p class="small">Contract <strong>approved</strong> by the researcher · commit <code>72ee277</code> · 860 records · <a href="audit.html#verdict">full audit</a> · <a href="design.html#tour">guided tour of the design</a></p>
+<p class="small"><strong>Health:</strong> 5 failed run(s) (5 cited by the author as negative results) · <a href="audit.html#health">record health</a></p>
+<h2 id="tradeoff">Trade-off</h2>
+<p class="small">Rows: the baseline, then K at the points the contract's evidence plan names, at CORR = 0 (the evidence plan). Each cell is one number, then the candidate against the baseline (× is candidate ÷ baseline, % the change); the tier is under each heading; ↓ or ↑ says which way is better.</p>
+<div class="tw"><table class="tradeoff"><thead><tr><th>Design point</th><th class="num">Perplexity ↓<span class="tier"><code>eval</code></span></th><th class="num">LUT ↓ [cell]<span class="tier"><code>route_fpga</code></span></th><th class="num">LUT ↓ [datapath]<span class="tier"><code>route_fpga</code></span></th><th class="num">LUT ↓ [core]<span class="tier"><code>route_fpga</code></span></th><th class="num">FF ↓ [core]<span class="tier"><code>route_fpga</code></span></th><th class="num">WNS (ns) ↑ [cell]<span class="tier"><code>route_fpga</code></span></th><th class="num">WNS (ns) ↑ [datapath]<span class="tier"><code>route_fpga</code></span></th><th class="num">Area (µm²) ↓ [cell]<span class="tier"><code>route_asic</code></span></th><th class="num">Area (µm²) ↓ [datapath]<span class="tier"><code>route_asic</code></span></th><th class="num">Area (µm²) ↓ [core]<span class="tier"><code>synth_asic</code></span></th></tr></thead><tbody><tr class="base"><td>Baseline: mul_exact</td><td class="num" title="records: 3b4c90 (this record) · tier eval">14.83</td><td class="num" title="records: c1451a (this record) · tier route_fpga">64</td><td class="num" title="records: ed93be (this record) · tier route_fpga">1,223</td><td class="num" title="records: fd32b1 (this record) · tier route_fpga">1,410</td><td class="num" title="records: fd32b1 (this record) · tier route_fpga">611</td><td class="num" title="records: 63e0ee (this record) · tier route_fpga">+1.393</td><td class="num" title="records: ed93be (this record) · tier route_fpga">+0.608</td><td class="num" title="records: cfcdab (this record) · tier route_asic">48.14</td><td class="num" title="records: 5c6b47 (this record) · tier route_asic">891.7</td><td class="num" title="records: d99611 (this record) · tier synth_asic">9,588<sup class="mk" title="estimated: modelled or a stand-in, not measured">~</sup></td></tr><tr><td>K = 2</td><td class="num" title="records: 716752 (this record), 3b4c90 (its baseline) · tier eval">14.85 <span class="dim">+0.15 %</span><sup class="mk" title="its ratio divides by a baseline recorded differently (tool or framework version, workload or parameters; listed below the table)">≠</sup></td><td class="num" title="records: 14cc4e (this record), c1451a (its baseline) · tier route_fpga">98 <span class="dim">×1.53</span></td><td class="nm">not measured</td><td class="num" title="records: 132f7c (this record), fd32b1 (its baseline) · tier route_fpga">2,147 <span class="dim">×1.52</span></td><td class="num" title="records: 132f7c (this record), fd32b1 (its baseline) · tier route_fpga">739 <span class="dim">×1.21</span></td><td class="num" title="records: 14cc4e (this record), 63e0ee (its baseline) · tier route_fpga">+0.724</td><td class="nm">not measured</td><td class="nm">not measured</td><td class="nm">not measured</td><td class="num" title="records: 2327df (this record), cde686 (its baseline) · tier synth_asic">9,512 <span class="dim">×0.992</span><sup class="mk" title="estimated: modelled or a stand-in, not measured">~</sup></td></tr><tr><td>K = 4</td><td class="num" title="records: 69c9bf (this record), a5b5df (its baseline) · tier eval">14.87 <span class="dim">+0.26 %</span><sup class="mk" title="its ratio divides by a baseline recorded differently (tool or framework version, workload or parameters; listed below the table)">≠</sup></td><td class="num" title="records: 819de7 (this record), 16076b (its baseline) · tier route_fpga">97 <span class="dim">×1.52</span></td><td class="nm">not measured</td><td class="num" title="records: 5ce7b5 (this record), 6f441f (its baseline) · tier route_fpga">2,164 <span class="dim">×1.53</span></td><td class="num" title="records: 5ce7b5 (this record), 6f441f (its baseline) · tier route_fpga">739 <span class="dim">×1.21</span></td><td class="num" title="records: 819de7 (this record), 63e0ee (its baseline) · tier route_fpga">+0.569</td><td class="nm">not measured</td><td class="num" title="records: 0c18e4 (this record), 29ec2b (its baseline) · tier route_asic">49.85 <span class="dim">×1.04</span></td><td class="nm">not measured</td><td class="num" title="records: 273d17 (this record), 0e724f (its baseline) · tier synth_asic">9,465 <span class="dim">×0.987</span><sup class="mk" title="estimated: modelled or a stand-in, not measured">~</sup></td></tr><tr><td>K = 6</td><td class="num" title="records: 403382 (this record), abf1a4 (its baseline) · tier eval">14.99 <span class="dim">+1.1 %</span><sup class="mk" title="its ratio divides by a baseline recorded differently (tool or framework version, workload or parameters; listed below the table)">≠</sup></td><td class="num" title="records: 9477a6 (this record), 58a65f (its baseline) · tier route_fpga">94 <span class="dim">×1.47</span></td><td class="num" title="records: f29980 (this record), 154e1a (its baseline) · tier route_fpga">1,684 <span class="dim">×1.38</span></td><td class="num" title="records: e799bd (this record), dc89d6 (its baseline) · tier route_fpga">1,973 <span class="dim">×1.40</span></td><td class="num" title="records: e799bd (this record), dc89d6 (its baseline) · tier route_fpga">739 <span class="dim">×1.21</span></td><td class="num" title="records: 9477a6 (this record), 63e0ee (its baseline) · tier route_fpga">+0.788</td><td class="num" title="records: f29980 (this record), ed93be (its baseline) · tier route_fpga">+0.494</td><td class="num" title="records: 861339 (this record), 0266ae (its baseline) · tier route_asic">43.23 <span class="dim">×0.898</span></td><td class="num" title="records: deb0c2 (this record), ff3a88 (its baseline) · tier route_asic">781.4 <span class="dim">×0.876</span></td><td class="num" title="records: 7ed83e (this record), 45dc84 (its baseline) · tier synth_asic">9,382 <span class="dim">×0.979</span><sup class="mk" title="estimated: modelled or a stand-in, not measured">~</sup></td></tr><tr><td>K = 8</td><td class="num" title="records: 76f07a (this record), ba07cf (its baseline) · tier eval">15.26 <span class="dim">+2.9 %</span><sup class="mk" title="its ratio divides by a baseline recorded differently (tool or framework version, workload or parameters; listed below the table)">≠</sup></td><td class="num" title="records: e4b997 (this record), 63e0ee (its baseline) · tier route_fpga">93 <span class="dim">×1.45</span></td><td class="num" title="records: 154f3a (this record), ed93be (its baseline) · tier route_fpga">1,556 <span class="dim">×1.27</span></td><td class="num" title="records: b21e21 (this record), 651427 (its baseline) · tier route_fpga">1,885 <span class="dim">×1.34</span></td><td class="num" title="records: b21e21 (this record), 651427 (its baseline) · tier route_fpga">739 <span class="dim">×1.21</span></td><td class="num" title="records: e4b997 (this record), 63e0ee (its baseline) · tier route_fpga">+0.723</td><td class="num" title="records: 154f3a (this record), ed93be (its baseline) · tier route_fpga">+0.533</td><td class="num" title="records: 41cc52 (this record), cfcdab (its baseline) · tier route_asic">38.07 <span class="dim">×0.791</span></td><td class="num" title="records: a1c3b4 (this record), 5c6b47 (its baseline) · tier route_asic">738.5 <span class="dim">×0.828</span></td><td class="num" title="records: cdabf6 (this record), d99611 (its baseline) · tier synth_asic">9,265 <span class="dim">×0.966</span><sup class="mk" title="estimated: modelled or a stand-in, not measured">~</sup></td></tr></tbody></table></div>
+<p class="small">Same at every point: FF 32 [cell] (<code>route_fpga</code>), 590 [datapath] (<code>route_fpga</code>); BRAM 0 [cell, datapath] (<code>route_fpga</code>), 0.5 [core] (<code>route_fpga</code>); DSP 0 [cell, datapath, core] (<code>route_fpga</code>); Cycles / elem 0.06259 [core] (<code>sim_rtl</code>).</p>
+<p class="small">Perplexity: LAYERS = all (also recorded: LAYERS = 10).</p>
+<p class="small">LUT [cell], LUT [core], FF [core], WNS (ns) [cell], Area (µm²) [core]: C = 0 (also recorded: C = 178, C = 3, C = 33).</p>
+<p class="small">Ratios over a baseline recorded differently (≠): K = 2, Perplexity: products twin or_kc:mul_or_sm_kc against injector exact path (cell proven exact on every input pair (65536)); K = 4, Perplexity: products twin or_kc:mul_or_sm_kc against injector exact path (cell proven exact on every input pair (65536)); K = 6, Perplexity: products twin or_kc:mul_or_sm_kc against injector exact path (cell proven exact on every input pair (65536)); K = 8, Perplexity: products twin or_kc:mul_or_sm_kc against injector exact path (cell proven exact on every input pair (65536)).</p>
+<p class="small">Synthesis cells, ports: untimed (LUT [cell], LUT [datapath], LUT [core], FF [core], WNS (ns) [cell], WNS (ns) [datapath]).</p>
+<p class="small">One row is not one measurement: its columns were measured at different points (ACT_AW = 6 in LUT [core], FF [core]; 4 in Area (µm²) [core]; RES_AW = 8 in LUT [core], FF [core]; 4 in Area (µm²) [core]; WT_AW = 12 in LUT [core], FF [core]; 6 in Area (µm²) [core]).</p>
+<p class="small">Marks: ~ estimated: modelled or a stand-in, not measured; ≠ its ratio divides by a baseline recorded differently (tool or framework version, workload or parameters; listed below the table).</p>
+<p class="small">Not in this table: other designs <code>mul_or_bw_*</code> (9), <code>mul_trunc6</code>; columns Mean rel. error (%) [cell, workload], Mean error distance (lsb) [cell, workload], Error rate (%) [cell, workload], fmax (MHz) [cell, datapath], Cycles [core], WNS (ns) [core], Dyn. power (mW) [cell, datapath, core] (<a href="audit.html#verdict">audit</a>).</p>
+<details><summary>Records behind each cell (value ÷ its baseline)</summary>
+<ul><li>Perplexity ↓ (<code>eval</code>): baseline mul_exact <a class="rec" href="audit.html#r-20261202T191137-3b4c90"><code>3b4c90</code></a>; K=2 <a class="rec" href="audit.html#r-20261202T190617-716752"><code>716752</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191137-3b4c90"><code>3b4c90</code></a>; K=4 <a class="rec" href="audit.html#r-20261202T190717-69c9bf"><code>69c9bf</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191013-a5b5df"><code>a5b5df</code></a>; K=6 <a class="rec" href="audit.html#r-20261202T190830-403382"><code>403382</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191013-abf1a4"><code>abf1a4</code></a>; K=8 <a class="rec" href="audit.html#r-20261202T190944-76f07a"><code>76f07a</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191013-ba07cf"><code>ba07cf</code></a></li><li>LUT ↓ [cell] (<code>route_fpga</code>): baseline mul_exact <a class="rec" href="audit.html#r-20261202T195951-c1451a"><code>c1451a</code></a>; K=2 <a class="rec" href="audit.html#r-20261202T195950-14cc4e"><code>14cc4e</code></a> ÷ <a class="rec" href="audit.html#r-20261202T195951-c1451a"><code>c1451a</code></a>; K=4 <a class="rec" href="audit.html#r-20261202T195950-819de7"><code>819de7</code></a> ÷ <a class="rec" href="audit.html#r-20261202T195951-16076b"><code>16076b</code></a>; K=6 <a class="rec" href="audit.html#r-20261202T195950-9477a6"><code>9477a6</code></a> ÷ <a class="rec" href="audit.html#r-20261202T195951-58a65f"><code>58a65f</code></a>; K=8 <a class="rec" href="audit.html#r-20261202T195951-e4b997"><code>e4b997</code></a> ÷ <a class="rec" href="audit.html#r-20261202T195951-63e0ee"><code>63e0ee</code></a></li><li>LUT ↓ [datapath] (<code>route_fpga</code>): baseline mul_exact <a class="rec" href="audit.html#r-20261202T201136-ed93be"><code>ed93be</code></a>; K=6 <a class="rec" href="audit.html#r-20261202T201136-f29980"><code>f29980</code></a> ÷ <a class="rec" href="audit.html#r-20261202T201136-154e1a"><code>154e1a</code></a>; K=8 <a class="rec" href="audit.html#r-20261202T201136-154f3a"><code>154f3a</code></a> ÷ <a class="rec" href="audit.html#r-20261202T201136-ed93be"><code>ed93be</code></a></li><li>LUT ↓ [core] (<code>route_fpga</code>): baseline mul_exact <a class="rec" href="audit.html#r-20261202T195951-fd32b1"><code>fd32b1</code></a>; K=2 <a class="rec" href="audit.html#r-20261202T195950-132f7c"><code>132f7c</code></a> ÷ <a class="rec" href="audit.html#r-20261202T195951-fd32b1"><code>fd32b1</code></a>; K=4 <a class="rec" href="audit.html#r-20261202T195950-5ce7b5"><code>5ce7b5</code></a> ÷ <a class="rec" href="audit.html#r-20261202T195951-6f441f"><code>6f441f</code></a>; K=6 <a class="rec" href="audit.html#r-20261202T195950-e799bd"><code>e799bd</code></a> ÷ <a class="rec" href="audit.html#r-20261202T195951-dc89d6"><code>dc89d6</code></a>; K=8 <a class="rec" href="audit.html#r-20261202T195951-b21e21"><code>b21e21</code></a> ÷ <a class="rec" href="audit.html#r-20261202T195951-651427"><code>651427</code></a></li><li>FF ↓ [core] (<code>route_fpga</code>): baseline mul_exact <a class="rec" href="audit.html#r-20261202T195951-fd32b1"><code>fd32b1</code></a>; K=2 <a class="rec" href="audit.html#r-20261202T195950-132f7c"><code>132f7c</code></a> ÷ <a class="rec" href="audit.html#r-20261202T195951-fd32b1"><code>fd32b1</code></a>; K=4 <a class="rec" href="audit.html#r-20261202T195950-5ce7b5"><code>5ce7b5</code></a> ÷ <a class="rec" href="audit.html#r-20261202T195951-6f441f"><code>6f441f</code></a>; K=6 <a class="rec" href="audit.html#r-20261202T195950-e799bd"><code>e799bd</code></a> ÷ <a class="rec" href="audit.html#r-20261202T195951-dc89d6"><code>dc89d6</code></a>; K=8 <a class="rec" href="audit.html#r-20261202T195951-b21e21"><code>b21e21</code></a> ÷ <a class="rec" href="audit.html#r-20261202T195951-651427"><code>651427</code></a></li><li>WNS (ns) ↑ [cell] (<code>route_fpga</code>): baseline mul_exact <a class="rec" href="audit.html#r-20261202T195951-63e0ee"><code>63e0ee</code></a>; K=2 <a class="rec" href="audit.html#r-20261202T195950-14cc4e"><code>14cc4e</code></a> ÷ <a class="rec" href="audit.html#r-20261202T195951-63e0ee"><code>63e0ee</code></a>; K=4 <a class="rec" href="audit.html#r-20261202T195950-819de7"><code>819de7</code></a> ÷ <a class="rec" href="audit.html#r-20261202T195951-63e0ee"><code>63e0ee</code></a>; K=6 <a class="rec" href="audit.html#r-20261202T195950-9477a6"><code>9477a6</code></a> ÷ <a class="rec" href="audit.html#r-20261202T195951-63e0ee"><code>63e0ee</code></a>; K=8 <a class="rec" href="audit.html#r-20261202T195951-e4b997"><code>e4b997</code></a> ÷ <a class="rec" href="audit.html#r-20261202T195951-63e0ee"><code>63e0ee</code></a></li><li>WNS (ns) ↑ [datapath] (<code>route_fpga</code>): baseline mul_exact <a class="rec" href="audit.html#r-20261202T201136-ed93be"><code>ed93be</code></a>; K=6 <a class="rec" href="audit.html#r-20261202T201136-f29980"><code>f29980</code></a> ÷ <a class="rec" href="audit.html#r-20261202T201136-ed93be"><code>ed93be</code></a>; K=8 <a class="rec" href="audit.html#r-20261202T201136-154f3a"><code>154f3a</code></a> ÷ <a class="rec" href="audit.html#r-20261202T201136-ed93be"><code>ed93be</code></a></li><li>Area (µm²) ↓ [cell] (<code>route_asic</code>): baseline mul_exact <a class="rec" href="audit.html#r-20261202T201305-cfcdab"><code>cfcdab</code></a>; K=4 <a class="rec" href="audit.html#r-20261202T201346-0c18e4"><code>0c18e4</code></a> ÷ <a class="rec" href="audit.html#r-20261202T201305-29ec2b"><code>29ec2b</code></a>; K=6 <a class="rec" href="audit.html#r-20261202T201430-861339"><code>861339</code></a> ÷ <a class="rec" href="audit.html#r-20261202T201305-0266ae"><code>0266ae</code></a>; K=8 <a class="rec" href="audit.html#r-20261202T201515-41cc52"><code>41cc52</code></a> ÷ <a class="rec" href="audit.html#r-20261202T201305-cfcdab"><code>cfcdab</code></a></li><li>Area (µm²) ↓ [datapath] (<code>route_asic</code>): baseline mul_exact <a class="rec" href="audit.html#r-20261202T202047-5c6b47"><code>5c6b47</code></a>; K=6 <a class="rec" href="audit.html#r-20261202T202545-deb0c2"><code>deb0c2</code></a> ÷ <a class="rec" href="audit.html#r-20261202T201824-ff3a88"><code>ff3a88</code></a>; K=8 <a class="rec" href="audit.html#r-20261202T203134-a1c3b4"><code>a1c3b4</code></a> ÷ <a class="rec" href="audit.html#r-20261202T202047-5c6b47"><code>5c6b47</code></a></li><li>Area (µm²) ↓ [core] (<code>synth_asic</code>): baseline mul_exact <a class="rec" href="audit.html#r-20261202T190832-d99611"><code>d99611</code></a>; K=2 <a class="rec" href="audit.html#r-20261202T190832-2327df"><code>2327df</code></a> ÷ <a class="rec" href="audit.html#r-20261202T190832-cde686"><code>cde686</code></a>; K=4 <a class="rec" href="audit.html#r-20261202T190832-273d17"><code>273d17</code></a> ÷ <a class="rec" href="audit.html#r-20261202T190832-0e724f"><code>0e724f</code></a>; K=6 <a class="rec" href="audit.html#r-20261202T190832-7ed83e"><code>7ed83e</code></a> ÷ <a class="rec" href="audit.html#r-20261202T190832-45dc84"><code>45dc84</code></a>; K=8 <a class="rec" href="audit.html#r-20261202T190832-cdabf6"><code>cdabf6</code></a> ÷ <a class="rec" href="audit.html#r-20261202T190832-d99611"><code>d99611</code></a></li></ul>
+</details>
+<figure><svg xmlns="http://www.w3.org/2000/svg" class="tp" viewBox="0 0 560 300" role="img" aria-label="Perplexity (eval; lower is better) against Area ÷ baseline  (route_asic; lower is better)">
+<style>
+.tp { --ink:#0b0b0b; --ink2:#52514e; --grid:#e3e2de; --s1:#2a78d6; --surf:#fcfcfb; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .tp {
+  --ink:#f0efec; --ink2:#c3c2b7; --grid:#3a3936; --s1:#3987e5; --surf:#1a1a19; } }
+:root[data-theme="dark"] .tp { --ink:#f0efec; --ink2:#c3c2b7; --grid:#3a3936;
+  --s1:#3987e5; --surf:#1a1a19; }
+.tp text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink2); }
+.tp .lab { fill: var(--ink); }
+.tp .ax { stroke: var(--ink2); stroke-width: 1; }
+.tp .gr { stroke: var(--grid); stroke-width: 1; }
+.tp .ln { stroke: var(--s1); stroke-width: 2; fill: none; }
+.tp .pt { fill: var(--s1); stroke: var(--surf); stroke-width: 2; }
+.tp .bp { fill: var(--surf); stroke: var(--ink2); stroke-width: 2; }
+.tp .hit { fill: transparent; }
+</style>
+<title>Perplexity against Area per design point</title>
+<line class="gr" x1="64" x2="536" y1="248.0" y2="248.0"/>
+<text x="58" y="252.0" text-anchor="end">14.8</text>
+<line class="gr" x1="64" x2="536" y1="202.0" y2="202.0"/>
+<text x="58" y="206.0" text-anchor="end">14.9</text>
+<line class="gr" x1="64" x2="536" y1="156.0" y2="156.0"/>
+<text x="58" y="160.0" text-anchor="end">15</text>
+<line class="gr" x1="64" x2="536" y1="110.0" y2="110.0"/>
+<text x="58" y="114.0" text-anchor="end">15.1</text>
+<line class="gr" x1="64" x2="536" y1="64.0" y2="64.0"/>
+<text x="58" y="68.0" text-anchor="end">15.2</text>
+<line class="gr" x1="64" x2="536" y1="18.0" y2="18.0"/>
+<text x="58" y="22.0" text-anchor="end">15.3</text>
+<line class="ax" x1="64.0" x2="64.0" y1="248" y2="252"/>
+<text x="64.0" y="265" text-anchor="middle">0.75</text>
+<line class="ax" x1="142.7" x2="142.7" y1="248" y2="252"/>
+<text x="142.7" y="265" text-anchor="middle">0.8</text>
+<line class="ax" x1="221.3" x2="221.3" y1="248" y2="252"/>
+<text x="221.3" y="265" text-anchor="middle">0.85</text>
+<line class="ax" x1="300.0" x2="300.0" y1="248" y2="252"/>
+<text x="300.0" y="265" text-anchor="middle">0.9</text>
+<line class="ax" x1="378.7" x2="378.7" y1="248" y2="252"/>
+<text x="378.7" y="265" text-anchor="middle">0.95</text>
+<line class="ax" x1="457.3" x2="457.3" y1="248" y2="252"/>
+<text x="457.3" y="265" text-anchor="middle">1</text>
+<line class="ax" x1="536.0" x2="536.0" y1="248" y2="252"/>
+<text x="536.0" y="265" text-anchor="middle">1.05</text>
+<line class="ax" x1="64" x2="536" y1="248" y2="248"/>
+<text x="300.0" y="290" text-anchor="middle">Area ÷ baseline  (route_asic; lower is better)</text>
+<text transform="translate(14 133.0) rotate(-90)" text-anchor="middle">Perplexity (eval; lower is better)</text>
+<path class="ln" d="M128.1,36.0 L296.8,159.1 L513.1,216.1"/>
+<g><title>K = 4: Perplexity 14.87, Area ×1.04</title>
+<circle class="hit" cx="513.1" cy="216.1" r="12"/>
+<circle class="pt" cx="513.1" cy="216.1" r="5"/>
+<text class="lab" x="504.1" y="208.1" text-anchor="end">K = 4</text></g>
+<g><title>K = 6: Perplexity 14.99, Area ×0.898</title>
+<circle class="hit" cx="296.8" cy="159.1" r="12"/>
+<circle class="pt" cx="296.8" cy="159.1" r="5"/>
+<text class="lab" x="305.8" y="151.1" text-anchor="start">K = 6</text></g>
+<g><title>K = 8: Perplexity 15.26, Area ×0.791</title>
+<circle class="hit" cx="128.1" cy="36.0" r="12"/>
+<circle class="pt" cx="128.1" cy="36.0" r="5"/>
+<text class="lab" x="137.1" y="28.0" text-anchor="start">K = 8</text></g>
+<g><title>Baseline: mul_exact: Perplexity 14.83, Area ×1</title>
+<circle class="hit" cx="457.3" cy="233.6" r="12"/>
+<rect class="bp" x="452.3" y="228.6" width="10" height="10" rx="1"/>
+<text class="lab" x="448.3" y="225.6" text-anchor="end">Baseline: mul_exact</text></g>
+</svg>
+<figcaption>Perplexity against area ÷ baseline over K; the baseline is the square. From the table above: <a class="rec" href="audit.html#r-20261202T201305-cfcdab"><code>cfcdab</code></a> <a class="rec" href="audit.html#r-20261202T191137-3b4c90"><code>3b4c90</code></a> <a class="rec" href="audit.html#r-20261202T201346-0c18e4"><code>0c18e4</code></a> <a class="rec" href="audit.html#r-20261202T190717-69c9bf"><code>69c9bf</code></a> <a class="rec" href="audit.html#r-20261202T201430-861339"><code>861339</code></a> <a class="rec" href="audit.html#r-20261202T190830-403382"><code>403382</code></a> <a class="rec" href="audit.html#r-20261202T201515-41cc52"><code>41cc52</code></a> <a class="rec" href="audit.html#r-20261202T190944-76f07a"><code>76f07a</code></a>.</figcaption></figure>
+<h2 id="questions">Questions</h2>
+<div class="tw"><table class="questions"><thead><tr><th></th><th>Question</th><th>Status</th><th>From the records</th><th>Author's statement</th></tr></thead><tbody><tr><td>Q1</td><td>Exhaustive error metrics for K = 2, 4, 6, 8, with and without the correction term.</td><td>answered at <code>model</code> (estimated) as planned</td><td>cell: Error rate K = 2: 6.25, K = 4: 31.6, K = 6: 59.9, K = 8: 76 % against 0 % for the baseline; Mean error distance K = 2: 0.125, K = 4: 3.344, K = 6: 32.84, K = 8: 176.2 lsb against 0 lsb for the baseline (<code>model</code>, the table's points) <a href="audit.html#q1">→</a></td><td>On uniform operands (all 65,536 pairs) the two sign forms have the same error magnitude without correction: mean error distance 0.125 at K = 2 (<a class="rec" href="audit.html#r-20261202T185834-768c51"><code>768c51</code></a> sign-magnitude, <a class="rec" href="audit.html#r-20261202T185947-7eef64"><code>7eef64</code></a> …</td></tr><tr><td>Q2</td><td>Area and timing of the cell and of a 16-lane core, at 300 MHz on the FPGA and in ASAP7, against exact.</td><td>answered at <code>route_asic</code> as planned</td><td>cell: Area 38.07–49.85 µm² over 3 points against 48.14 µm² for the baseline (×0.791 to ×1.04) (<code>route_asic</code>, the table's points) <a href="audit.html#q2">→</a></td><td>On the FPGA no working variant is smaller than exact.</td></tr><tr><td>Q3</td><td>Perplexity when the cell replaces exact multiplication, for the K values worth considering, at least on a subset of layers. Where is the knee?</td><td>answered at <code>eval</code> as planned</td><td>Perplexity K = 2: 14.85, K = 4: 14.87, K = 6: 14.99, K = 8: 15.26 against 14.83 for the baseline (+0.15 % to +2.9 %) (<code>eval</code>, LAYERS = all) <a href="audit.html#q3">→</a></td><td>Only the sign-magnitude form is usable, and its loss grows steeply from K = 4 on: on all 22 <code>down_proj</code> layers the perplexity is 14.8534 at K = 2 (<a class="rec" href="audit.html#r-20261202T190617-716752"><code>716752</code></a>), 14.8694 at K = 4 …</td></tr><tr><td>Q4</td><td>Is there a K where the area saving is worth the accuracy cost? A direct answer.</td><td>answered at <code>eval</code> as planned</td><td>Perplexity K = 2: 14.85, K = 4: 14.87, K = 6: 14.99, K = 8: 15.26 against 14.83 for the baseline (+0.15 % to +2.9 %) (<code>eval</code>, LAYERS = all) <a href="audit.html#q4">→</a></td><td>No K is worth using in this landing spot.</td></tr></tbody></table></div>
+<h2 id="not-shown">What was not shown</h2>
+<ul><li>No records at all for: behaviour, projection.</li><li>Estimated, not measured: Area (µm²) ↓ [core].</li><li>5 contract assumption(s) still marked provisional (<a href="audit.html#assumptions">audit</a>).</li></ul>
+</main>
+<script>(function(){var h=location.hash;if(/^#r-/.test(h)&&!document.getElementById(h.slice(1)))location.replace('audit.html'+h);})();</script>
+</body>
+</html>

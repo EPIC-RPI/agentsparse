@@ -1,0 +1,187 @@
+"""Descriptor and golden model of hw/rtl/fdot.sv in the operator slot (agentsparse harness
+operator, frame starter): its operand signature, cfg_user, the frame format and one
+golden function per module. Parameters come from model/config.py.
+
+A **frame** is one decode step of one KV head: a descriptor beat and ``G_MAX`` query
+vectors of ``HEAD_D`` int8 elements (``FRAME_BYTES`` bytes, whole beats). The descriptor
+beat (little-endian)::
+
+    bytes 0      n_sel   pages listed (values above P_MAX count as P_MAX)
+    byte  1      G       queries that count (low G_W bits; above G_MAX counts as G_MAX)
+    byte  2      flags   bit 0: dense (read pages 0..n_cand-1, ignore the list)
+    byte  3      reserved (0)
+    bytes 4..5   n_cand  candidate pages (low N_CAND_W bits): what dense mode reads
+    bytes 6..7   reserved (0)
+    bytes 8..31  page[0..P_MAX-1], u16 each: the pages a sparse frame reads, in order
+
+The **key image** (resident operand 1) holds pages of ``PAGE_T`` tokens x ``HEAD_D`` int8,
+token-major, page p at byte ``p * PAGE_BYTES``. The **output frame** is one beat: per query
+g, int64 ``sum over the pages read, sum over their tokens t of q_g . k_t`` (0 for g >= G).
+A call with ``DENSE = 1`` (cfg_user bit 0) reads every frame densely: the baseline.
+"""
+
+from typing import Any
+
+import numpy as np
+from config import PARAMS
+
+from agentsparse.harness.operator.model import config as slot_config
+
+BEAT_BYTES = int(slot_config.params()["BEAT_BYTES"])
+DESC_BYTES = BEAT_BYTES  # one descriptor beat
+HEADER_BYTES = 8  # descriptor fields before the page list
+FRAME_BYTES = DESC_BYTES + PARAMS["G_MAX"] * PARAMS["HEAD_D"]
+PAGE_BYTES = PARAMS["PAGE_T"] * PARAMS["HEAD_D"]
+TOKEN_BEATS = PARAMS["HEAD_D"] // BEAT_BYTES
+PAGE_BEATS = PAGE_BYTES // BEAT_BYTES
+G_W = PARAMS["G_MAX"].bit_length()  # bits of the descriptor's G field
+MAX_BURST = int(slot_config.params()["MAX_BURST"])
+SLOT_PAGE = int(slot_config.params()["PAGE_BYTES"])  # requests never cross this
+
+SIGNATURE: dict[str, Any] = {
+    "unit": "fdot",
+    "golden": "fdot:golden",
+    "operands": [
+        {"name": "x", "role": "stream", "opnd": 0, "dtype": "int8",
+         "shape": ["frames", FRAME_BYTES], "layout": "row"},
+        {"name": "k", "role": "resident", "opnd": 1, "dtype": "int8",
+         "shape": ["n_pages", PAGE_BYTES], "layout": "row"},
+    ],
+    "out": {"name": "y", "role": "out", "dtype": "int64", "shape": ["frames", PARAMS["G_MAX"]],
+            "layout": "row"},
+}
+# What the harness reads about the unit besides the signature (units.check_descriptor).
+PORTS = ("in", "res", "out")  # the slot ports the unit uses
+CSR = {"DENSE": (0, 1)}  # cfg_user fields: name -> (lsb, bits)
+FRAME = {"in_bytes": FRAME_BYTES, "out_bytes": BEAT_BYTES, "d": PARAMS["HEAD_D"],
+         "g_max": PARAMS["G_MAX"]}
+
+
+def cfg_user(params: dict[str, Any]) -> int:
+    """cfg_user of a call at ``params``: bit 0 DENSE."""
+    return int(params.get("DENSE", 0)) & 1
+
+
+# ── the frame format ─────────────────────────────────────────────────────────────────────
+
+
+def pack_frame(queries: np.ndarray, pages: list[int], n_cand: int, dense: bool = False
+               ) -> np.ndarray:
+    """One input frame (``FRAME_BYTES`` int8) for ``queries`` [G, HEAD_D] (G <= G_MAX)
+    reading ``pages`` (sparse) or pages 0..n_cand-1 (``dense``)."""
+    q = np.asarray(queries, dtype=np.int8)
+    g = q.shape[0]
+    if not 0 <= g <= PARAMS["G_MAX"] or q.shape[1:] != (PARAMS["HEAD_D"],):
+        raise ValueError(f"queries [G <= {PARAMS['G_MAX']}, {PARAMS['HEAD_D']}], got {q.shape}")
+    if len(pages) > PARAMS["P_MAX"]:
+        raise ValueError(f"at most {PARAMS['P_MAX']} pages per frame, got {len(pages)}")
+    d = np.zeros(DESC_BYTES, dtype=np.uint8)
+    d[0], d[1], d[2] = len(pages), g, int(bool(dense))
+    d[4:6] = np.frombuffer(np.uint16(n_cand).tobytes(), dtype=np.uint8)
+    d[HEADER_BYTES:HEADER_BYTES + 2 * len(pages)] = np.frombuffer(
+        np.asarray(pages, dtype="<u2").tobytes(), dtype=np.uint8)
+    qs = np.zeros((PARAMS["G_MAX"], PARAMS["HEAD_D"]), dtype=np.int8)
+    qs[:g] = q
+    return np.concatenate([d.view(np.int8), qs.reshape(-1)])
+
+
+def parse_desc(frame: np.ndarray) -> dict[str, Any]:
+    """The descriptor fields of one frame, as the unit reads them (clamped)."""
+    d = np.asarray(frame, dtype=np.int8).view(np.uint8)[:DESC_BYTES]
+    n_sel = min(int(d[0]), PARAMS["P_MAX"])
+    pages = np.frombuffer(d[HEADER_BYTES:].tobytes(), dtype="<u2")[:PARAMS["P_MAX"]]
+    return {"n_sel": n_sel, "g": min(int(d[1]) & ((1 << G_W) - 1), PARAMS["G_MAX"]),
+            "dense": bool(d[2] & 1),
+            "n_cand": int(np.frombuffer(d[4:6].tobytes(), dtype="<u2")[0])
+            & ((1 << PARAMS["N_CAND_W"]) - 1),
+            "pages": [int(p) for p in pages[:n_sel]]}
+
+
+def queries_of(frame: np.ndarray) -> np.ndarray:
+    """The G_MAX query vectors of one frame [G_MAX, HEAD_D] int8."""
+    return np.asarray(frame, dtype=np.int8)[DESC_BYTES:].reshape(PARAMS["G_MAX"],
+                                                                 PARAMS["HEAD_D"])
+
+
+# ── one golden function per module ───────────────────────────────────────────────────────
+
+
+def front_job(frame: np.ndarray, dense_call: int = 0) -> dict[str, Any]:
+    """fdot_front: the job a loaded frame hands on: the pages to read in order and the
+    queries that count (``g``)."""
+    d = parse_desc(frame)
+    dense = d["dense"] or bool(dense_call)
+    pages = list(range(d["n_cand"])) if dense else d["pages"]
+    return {"pages": pages, "g": d["g"], "beats": len(pages) * PAGE_BEATS}
+
+
+def fetch_requests(base: int, pages: list[int]) -> list[tuple[int, int]]:
+    """fdot_fetch: the requests of one frame, ``(address, beats)`` in order: each page cut
+    at MAX_BURST beats and at the slot's page boundary (asp_burst_cut)."""
+    out = []
+    for p in pages:
+        addr, left = base + p * PAGE_BYTES, PAGE_BEATS
+        while left:
+            n = min(MAX_BURST, left, (SLOT_PAGE - addr % SLOT_PAGE) // BEAT_BYTES)
+            out.append((addr, n))
+            addr += n * BEAT_BYTES
+            left -= n
+    return out
+
+
+def acc_sums(queries: np.ndarray, keys: np.ndarray, g: int) -> np.ndarray:
+    """fdot_acc: per query, the sum over every token row of ``keys`` [n, HEAD_D] of its dot
+    product with the query (int64; 0 for queries g and above)."""
+    q = np.asarray(queries, dtype=np.int64)
+    k = np.asarray(keys, dtype=np.int64).reshape(-1, PARAMS["HEAD_D"])
+    out = q @ k.sum(axis=0) if k.size else np.zeros(q.shape[0], dtype=np.int64)
+    out = np.asarray(out, dtype=np.int64)
+    out[g:] = 0
+    return out
+
+
+def golden(x: np.ndarray, k: np.ndarray, **params: Any) -> np.ndarray:
+    """Output frames [frames, G_MAX] int64 for input frames ``x`` and the key image ``k``."""
+    dense = int(params.get("DENSE", 0))
+    pages_img = np.asarray(k, dtype=np.int8).reshape(-1, PARAMS["PAGE_T"], PARAMS["HEAD_D"])
+    out = np.zeros((x.shape[0], PARAMS["G_MAX"]), dtype=np.int64)
+    for i, frame in enumerate(np.asarray(x, dtype=np.int8)):
+        job = front_job(frame, dense)
+        keys = pages_img[job["pages"]].reshape(-1, PARAMS["HEAD_D"])
+        out[i] = acc_sums(queries_of(frame), keys, job["g"])
+    return out
+
+
+def reads(frame: np.ndarray, dense_call: int = 0) -> list[dict[str, int]]:
+    """The byte ranges of the key image one frame reads (operand-relative), for an
+    operator-frame capture's per-frame ``reads``."""
+    return [{"operand": "k", "offset": p * PAGE_BYTES, "bytes": PAGE_BYTES}
+            for p in front_job(frame, dense_call)["pages"]]
+
+
+def random_frames(rng: np.random.Generator, frames: int, n_pages: int,
+                  sel: int | None = None) -> np.ndarray:
+    """Seeded frames over an image of ``n_pages`` pages: G from 1 to G_MAX, a sparse
+    selection of ``sel`` (default: up to P_MAX) distinct pages, n_cand = n_pages."""
+    rows = []
+    for _ in range(frames):
+        g = int(rng.integers(1, PARAMS["G_MAX"] + 1))
+        k = int(sel if sel is not None else rng.integers(0, min(PARAMS["P_MAX"], n_pages) + 1))
+        pages = sorted(int(p) for p in rng.choice(n_pages, k, replace=False))
+        q = rng.integers(-128, 128, (g, PARAMS["HEAD_D"]), dtype=np.int8)
+        rows.append(pack_frame(q, pages, n_pages))
+    return np.stack(rows) if rows else np.zeros((0, FRAME_BYTES), dtype=np.int8)
+
+
+def workload(point: dict[str, Any], params: dict[str, Any]) -> dict[str, Any]:
+    """The operands of one harness point (``harness_points.json``): ``frames`` seeded
+    frames over a key image of ``n_pages`` pages. A point naming a ``capture`` (an
+    operator-frame file) is read by the harness instead."""
+    rng = np.random.default_rng(int(point.get("seed", 0)))
+    frames, n_pages = int(point.get("frames", 4)), int(point.get("n_pages", 16))
+    k = rng.integers(-128, 128, (n_pages, PAGE_BYTES), dtype=np.int8)
+    x = random_frames(rng, frames, n_pages, point.get("sel"))
+    dense = int(params.get("DENSE", 0))
+    useful = sum(len(front_job(f, dense)["pages"]) for f in x) * PAGE_BYTES
+    return {"operands": [x, k], "elems": frames, "useful_bytes": useful,
+            "workload": f"random_{n_pages}p"}

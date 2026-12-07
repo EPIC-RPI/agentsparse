@@ -1,0 +1,6 @@
+{"format": 1,
+ "params": {"N_IN": 5632},
+ "quant": {"input":  {"dtype": "int8", "scheme": "symmetric", "scale": "per_row_absmax"},
+           "weight": {"dtype": "int8", "scheme": "symmetric", "scale": "per_row_absmax"},
+           "law": "div"},
+ "arithmetic": {"cell": "exact"}}

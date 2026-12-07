@@ -1,0 +1,19 @@
+# The mem-ctrl harness's own acceptance study: the model controller configured as the
+# site card's HBM2 pseudo-channel, memory-path units in front of it, compared on trends
+# with the card records of the memory-path harness; the read-slot reference unit against
+# the slot's pass-through; and the controller's cost.
+[study]
+name       = "mem-ctrl-example"
+visibility = "open"
+flavor     = "rtl"
+top        = "mc_top"
+package    = "0.2"
+
+[target]
+clk_mhz = 300
+part    = "site"
+asic    = "asap7"
+
+[harness]
+name     = "mem-ctrl"
+baseline = "mc_rd_pass"

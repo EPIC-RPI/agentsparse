@@ -1,0 +1,601 @@
+{
+  "name": "axi_dw_converter",
+  "kind": "vendored",
+  "category": "axi",
+  "function": "AXI4 data-width converter (upsizer or downsizer by parameters)",
+  "keywords": [
+    "axi",
+    "width converter",
+    "upsize",
+    "downsize",
+    "data width"
+  ],
+  "source": {
+    "repo": "https://github.com/pulp-platform/axi",
+    "tag": "v0.39.11",
+    "commit": "42ca270ebd8bbbc1c64ddc0ca712e722eb9e3f06",
+    "file": "third_party/axi/src/axi_dw_converter.sv",
+    "license": "SHL-0.51",
+    "credit": "PULP platform (ETH Zurich, University of Bologna)"
+  },
+  "origin": {
+    "by": "vendored",
+    "repo": "https://github.com/pulp-platform/axi",
+    "tag": "v0.39.11",
+    "commit": "42ca270ebd8bbbc1c64ddc0ca712e722eb9e3f06",
+    "license": "SHL-0.51",
+    "credit": "PULP platform (ETH Zurich, University of Bologna)",
+    "modified": false
+  },
+  "handshake": "AXI4 (structs)",
+  "latency": "a few cycles",
+  "throughput": "1 beat per cycle on the narrow side",
+  "reset": "asynchronous active-low rst_ni (drive it from a register, the rst_ni of the unit top's asp_rst_bridge; never from rst_n or logic: lint S15)",
+  "parameters": [
+    {
+      "name": "AxiMaxReads",
+      "type": "int unsigned",
+      "default": "1",
+      "note": "outstanding reads"
+    },
+    {
+      "name": "AxiSlvPortDataWidth",
+      "type": "int unsigned",
+      "default": "8",
+      "note": "slave-port data bits"
+    },
+    {
+      "name": "AxiMstPortDataWidth",
+      "type": "int unsigned",
+      "default": "8",
+      "note": "master-port data bits"
+    },
+    {
+      "name": "AxiAddrWidth",
+      "type": "int unsigned",
+      "default": "1"
+    },
+    {
+      "name": "AxiIdWidth",
+      "type": "int unsigned",
+      "default": "1"
+    },
+    {
+      "name": "aw_chan_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "mst_w_chan_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "slv_w_chan_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "b_chan_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "ar_chan_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "mst_r_chan_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "slv_r_chan_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "axi_mst_req_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "axi_mst_resp_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "axi_slv_req_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "axi_slv_resp_t",
+      "type": "type",
+      "default": "logic"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "rst_ni",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "slv_req_i",
+      "dir": "input",
+      "type": "axi_slv_req_t"
+    },
+    {
+      "name": "slv_resp_o",
+      "dir": "output",
+      "type": "axi_slv_resp_t"
+    },
+    {
+      "name": "mst_req_o",
+      "dir": "output",
+      "type": "axi_mst_req_t"
+    },
+    {
+      "name": "mst_resp_i",
+      "dir": "input",
+      "type": "axi_mst_resp_t"
+    }
+  ],
+  "fixture": "tb/third_party/rtl/tbw_axi_dw_converter.sv",
+  "bench": "tb/third_party/test_axi_dw_converter.py",
+  "tested": [
+    {
+      "point": {
+        "SDW": 64,
+        "MDW": 256
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_third_party.py"
+    },
+    {
+      "point": {
+        "SDW": 512,
+        "MDW": 64
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_third_party.py"
+    }
+  ],
+  "replaces": [],
+  "notes": [],
+  "measured": [
+    {
+      "point": {
+        "SDW": 64,
+        "MDW": 256
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "failed",
+      "lut": 6436,
+      "lut_as_logic": 6436,
+      "lut_as_memory": 0,
+      "ff": 1267,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 423,
+      "wns_ns": -1.767,
+      "logic_levels": 25,
+      "fmax_est_mhz": 196.1,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "d80eb6927b9c82bc33f7e22696693edac9d0bc01b093f6793c0bff943023caab",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_axi_dw_converter.sv",
+          "tb/third_party/rtl/tbw_axi_flat.svh",
+          "third_party/axi/include/axi/assign.svh",
+          "third_party/axi/include/axi/typedef.svh",
+          "third_party/axi/src/axi_atop_filter.sv",
+          "third_party/axi/src/axi_demux.sv",
+          "third_party/axi/src/axi_demux_id_counters.sv",
+          "third_party/axi/src/axi_demux_simple.sv",
+          "third_party/axi/src/axi_dw_converter.sv",
+          "third_party/axi/src/axi_dw_downsizer.sv",
+          "third_party/axi/src/axi_dw_upsizer.sv",
+          "third_party/axi/src/axi_err_slv.sv",
+          "third_party/axi/src/axi_intf.sv",
+          "third_party/axi/src/axi_pkg.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/include/common_cells/registers.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/counter.sv",
+          "third_party/common_cells/src/delta_counter.sv",
+          "third_party/common_cells/src/fifo_v3.sv",
+          "third_party/common_cells/src/id_queue.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/onehot_to_bin.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv",
+          "third_party/common_cells/src/stream_register.sv"
+        ],
+        "params": {
+          "AW": 32,
+          "SDW": 64,
+          "MDW": 256,
+          "IW": 4,
+          "READS": 4
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit a9884475e2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "2daf58f89b88814a7c1bc56a6bb5363d354bd8984623ff1f9fb9204ca938aee2",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit a9884475e2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "a9884475e2",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure axi_dw_converter --set SDW=64 --set MDW=256 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "SDW": 512,
+        "MDW": 64
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "failed",
+      "lut": 12832,
+      "lut_as_logic": 12832,
+      "lut_as_memory": 0,
+      "ff": 3276,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 699,
+      "wns_ns": -0.519,
+      "logic_levels": 13,
+      "fmax_est_mhz": 259.6,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "d80eb6927b9c82bc33f7e22696693edac9d0bc01b093f6793c0bff943023caab",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_axi_dw_converter.sv",
+          "tb/third_party/rtl/tbw_axi_flat.svh",
+          "third_party/axi/include/axi/assign.svh",
+          "third_party/axi/include/axi/typedef.svh",
+          "third_party/axi/src/axi_atop_filter.sv",
+          "third_party/axi/src/axi_demux.sv",
+          "third_party/axi/src/axi_demux_id_counters.sv",
+          "third_party/axi/src/axi_demux_simple.sv",
+          "third_party/axi/src/axi_dw_converter.sv",
+          "third_party/axi/src/axi_dw_downsizer.sv",
+          "third_party/axi/src/axi_dw_upsizer.sv",
+          "third_party/axi/src/axi_err_slv.sv",
+          "third_party/axi/src/axi_intf.sv",
+          "third_party/axi/src/axi_pkg.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/include/common_cells/registers.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/counter.sv",
+          "third_party/common_cells/src/delta_counter.sv",
+          "third_party/common_cells/src/fifo_v3.sv",
+          "third_party/common_cells/src/id_queue.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/onehot_to_bin.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv",
+          "third_party/common_cells/src/stream_register.sv"
+        ],
+        "params": {
+          "AW": 32,
+          "SDW": 512,
+          "MDW": 64,
+          "IW": 4,
+          "READS": 4
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit a9884475e2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "2daf58f89b88814a7c1bc56a6bb5363d354bd8984623ff1f9fb9204ca938aee2",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit a9884475e2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "a9884475e2",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure axi_dw_converter --set SDW=512 --set MDW=64 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "SDW": 64,
+        "MDW": 256
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 1465.1442,
+      "cells": 11742,
+      "worst_slack_ps": 1537.02,
+      "tns_ps": 0.0,
+      "async_flops": 1147,
+      "recovery_ps": 3177.49,
+      "removal_ps": 36.16,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "d80eb6927b9c82bc33f7e22696693edac9d0bc01b093f6793c0bff943023caab",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_axi_dw_converter.sv",
+          "tb/third_party/rtl/tbw_axi_flat.svh",
+          "third_party/axi/include/axi/assign.svh",
+          "third_party/axi/include/axi/typedef.svh",
+          "third_party/axi/src/axi_atop_filter.sv",
+          "third_party/axi/src/axi_demux.sv",
+          "third_party/axi/src/axi_demux_id_counters.sv",
+          "third_party/axi/src/axi_demux_simple.sv",
+          "third_party/axi/src/axi_dw_converter.sv",
+          "third_party/axi/src/axi_dw_downsizer.sv",
+          "third_party/axi/src/axi_dw_upsizer.sv",
+          "third_party/axi/src/axi_err_slv.sv",
+          "third_party/axi/src/axi_intf.sv",
+          "third_party/axi/src/axi_pkg.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/include/common_cells/registers.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/counter.sv",
+          "third_party/common_cells/src/delta_counter.sv",
+          "third_party/common_cells/src/fifo_v3.sv",
+          "third_party/common_cells/src/id_queue.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/onehot_to_bin.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv",
+          "third_party/common_cells/src/stream_register.sv"
+        ],
+        "params": {
+          "AW": 32,
+          "SDW": 64,
+          "MDW": 256,
+          "IW": 4,
+          "READS": 4
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 58c5ea03c7, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 58c5ea03c7, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "58c5ea03c7",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure axi_dw_converter --set SDW=64 --set MDW=256 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "SDW": 512,
+        "MDW": 64
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 3337.95978,
+      "cells": 26529,
+      "worst_slack_ps": 1300.26,
+      "tns_ps": 0.0,
+      "async_flops": 3042,
+      "recovery_ps": 3180.79,
+      "removal_ps": 38.58,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "d80eb6927b9c82bc33f7e22696693edac9d0bc01b093f6793c0bff943023caab",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_axi_dw_converter.sv",
+          "tb/third_party/rtl/tbw_axi_flat.svh",
+          "third_party/axi/include/axi/assign.svh",
+          "third_party/axi/include/axi/typedef.svh",
+          "third_party/axi/src/axi_atop_filter.sv",
+          "third_party/axi/src/axi_demux.sv",
+          "third_party/axi/src/axi_demux_id_counters.sv",
+          "third_party/axi/src/axi_demux_simple.sv",
+          "third_party/axi/src/axi_dw_converter.sv",
+          "third_party/axi/src/axi_dw_downsizer.sv",
+          "third_party/axi/src/axi_dw_upsizer.sv",
+          "third_party/axi/src/axi_err_slv.sv",
+          "third_party/axi/src/axi_intf.sv",
+          "third_party/axi/src/axi_pkg.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/include/common_cells/registers.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/counter.sv",
+          "third_party/common_cells/src/delta_counter.sv",
+          "third_party/common_cells/src/fifo_v3.sv",
+          "third_party/common_cells/src/id_queue.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/onehot_to_bin.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv",
+          "third_party/common_cells/src/stream_register.sv"
+        ],
+        "params": {
+          "AW": 32,
+          "SDW": 512,
+          "MDW": 64,
+          "IW": 4,
+          "READS": 4
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 58c5ea03c7, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 58c5ea03c7, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "58c5ea03c7",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure axi_dw_converter --set SDW=512 --set MDW=64 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "SDW": 64,
+        "MDW": 256
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 19121,
+      "ff": 1152,
+      "carry": 1993,
+      "dsp": 6,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "d80eb6927b9c82bc33f7e22696693edac9d0bc01b093f6793c0bff943023caab",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_axi_dw_converter.sv",
+          "tb/third_party/rtl/tbw_axi_flat.svh",
+          "third_party/axi/include/axi/assign.svh",
+          "third_party/axi/include/axi/typedef.svh",
+          "third_party/axi/src/axi_atop_filter.sv",
+          "third_party/axi/src/axi_demux.sv",
+          "third_party/axi/src/axi_demux_id_counters.sv",
+          "third_party/axi/src/axi_demux_simple.sv",
+          "third_party/axi/src/axi_dw_converter.sv",
+          "third_party/axi/src/axi_dw_downsizer.sv",
+          "third_party/axi/src/axi_dw_upsizer.sv",
+          "third_party/axi/src/axi_err_slv.sv",
+          "third_party/axi/src/axi_intf.sv",
+          "third_party/axi/src/axi_pkg.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/include/common_cells/registers.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/counter.sv",
+          "third_party/common_cells/src/delta_counter.sv",
+          "third_party/common_cells/src/fifo_v3.sv",
+          "third_party/common_cells/src/id_queue.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/onehot_to_bin.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv",
+          "third_party/common_cells/src/stream_register.sv"
+        ],
+        "params": {
+          "AW": 32,
+          "SDW": 64,
+          "MDW": 256,
+          "IW": 4,
+          "READS": 4
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    },
+    {
+      "point": {
+        "SDW": 512,
+        "MDW": 64
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 26293,
+      "ff": 3047,
+      "carry": 3177,
+      "dsp": 3,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "d80eb6927b9c82bc33f7e22696693edac9d0bc01b093f6793c0bff943023caab",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_axi_dw_converter.sv",
+          "tb/third_party/rtl/tbw_axi_flat.svh",
+          "third_party/axi/include/axi/assign.svh",
+          "third_party/axi/include/axi/typedef.svh",
+          "third_party/axi/src/axi_atop_filter.sv",
+          "third_party/axi/src/axi_demux.sv",
+          "third_party/axi/src/axi_demux_id_counters.sv",
+          "third_party/axi/src/axi_demux_simple.sv",
+          "third_party/axi/src/axi_dw_converter.sv",
+          "third_party/axi/src/axi_dw_downsizer.sv",
+          "third_party/axi/src/axi_dw_upsizer.sv",
+          "third_party/axi/src/axi_err_slv.sv",
+          "third_party/axi/src/axi_intf.sv",
+          "third_party/axi/src/axi_pkg.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/include/common_cells/registers.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/counter.sv",
+          "third_party/common_cells/src/delta_counter.sv",
+          "third_party/common_cells/src/fifo_v3.sv",
+          "third_party/common_cells/src/id_queue.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/onehot_to_bin.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv",
+          "third_party/common_cells/src/stream_register.sv"
+        ],
+        "params": {
+          "AW": 32,
+          "SDW": 512,
+          "MDW": 64,
+          "IW": 4,
+          "READS": 4
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{"format": "agentsparse-taskgraph/1", "top": "chain",
+ "tasks": {
+  "load_0":  {"module": "load",  "area": {"LUT": 55000, "FF": 60000, "BRAM": 16, "URAM": 0, "DSP": 0},
+              "ports": [{"name": "src", "width": 512}]},
+  "comp_0":  {"module": "comp",  "area": {"LUT": 120000, "FF": 150000, "BRAM": 64, "URAM": 0, "DSP": 256},
+              "ports": []},
+  "comp_1":  {"module": "comp",  "area": {"LUT": 120000, "FF": 150000, "BRAM": 64, "URAM": 0, "DSP": 256},
+              "ports": []},
+  "store_0": {"module": "store", "area": {"LUT": 55000, "FF": 60000, "BRAM": 16, "URAM": 0, "DSP": 0},
+              "ports": [{"name": "dst", "width": 512}]}},
+ "fifos": {
+  "x": {"from": "load_0", "to": "comp_0", "width": 512, "depth": 2},
+  "y": {"from": "comp_0", "to": "comp_1", "width": 512, "depth": 2},
+  "z": {"from": "comp_1", "to": "store_0", "width": 512, "depth": 2}}}

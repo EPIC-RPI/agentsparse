@@ -1,0 +1,47 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2023.2.2 (lin64) Build 4126759 Thu Feb  8 23:52:05 MST 2024
+| Date         : Fri Nov 20 00:31:12 2026
+| Host         : fpga-host.example.org running 64-bit unknown
+| Command      : report_utilization -hierarchical -file <build>/ooc_mp1/synth_utilization_hier.rpt
+| Design       : mp_krnl
+| Device       : xcu280-fsvh2892-2L-e
+| Speed File   : -2L
+| Design State : Synthesized
+----------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-------------------+--------------------------+------------+------------+---------+------+------+--------+--------+------+------------+
+|      Instance     |          Module          | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | URAM | DSP Blocks |
++-------------------+--------------------------+------------+------------+---------+------+------+--------+--------+------+------------+
+| mp_krnl           |                    (top) |       1909 |       1405 |     504 |    0 | 1784 |      0 |      0 |    1 |          0 |
+|   (mp_krnl)       |                    (top) |          0 |          0 |       0 |    0 |    0 |      0 |      0 |    0 |          0 |
+|   u_control       |               mp_control |        888 |        888 |       0 |    0 | 1029 |      0 |      0 |    1 |          0 |
+|     (u_control)   |               mp_control |          2 |          2 |       0 |    0 |    3 |      0 |      0 |    0 |          0 |
+|     u_counters    |              mp_counters |        227 |        227 |       0 |    0 |  582 |      0 |      0 |    0 |          0 |
+|     u_csr         |                   mp_csr |        659 |        659 |       0 |    0 |  444 |      0 |      0 |    0 |          0 |
+|     u_table       |              asp_ram_sdp |          0 |          0 |       0 |    0 |    0 |      0 |      0 |    1 |          0 |
+|   u_datapath      |              mp_datapath |        736 |        288 |     448 |    0 |  381 |      0 |      0 |    0 |          0 |
+|     u_adapter     |            mp_rd_adapter |        262 |        110 |     152 |    0 |   96 |      0 |      0 |    0 |          0 |
+|       (u_adapter) |            mp_rd_adapter |         13 |         13 |       0 |    0 |   83 |      0 |      0 |    0 |          0 |
+|       u_rsp_fifo  |                 asp_fifo |        249 |         97 |     152 |    0 |   13 |      0 |      0 |    0 |          0 |
+|     u_checksum    |              mp_checksum |         98 |         98 |       0 |    0 |   97 |      0 |      0 |    0 |          0 |
+|     u_consumer    |              mp_consumer |          0 |          0 |       0 |    0 |   32 |      0 |      0 |    0 |          0 |
+|     u_drain       |                 mp_drain |        376 |         80 |     296 |    0 |  156 |      0 |      0 |    0 |          0 |
+|       (u_drain)   |                 mp_drain |         31 |         31 |       0 |    0 |  137 |      0 |      0 |    0 |          0 |
+|       u_buf       | asp_fifo__parameterized0 |        345 |         49 |     296 |    0 |   19 |      0 |      0 |    0 |          0 |
+|   u_unit0         |           mp_passthrough |         80 |         80 |       0 |    0 |  130 |      0 |      0 |    0 |          0 |
+|   u_unit1         |          mp_index_gather |        205 |        149 |      56 |    0 |  244 |      0 |      0 |    0 |          0 |
+|     (u_unit1)     |          mp_index_gather |         65 |         65 |       0 |    0 |  234 |      0 |      0 |    0 |          0 |
+|     u_prefetch    | asp_fifo__parameterized1 |        140 |         84 |      56 |    0 |   10 |      0 |      0 |    0 |          0 |
++-------------------+--------------------------+------------+------------+---------+------+------+--------+--------+------+------------+
+
+

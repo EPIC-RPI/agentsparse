@@ -1,0 +1,235 @@
+{
+  "name": "axi_lite_xbar",
+  "kind": "vendored",
+  "category": "axi",
+  "function": "Fully connected AXI4-Lite crossbar: N masters, M slaves, address rules with a default slave, a decode-error slave for unmapped addresses",
+  "keywords": [
+    "axi-lite",
+    "axil",
+    "crossbar",
+    "xbar",
+    "interconnect",
+    "register bus",
+    "arbiter",
+    "csr"
+  ],
+  "source": {
+    "repo": "https://github.com/pulp-platform/axi",
+    "tag": "v0.39.11",
+    "commit": "42ca270ebd8bbbc1c64ddc0ca712e722eb9e3f06",
+    "file": "third_party/axi/src/axi_lite_xbar.sv",
+    "license": "SHL-0.51",
+    "credit": "PULP platform (ETH Zurich, University of Bologna)"
+  },
+  "origin": {
+    "by": "vendored",
+    "repo": "https://github.com/pulp-platform/axi",
+    "tag": "v0.39.11",
+    "commit": "42ca270ebd8bbbc1c64ddc0ca712e722eb9e3f06",
+    "license": "SHL-0.51",
+    "credit": "PULP platform (ETH Zurich, University of Bologna)",
+    "modified": false
+  },
+  "handshake": "AXI4-Lite (req/resp structs from axi/typedef.svh), per slave and master port",
+  "latency": "combinational with LatencyMode NO_LATENCY; one spill register per cut channel otherwise",
+  "throughput": "1 transaction per cycle per port; MaxMstTrans / MaxSlvTrans in flight",
+  "reset": "asynchronous active-low rst_ni (drive it from a register: the shell's rst_ni; lint S15)",
+  "parameters": [
+    {
+      "name": "Cfg",
+      "type": "axi_pkg::xbar_cfg_t",
+      "default": "'0"
+    },
+    {
+      "name": "aw_chan_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "w_chan_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "b_chan_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "ar_chan_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "r_chan_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "axi_req_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "axi_resp_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "rule_t",
+      "type": "type",
+      "default": "axi_pkg::xbar_rule_64_t"
+    },
+    {
+      "name": "MstIdxWidth",
+      "type": "int unsigned",
+      "default": "(Cfg.NoMstPorts > 32'd1) ? $clog2(Cfg.NoMstPorts) : 32'd1"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "rst_ni",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "test_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "slv_ports_req_i",
+      "dir": "input",
+      "type": "axi_req_t [Cfg.NoSlvPorts-1:0]"
+    },
+    {
+      "name": "slv_ports_resp_o",
+      "dir": "output",
+      "type": "axi_resp_t [Cfg.NoSlvPorts-1:0]"
+    },
+    {
+      "name": "mst_ports_req_o",
+      "dir": "output",
+      "type": "axi_req_t [Cfg.NoMstPorts-1:0]"
+    },
+    {
+      "name": "mst_ports_resp_i",
+      "dir": "input",
+      "type": "axi_resp_t [Cfg.NoMstPorts-1:0]"
+    },
+    {
+      "name": "addr_map_i",
+      "dir": "input",
+      "type": "rule_t [Cfg.NoAddrRules-1:0]"
+    },
+    {
+      "name": "en_default_mst_port_i",
+      "dir": "input",
+      "type": "logic [Cfg.NoSlvPorts-1:0]"
+    },
+    {
+      "name": "default_mst_port_i",
+      "dir": "input",
+      "type": "logic [Cfg.NoSlvPorts-1:0][MstIdxWidth-1:0]"
+    }
+  ],
+  "fixture": "tb/third_party/rtl/tbw_axi_lite_xbar.sv",
+  "bench": "tb/third_party/test_axi_lite_xbar.py",
+  "tested": [
+    {
+      "point": {
+        "DW": 32,
+        "CUT": 0,
+        "MAX_TRANS": 1
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_third_party.py"
+    },
+    {
+      "point": {
+        "DW": 64,
+        "AW": 16,
+        "BASE": 16384,
+        "LIMIT": 32768,
+        "CUT": 1,
+        "MAX_TRANS": 4
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_third_party.py"
+    }
+  ],
+  "replaces": [],
+  "notes": [
+    "vendored with its dependencies axi_lite_demux, axi_lite_mux and axi_lite_to_axi (the decode-error path); used by the operator kernel's call sequencer (harness/operator/rtl/op_seq_xbar.sv, 2 x 2, NO_LATENCY, one rule)",
+    "its rr_arb_tree assertions fire in the first edges of a simulation with random initial state while the reset synchronizer driving rst_ni is still random; fastsim's program mode checks assertions from the end of the reset",
+    "cost at the operator kernel's configuration (2 x 2, 12-bit addresses, 32-bit data, NO_LATENCY, one transaction in flight; fixture point CUT 0, MAX_TRANS 1): the yosys entry (375 LUT, 56 FF, an estimate). No Vivado entry yet: the figures quoted here before (661 and 381 LUT, 56 FF, from two syntheses of the kernel around it) had no record behind them and are dropped; measure it under a vendor slot with python -m agentsparse.harness.lib.measure axi_lite_xbar --set DW=32 --set CUT=0 --set MAX_TRANS=1 --steps vivado --write"
+  ],
+  "measured": [
+    {
+      "point": {
+        "DW": 32,
+        "CUT": 0,
+        "MAX_TRANS": 1
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 375,
+      "ff": 56,
+      "carry": 0,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "9207d06160f58d66411afd0a4122326f917957dc4a3df9f7704aaf4d835ca96b",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_axi_lite_xbar.sv",
+          "third_party/axi/include/axi/assign.svh",
+          "third_party/axi/include/axi/typedef.svh",
+          "third_party/axi/src/axi_atop_filter.sv",
+          "third_party/axi/src/axi_err_slv.sv",
+          "third_party/axi/src/axi_intf.sv",
+          "third_party/axi/src/axi_lite_demux.sv",
+          "third_party/axi/src/axi_lite_mux.sv",
+          "third_party/axi/src/axi_lite_to_axi.sv",
+          "third_party/axi/src/axi_lite_xbar.sv",
+          "third_party/axi/src/axi_pkg.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/include/common_cells/registers.svh",
+          "third_party/common_cells/src/addr_decode.sv",
+          "third_party/common_cells/src/addr_decode_dync.sv",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/counter.sv",
+          "third_party/common_cells/src/delta_counter.sv",
+          "third_party/common_cells/src/fifo_v3.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv",
+          "third_party/common_cells/src/stream_register.sv"
+        ],
+        "params": {
+          "AW": 12,
+          "DW": 32,
+          "BASE": 3584,
+          "LIMIT": 3840,
+          "CUT": 0,
+          "MAX_TRANS": 1
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ]
+}

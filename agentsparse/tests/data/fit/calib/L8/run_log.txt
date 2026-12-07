@@ -1,0 +1,100 @@
+# puts "AGENTSPARSE_FIT_SYNTH $t_synth"
+AGENTSPARSE_FIT_SYNTH 713
+## puts "AGENTSPARSE_FIT_REGION 25 ranges, 2 sites prohibited"
+AGENTSPARSE_FIT_REGION 25 ranges, 2 sites prohibited
+INFO: [Place 30-746] Post Placement Timing Summary WNS=0.190. For the most accurate timing information please run report_timing.
+INFO: [Place 30-612] Post-Placement Estimated Congestion 
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+| Direction | Region Size       | Region Size       | Region Size       |
+|___________|___________________|___________________|___________________|
+|      North|                1x1|                1x1|                8x8|
+|___________|___________________|___________________|___________________|
+|      South|                1x1|                1x1|                4x4|
+|___________|___________________|___________________|___________________|
+|       East|                8x8|                2x2|              16x16|
+|___________|___________________|___________________|___________________|
+|       West|                1x1|                1x1|                4x4|
+|___________|___________________|___________________|___________________|
+
+# puts "AGENTSPARSE_FIT_PLACED $t_place"
+AGENTSPARSE_FIT_PLACED 869
+ Number of Nodes with overlaps = 0
+Phase 4.1 Global Iteration 0
+ Number of Nodes with overlaps = 69147
+ Number of Nodes with overlaps = 7669
+ Number of Nodes with overlaps = 1101
+ Number of Nodes with overlaps = 278
+ Number of Nodes with overlaps = 102
+ Number of Nodes with overlaps = 58
+ Number of Nodes with overlaps = 34
+ Number of Nodes with overlaps = 21
+ Number of Nodes with overlaps = 13
+ Number of Nodes with overlaps = 8
+ Number of Nodes with overlaps = 5
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+Phase 4.1 Global Iteration 0 | Checksum: 23b253028
+Phase 4.2 Global Iteration 1
+ Number of Nodes with overlaps = 1733
+ Number of Nodes with overlaps = 225
+ Number of Nodes with overlaps = 64
+ Number of Nodes with overlaps = 19
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 0
+Phase 4.2 Global Iteration 1 | Checksum: 1d6d012b6
+Phase 4.3 Global Iteration 2
+ Number of Nodes with overlaps = 2319
+ Number of Nodes with overlaps = 346
+ Number of Nodes with overlaps = 145
+ Number of Nodes with overlaps = 46
+ Number of Nodes with overlaps = 28
+ Number of Nodes with overlaps = 14
+ Number of Nodes with overlaps = 9
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+Phase 4.3 Global Iteration 2 | Checksum: 1ab7e3cf5
+Phase 4.4 Global Iteration 3
+ Number of Nodes with overlaps = 463
+ Number of Nodes with overlaps = 137
+ Number of Nodes with overlaps = 42
+ Number of Nodes with overlaps = 15
+ Number of Nodes with overlaps = 8
+ Number of Nodes with overlaps = 6
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 0
+Phase 4.4 Global Iteration 3 | Checksum: 24e58b9e3
+Phase 4.5 Global Iteration 4
+ Number of Nodes with overlaps = 530
+ Number of Nodes with overlaps = 90
+ Number of Nodes with overlaps = 31
+ Number of Nodes with overlaps = 14
+ Number of Nodes with overlaps = 9
+ Number of Nodes with overlaps = 5
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+Phase 4.5 Global Iteration 4 | Checksum: 255cac508
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-57] Estimated Timing Summary | WNS=-0.003 | TNS=-0.003 | WHS=0.019  | THS=0.000  |
+INFO: [Route 35-16] Router Completed Successfully
+# puts "AGENTSPARSE_FIT_ROUTED $t_route"
+AGENTSPARSE_FIT_ROUTED 1307
+# puts "AGENTSPARSE_FIT_DONE $t_synth $t_place $t_route"
+AGENTSPARSE_FIT_DONE 713 869 1307

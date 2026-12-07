@@ -1,0 +1,94 @@
+{
+  "about": "Upstream files vendored unmodified under this directory; checked by python -m agentsparse.harness.lib.vendor verify",
+  "repos": {
+    "common_cells": {
+      "url": "https://github.com/pulp-platform/common_cells.git",
+      "tag": "v1.40.0",
+      "commit": "1281545696eb3fcba50ec5b4275993476a3c710e",
+      "license": "SHL-0.51",
+      "file_licenses": {
+        "include/common_cells/assertions.svh": "Apache-2.0"
+      },
+      "file_licenses_note": "files whose own header states another licence than the repository's: assertions.svh is lowRISC's (Copyright lowRISC contributors, SPDX Apache-2.0), shipped unmodified in common_cells",
+      "files": {
+        "LICENSE": "6527a46225891b976fa94f634f6ee0cd22e1c7129d6f11c5c98c997627625fc7",
+        "README.md": "754a0c7ade2e804dc8fb861fb13f0068489a8cc0cd50dcabeb301afcd38c9bf8",
+        "include/common_cells/assertions.svh": "d39c7afa893656e235b0019233c1bcf12491cd421639791c827cc53236bd4841",
+        "include/common_cells/registers.svh": "532dfd1723d2936421b921235abdafcc8ca407990224992ca13575fdb620053a",
+        "src/addr_decode.sv": "4d124ff240e5dd38cd3d4f73fc26754041e7105d4599eb581e6bed4bdc1cc34a",
+        "src/addr_decode_dync.sv": "8360f958a1a81c54e96dfbb9e5d3392c9c475b1b7a9ebb1e0c2dbbbbf8ec0b29",
+        "src/binary_to_gray.sv": "99e8a0bac473921d7e2c0f5e248f88705e3f44f9aeaa4d637cecf5fbf2a4d511",
+        "src/cdc_fifo_gray.sv": "1592390f962a957869ecb55e93e3ebfa2dfec61070ea2b7a60624cd42aa40835",
+        "src/cf_math_pkg.sv": "bbf0614771ceb9526356bb8e5234787324ef215884bc11b4aa27e91fc3cc8910",
+        "src/counter.sv": "b7a9b5fc11ce4def51133f27ec0470a18ae7c8c6b1161f21c948ae848b693f58",
+        "src/delta_counter.sv": "95e28f8eaca7d5524081d51f2ea8b43a14bc8a5837dcf8f65080c09b85943636",
+        "src/fall_through_register.sv": "2a2e281a7f74e453d4241c96b73e93575536d8013f4bd0c880ef926391b3ff69",
+        "src/fifo_v3.sv": "861ea44cbd3129731b77977da36fb0dac1a1350d7df664a1b4310423e7d272bc",
+        "src/gray_to_binary.sv": "e8cc57b3e6a6accb91a5f204d0f71a95ec7383f9975c727b70fa49fa6bc72470",
+        "src/id_queue.sv": "103c09c4ef9861f8274ceed40436ed89884eb993067b0bb587b9fcf19bdc69fb",
+        "src/lzc.sv": "f31989be4369ea7c4809c0c3d61df28581e9ac7666005fde6e476a975d1acd07",
+        "src/onehot_to_bin.sv": "bfbc49c07e4d79e4cadcd5e3651f5875842c710626fe31fd62f785fd77fa6703",
+        "src/popcount.sv": "0b47c30d0fe24704bebc7136606ba6a72dd3d6a4229ed5d13a707207d829baa1",
+        "src/rr_arb_tree.sv": "f72bc188ea8253230a722bfb6436ab31b6e41c26020fa4ba4eebd93025984f7e",
+        "src/spill_register.sv": "97bf85128f538c54c749896b8eee5fcfe4b27c16845d2a17990979a63b09f2ec",
+        "src/spill_register_flushable.sv": "3285eb2e557f6377de88df91751b0bccdad07b16be9d926314a52a23e964f02c",
+        "src/stream_arbiter.sv": "727cfd2af43220b85c91f4098f9372d10aca1a0115cd614fe98a8730fb5bb1f8",
+        "src/stream_arbiter_flushable.sv": "e84cc7246b72cb7a6f0157b0b3cdc7cb0756fee323aeb16defa5f88d8db5dc77",
+        "src/stream_fifo.sv": "b24dbfeff17323b339fcf38854e5dfadd8b8e15489936d4a029988ece240eac3",
+        "src/stream_fork.sv": "d1343d5dd71adcf092cbdcaff4b7592e788bc7e79ab2676bc94f04129dfe0992",
+        "src/stream_join.sv": "891c90f2a487d0f96412009026e7f47cb62f66cd0ac3d6b0332cc118b26896f7",
+        "src/stream_join_dynamic.sv": "c2f5451be36f6ef9faad6cc17c1df90f958781209d5aac5d924ce4ce079ef607",
+        "src/stream_register.sv": "2e0e5b6d09ce4ade0881938ee042dcbc78438638fa2592338a374f88a3c27304",
+        "src/sync.sv": "cc7605468d124b0af0d4b2d17323ade1f4093bc96999fab037b9dacac5fe5956"
+      }
+    },
+    "axi": {
+      "url": "https://github.com/pulp-platform/axi.git",
+      "tag": "v0.39.11",
+      "commit": "42ca270ebd8bbbc1c64ddc0ca712e722eb9e3f06",
+      "license": "SHL-0.51",
+      "files": {
+        "LICENSE": "6527a46225891b976fa94f634f6ee0cd22e1c7129d6f11c5c98c997627625fc7",
+        "README.md": "e6bd83aeae442ea20500d3a5c217850b8b89f319f32ea0adf0056a22d15e022d",
+        "include/axi/assign.svh": "8d6aa6ecc736515db75bb691e377b64753310c442e107757b99caabdf043b6cd",
+        "include/axi/typedef.svh": "63f095042c9183f977e95307df14ce0baa06b71121491a380af289f8b309482c",
+        "src/axi_atop_filter.sv": "65556ca9b151496e7e67f625d173e4a40b9de34a82bd877b6182099f539ab9b1",
+        "src/axi_burst_splitter.sv": "658a192648b7845af6526794d0e8d9c9031252ee09c5e20d7caf33f585387d4f",
+        "src/axi_burst_splitter_gran.sv": "a4840720643f3c7ebf994ba06f00233424ea6e038f084ea7eefe7907f46a6b35",
+        "src/axi_cut.sv": "b1e8e3c8480d9b2b2f5e15c81e40278a98d227e50f6003e68f2d86a98171f9aa",
+        "src/axi_demux.sv": "3c165a36d2efd88e0714d2e20dcea9375c0e211b0091252e6b082b884b9fd23b",
+        "src/axi_demux_id_counters.sv": "fb1f48bf188a28e693f7fd977f1bc52c60234f21874bc9c02b75ccd0ed01945a",
+        "src/axi_demux_simple.sv": "6aa93c6c442db7b52f2daa9be0b4cfc5a79dc835abfd6ab65355950ed07558c2",
+        "src/axi_dw_converter.sv": "c21ec884bd4af6a5a5cff6588548108baf24838d76ff1f0e9bda8968e3fc2649",
+        "src/axi_dw_downsizer.sv": "f70e859f9a9c3d3b67de6092253c3ea75ca750d2518f9dc04336e0fb132ff6c9",
+        "src/axi_dw_upsizer.sv": "4a46c6cb9a17ab4bd739ad907a254f0f8bf7ed2ba6dd1a13200ea02bce5c5e2e",
+        "src/axi_err_slv.sv": "904a47ccd9151e35971e5ea9d1ab2a386585addec4b8613185aca5b579fb4062",
+        "src/axi_fifo.sv": "5172d0e93fbf4a59196a69ec2ddc760dfed7dd79d7a049be291c6a7cba3ba735",
+        "src/axi_intf.sv": "85dea3129f2f63e6a06d1ee210fa1b76a689694e9f9fb5c489948d7eefd1c0ac",
+        "src/axi_lite_demux.sv": "cdf54ad6849b28c6c9f55227d2c61170bc1a50c1d499c12c9f3b3e46366934c6",
+        "src/axi_lite_mux.sv": "782c4ae12833770bcc4c65b9c7f869aa7d679ac3b52039ccbee6fd92f67611e0",
+        "src/axi_lite_regs.sv": "e55cc8e7c3aa2377c2f11330f9ca13c1b2bce45f84017eed9d286452ce163823",
+        "src/axi_lite_to_axi.sv": "f35ec83cc2168898f880e5edfcdf3a4ef323b11216f540233062cd27a692cb86",
+        "src/axi_lite_xbar.sv": "3ffa30755647a1a7aa3923e4ab03cd31d237934e3dc1a0a537c63e95aad8cb9e",
+        "src/axi_multicut.sv": "2dd21cd472c3c448a35814b8614ad68eb7c8ab7a00ed89935371a2f5de5bec68",
+        "src/axi_pkg.sv": "244bd5cb3c5bc58d786f2ed2f5eeefd910c4fe03a175f4a2888c6a2ea1c430dc"
+      }
+    },
+    "fable5_llm": {
+      "url": "https://github.com/coreyhahn/fable5_llm.git",
+      "tag": null,
+      "commit": "5da450c006b3ad14cf1f1c229309a5128f4cbd12",
+      "license": "MIT",
+      "files": {
+        "LICENSE": "06ae63672d8b6f1f9305b508d659d6e3af702322d4910925fedc5e692a9e300d",
+        "rtl/fx_pkg.sv": "035f802f8505cd1feb2a52e594b1650b5ac7c4ed3cf417b92b488cd920a9cab6",
+        "rtl/fx_recip.sv": "faa2997d6b3083651f80c3485d8e2953c9d67ecfed51e8f42d2fee4b7fae3378",
+        "rtl/fx_rsqrt.sv": "9f6f091e098ba0e67487184be60304db46a07e28017533d6d37760c06a2ffe5d",
+        "rtl/fx_silu.sv": "5fa5d0c31ed38708603364e28bc279c7a8f714010e734fedac4414ade2bf10c1",
+        "rtl/roms/recip_rom.hex": "6acfec8f3354f27f0365a54acff1eac140c49308e073dec91ff59487f6c2b467",
+        "rtl/roms/rsqrt_rom.hex": "a297c1e880d10befae4e7d2dbfc32ac383c91a391daca04147afb845b84fe9cb",
+        "rtl/roms/sigmoid_pair_rom.hex": "584a9c7d1490acdd74deda77a73b33c8c4b8b7134f89ef205c6ad90b2a52bc6e"
+      }
+    }
+  }
+}

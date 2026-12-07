@@ -1,0 +1,74 @@
+AGENTSPARSE_FIT_SYNTH 260
+INFO: [Place 30-746] Post Placement Timing Summary WNS=0.210. For the most accurate timing information please run report_timing.
+INFO: [Place 30-612] Post-Placement Estimated Congestion 
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+| Direction | Region Size       | Region Size       | Region Size       |
+|___________|___________________|___________________|___________________|
+|      North|                4x4|                1x1|                8x8|
+|___________|___________________|___________________|___________________|
+|      South|                1x1|                2x2|                4x4|
+|___________|___________________|___________________|___________________|
+|       East|                1x1|                1x1|                8x8|
+|___________|___________________|___________________|___________________|
+|       West|                2x2|                1x1|                8x8|
+|___________|___________________|___________________|___________________|
+
+AGENTSPARSE_FIT_PLACED 486
+ Number of Nodes with overlaps = 0
+Phase 4.1 Global Iteration 0
+ Number of Nodes with overlaps = 26595
+ Number of Nodes with overlaps = 3212
+ Number of Nodes with overlaps = 471
+ Number of Nodes with overlaps = 110
+ Number of Nodes with overlaps = 41
+ Number of Nodes with overlaps = 22
+ Number of Nodes with overlaps = 11
+ Number of Nodes with overlaps = 9
+ Number of Nodes with overlaps = 6
+ Number of Nodes with overlaps = 5
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+Phase 4.1 Global Iteration 0 | Checksum: 273515cac
+Phase 4.2 Global Iteration 1
+ Number of Nodes with overlaps = 401
+ Number of Nodes with overlaps = 52
+ Number of Nodes with overlaps = 5
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+Phase 4.2 Global Iteration 1 | Checksum: 1fcb2692a
+Phase 4.3 Global Iteration 2
+ Number of Nodes with overlaps = 611
+ Number of Nodes with overlaps = 69
+ Number of Nodes with overlaps = 33
+ Number of Nodes with overlaps = 12
+ Number of Nodes with overlaps = 6
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+Phase 4.3 Global Iteration 2 | Checksum: 2294d655a
+Phase 4.4 Global Iteration 3
+ Number of Nodes with overlaps = 251
+ Number of Nodes with overlaps = 55
+ Number of Nodes with overlaps = 19
+ Number of Nodes with overlaps = 12
+ Number of Nodes with overlaps = 8
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 0
+Phase 4.4 Global Iteration 3 | Checksum: 1d957e0bd
+INFO: [Route 35-57] Estimated Timing Summary | WNS=0.008  | TNS=0.000  | WHS=0.019  | THS=0.000  |
+INFO: [Route 35-16] Router Completed Successfully
+AGENTSPARSE_FIT_ROUTED 341
+AGENTSPARSE_FIT_DONE 260 486 341

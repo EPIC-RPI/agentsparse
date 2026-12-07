@@ -1,0 +1,42 @@
+// Properties: fdot_acc (asp prove fdot_acc; live assertions in every simulation)
+// prove:      HEAD_D=64 G_MAX=2 PAGE_T=1 N_CAND_W=2 LANE_ACC_W=8
+//
+// The response and output streams keep the valid/ready contract (the output's payload
+// stability is the vendored spill register's); every output beat ends a frame; job_done
+// comes only with an output transfer.
+
+module fdot_acc_props (
+    input logic clk,
+    input logic rst_n,
+    input logic rsp_valid,
+    input logic rsp_ready,
+    input logic rsp_last,
+    input logic out_valid,
+    input logic out_ready,
+    input logic out_last,
+    input logic job_done
+);
+
+  /* verilator lint_off PROCASSINIT */  // a checker register starts from a declared value
+  logic seen_q = 1'b0;  // a reset has passed
+  /* verilator lint_on PROCASSINIT */
+
+  always_ff @(posedge clk) seen_q <= seen_q || !rst_n;
+  always @(posedge clk) begin  // sampled at the edge, as the module samples its inputs
+    if (seen_q && rst_n) begin
+      a_done_with_output : assert (!job_done || (out_valid && out_ready));
+      a_frame_beat : assert (!out_valid || out_last);
+      c_done : cover (job_done);
+    end
+  end
+
+  asp_stream_in_chk #(.W(1)) u_rsp_chk (
+      .clk, .rst_n, .valid(rsp_valid), .ready(rsp_ready), .data(rsp_last)
+  );
+  asp_stream_out_chk #(.W(1), .FAIR(2)) u_out_chk (
+      .clk, .rst_n, .valid(out_valid), .ready(out_ready), .data(out_last)
+  );
+
+endmodule
+
+bind fdot_acc fdot_acc_props u_props (.*);

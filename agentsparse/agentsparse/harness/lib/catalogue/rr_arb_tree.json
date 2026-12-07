@@ -1,0 +1,464 @@
+{
+  "name": "rr_arb_tree",
+  "kind": "vendored",
+  "category": "arbiter",
+  "function": "Round-robin (or fair) arbitration tree over NumIn requesters with data and index out",
+  "keywords": [
+    "arbiter",
+    "round robin",
+    "rr",
+    "mux",
+    "priority",
+    "select one of n"
+  ],
+  "source": {
+    "repo": "https://github.com/pulp-platform/common_cells",
+    "tag": "v1.40.0",
+    "commit": "1281545696eb3fcba50ec5b4275993476a3c710e",
+    "file": "third_party/common_cells/src/rr_arb_tree.sv",
+    "license": "SHL-0.51",
+    "credit": "PULP platform (ETH Zurich, University of Bologna)"
+  },
+  "origin": {
+    "by": "vendored",
+    "repo": "https://github.com/pulp-platform/common_cells",
+    "tag": "v1.40.0",
+    "commit": "1281545696eb3fcba50ec5b4275993476a3c710e",
+    "license": "SHL-0.51",
+    "credit": "PULP platform (ETH Zurich, University of Bologna)",
+    "modified": false
+  },
+  "handshake": "req/gnt; with AxiVldRdy = 1 they are valid/ready; LockIn = 1 holds the decision while the output is stalled",
+  "latency": "0 cycles (combinational tree); priority state registered",
+  "throughput": "1 grant per cycle",
+  "reset": "asynchronous active-low rst_ni (drive it from a register, the rst_ni of the unit top's asp_rst_bridge; never from rst_n or logic: lint S15)",
+  "parameters": [
+    {
+      "name": "NumIn",
+      "type": "int unsigned",
+      "default": "64",
+      "note": "requesters, any count >= 1"
+    },
+    {
+      "name": "DataWidth",
+      "type": "int unsigned",
+      "default": "32"
+    },
+    {
+      "name": "DataType",
+      "type": "type",
+      "default": "logic [DataWidth-1:0]"
+    },
+    {
+      "name": "ExtPrio",
+      "type": "bit",
+      "default": "1'b0"
+    },
+    {
+      "name": "AxiVldRdy",
+      "type": "bit",
+      "default": "1'b0",
+      "note": "1: req/gnt follow valid/ready"
+    },
+    {
+      "name": "LockIn",
+      "type": "bit",
+      "default": "1'b0",
+      "note": "1: keep the winner while gnt_i is low (needed for the ready/valid rule)"
+    },
+    {
+      "name": "FairArb",
+      "type": "bit",
+      "default": "1'b1",
+      "note": "1: fair among active requesters"
+    },
+    {
+      "name": "IdxWidth",
+      "type": "int unsigned",
+      "default": "(NumIn > 32'd1) ? unsigned'($clog2(NumIn)) : 32'd1"
+    },
+    {
+      "name": "idx_t",
+      "type": "type",
+      "default": "logic [IdxWidth-1:0]"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "rst_ni",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "flush_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "rr_i",
+      "dir": "input",
+      "type": "idx_t"
+    },
+    {
+      "name": "req_i",
+      "dir": "input",
+      "type": "logic [NumIn-1:0]"
+    },
+    {
+      "name": "gnt_o",
+      "dir": "output",
+      "type": "logic [NumIn-1:0]"
+    },
+    {
+      "name": "data_i",
+      "dir": "input",
+      "type": "DataType [NumIn-1:0]"
+    },
+    {
+      "name": "req_o",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "gnt_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "data_o",
+      "dir": "output",
+      "type": "DataType"
+    },
+    {
+      "name": "idx_o",
+      "dir": "output",
+      "type": "idx_t"
+    }
+  ],
+  "fixture": "tb/third_party/rtl/tbw_rr_arb_tree.sv",
+  "bench": "tb/third_party/test_rr_arb_tree.py",
+  "tested": [
+    {
+      "point": {
+        "N": 4,
+        "W": 8
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_third_party.py"
+    },
+    {
+      "point": {
+        "N": 5,
+        "W": 16,
+        "FAIR": 0
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_third_party.py"
+    }
+  ],
+  "replaces": [
+    "mem_ctrl/rtl/mc_pick_oldest.sv round-robin pick and mc_first_set.sv first-set encoder for new designs"
+  ],
+  "notes": [
+    "with LockIn = 0 the output payload changes while the output is stalled (our bench's hold check fails; documented upstream as the LockIn option); the fixture sets LockIn = 1",
+    "not an oldest-first pick: with ExtPrio it grants the input at rr_i if it requests, else 'a random other active input' (the cell's header); first-at-or-after an index is two lzc (checked 2026-11-22 for mem_ctrl mc_pick_oldest)"
+  ],
+  "measured": [
+    {
+      "point": {
+        "N": 4,
+        "W": 8
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 29,
+      "lut_as_logic": 29,
+      "lut_as_memory": 0,
+      "ff": 7,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 0,
+      "wns_ns": 2.323,
+      "logic_levels": 3,
+      "fmax_est_mhz": 989.8,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "006f623d53c82ba8cd4c298600e83343ff9851cb0daa2391d7b92d85ed8fd4e0",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_rr_arb_tree.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv"
+        ],
+        "params": {
+          "N": 4,
+          "W": 8,
+          "FAIR": 1,
+          "LOCK": 1
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 1ea03a6cea, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "9b0f62cc617ed32c05ee28f409e48d828254320c0e1f1317995b408639f0f4bb",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 1ea03a6cea, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "1ea03a6cea",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure rr_arb_tree --set N=4 --set W=8 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "N": 5,
+        "W": 16,
+        "FAIR": 0
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 48,
+      "lut_as_logic": 48,
+      "lut_as_memory": 0,
+      "ff": 9,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 0,
+      "wns_ns": 2.356,
+      "logic_levels": 3,
+      "fmax_est_mhz": 1023.2,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "006f623d53c82ba8cd4c298600e83343ff9851cb0daa2391d7b92d85ed8fd4e0",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_rr_arb_tree.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv"
+        ],
+        "params": {
+          "N": 5,
+          "W": 16,
+          "FAIR": 0,
+          "LOCK": 1
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 1ea03a6cea, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "9b0f62cc617ed32c05ee28f409e48d828254320c0e1f1317995b408639f0f4bb",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 1ea03a6cea, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "1ea03a6cea",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure rr_arb_tree --set N=5 --set W=16 --set FAIR=0 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "N": 4,
+        "W": 8
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 13.90932,
+      "cells": 123,
+      "worst_slack_ps": 3032.39,
+      "tns_ps": 0.0,
+      "async_flops": 7,
+      "recovery_ps": 3283.31,
+      "removal_ps": 26.02,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "006f623d53c82ba8cd4c298600e83343ff9851cb0daa2391d7b92d85ed8fd4e0",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_rr_arb_tree.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv"
+        ],
+        "params": {
+          "N": 4,
+          "W": 8,
+          "FAIR": 1,
+          "LOCK": 1
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 58c5ea03c7, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 58c5ea03c7, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "58c5ea03c7",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure rr_arb_tree --set N=4 --set W=8 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "N": 5,
+        "W": 16,
+        "FAIR": 0
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 19.63926,
+      "cells": 159,
+      "worst_slack_ps": 2989.5,
+      "tns_ps": 0.0,
+      "async_flops": 9,
+      "recovery_ps": 3277.36,
+      "removal_ps": 31.07,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "006f623d53c82ba8cd4c298600e83343ff9851cb0daa2391d7b92d85ed8fd4e0",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_rr_arb_tree.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv"
+        ],
+        "params": {
+          "N": 5,
+          "W": 16,
+          "FAIR": 0,
+          "LOCK": 1
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 58c5ea03c7, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 58c5ea03c7, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "58c5ea03c7",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure rr_arb_tree --set N=5 --set W=16 --set FAIR=0 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "N": 4,
+        "W": 8
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 60,
+      "ff": 7,
+      "carry": 0,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "006f623d53c82ba8cd4c298600e83343ff9851cb0daa2391d7b92d85ed8fd4e0",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_rr_arb_tree.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv"
+        ],
+        "params": {
+          "N": 4,
+          "W": 8,
+          "FAIR": 1,
+          "LOCK": 1
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    },
+    {
+      "point": {
+        "N": 5,
+        "W": 16,
+        "FAIR": 0
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 211,
+      "ff": 9,
+      "carry": 1,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "006f623d53c82ba8cd4c298600e83343ff9851cb0daa2391d7b92d85ed8fd4e0",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_rr_arb_tree.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/lzc.sv",
+          "third_party/common_cells/src/rr_arb_tree.sv"
+        ],
+        "params": {
+          "N": 5,
+          "W": 16,
+          "FAIR": 0,
+          "LOCK": 1
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ]
+}

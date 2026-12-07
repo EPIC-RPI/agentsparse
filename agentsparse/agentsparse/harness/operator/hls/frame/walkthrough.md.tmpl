@@ -1,0 +1,86 @@
+# Walkthrough: fdot_hls (the operator frame unit, in C++)
+
+The operator harness's frame starter (`asp harness init UNIT --starter frame`) written in
+C++ for Vitis HLS: the same descriptor, the same golden model (`model/fdot_hls.py`), the
+same slot ports. The C++ in `hw/hls/fdot_hls_stages.h` is the reviewed description; the
+RTL Vitis generates is verified (C model against the golden vectors, the cocotb
+testbench, `asp prove` at the unit boundary, the whole kernel on fastsim), not reviewed.
+
+```
+fdot_hls             hw/rtl/fdot_hls.sv: slot ports <- generated ports (start held until
+│                    ap_ready, AXI read address/data channels <- request/response port)
+└── fdot_hls_gen_fdot_hls  generated from hw/hls/fdot_hls.cpp
+    └── frames       frame_loop: load, decode, key_sums, dots, one output beat
+```
+
+## decode
+
+**What.** The job of one frame from its descriptor beat. Golden: `front_job`.
+
+**Why this shape.** Bit fields of one 256-bit word, read with `range()`: the descriptor
+layout of `model/fdot_hls.py`. Combinational.
+
+**Timing.** Inlined into `frames`.
+
+## key_sums
+
+**What.** Reads the pages of the job and sums every key element over the tokens read.
+Golden: `acc_sums` (it dots each query with these sums).
+
+**Why this shape.** The golden function computes `q @ k.sum(axis=0)`: summing the keys
+first needs 32 adders per beat instead of `G_MAX` x 32 multipliers. The inner loop over a
+page's beats has an affine address, so Vitis infers one burst per page (cut by the AXI
+master at `max_read_burst_length = 16` beats); the page loop is not pipelined, so each
+page pays the memory's round trip before its first beat.
+
+**Timing.** `beat_loop` at II=1: per page 64 cycles of beats plus the memory's round trip.
+#@wr
+
+In the write variant `res` is a manual-burst master (`hls::burst_maxi`, the only way
+Vitis gives a write its byte enables): each page is one `read_request` of its 64 beats,
+then one `read()` a beat; the AXI master still cuts the request at
+`max_read_burst_length`.
+#@end
+
+## dots
+
+**What.** Per query, the dot product of its elements with the key sums; zero for the
+queries above the frame's G. Golden: `acc_sums`.
+
+**Why this shape.** `G_MAX` x 32 multiply-adds per cycle over a key vector's four beats.
+
+**Timing.** `dot_loop` at II=1, four iterations plus the multiply-add depth.
+
+#@wr
+## lane_mask
+
+**What.** The byte enables of a frame's log write: the bytes of its `g` output lanes
+(eight bytes each), so the lanes above `g` keep what the log held. Golden: `log_strobe`.
+
+**Why this shape.** One mask bit per byte of the beat (Vitis' `ap_int<sizeof(beat)>`),
+set lane by lane; it reaches the slot's `wr_dstrb` as the AXI `WSTRB`.
+
+**Timing.** Combinational (inlined).
+
+#@end
+## frames
+
+**What.** The call: per frame the descriptor and query beats from `in_s`, the job, the
+key sums and one output beat. Golden: `golden`.
+
+**Why this shape.** One frame after another, no overlap of a frame's input, its pages and
+its output: the simplest C++ form, kept to measure what Vitis makes of it.
+
+**Timing.** Per frame: 17 cycles of input beats, then `key_sums`, `dots` and one output beat, in sequence.
+
+## fdot_hls
+
+**What.** The top (interface pragmas, one call) and its hand-written wrapper. Golden:
+`golden`.
+
+**Why this shape.** `ap_ctrl_hs` for the slot's start/done, `axis` streams for the input
+and output frames, an AXI4 read master (`m_axi`, `offset=off`, the key image's byte
+address as the scalar `k_base`) that the wrapper maps onto the slot's request/response
+port: AR is a request (`ARLEN + 1` beats, `ARID` as the tag), R a response.
+
+**Timing.** As `frames`.

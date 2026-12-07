@@ -1,0 +1,40 @@
+`verilator_config
+// Waivers (Verilator configuration) for the vendored PULP cells (our file; the cells are unmodified).
+// (A comment may not start with the word "verilator": Verilator reads it as a directive.)
+// Passed to Verilator, and only to Verilator, by every flow whose design holds a vendored
+// file (agentsparse.harness.lib.verilator_config). Each rule below was raised by the
+// cells at their tested parameter points (catalogue/*.toml lists the points) and is
+// waived for files under third_party/ only, so a study's own RTL keeps the full -Wall.
+//
+// Upstream style, not defects: unused ports, parameters and bits kept for generality,
+// unconnected outputs, width casts of 32-bit parameters and of the package's 128-bit
+// address type, unnamed generate blocks, several modules in one file.
+lint_off -rule UNUSEDSIGNAL -file "*/third_party/*"
+lint_off -rule UNUSEDPARAM -file "*/third_party/*"
+lint_off -rule PINCONNECTEMPTY -file "*/third_party/*"
+lint_off -rule WIDTHTRUNC -file "*/third_party/*"
+lint_off -rule WIDTHEXPAND -file "*/third_party/*"
+lint_off -rule UNSIGNED -file "*/third_party/*"
+lint_off -rule GENUNNAMED -file "*/third_party/*"
+lint_off -rule DECLFILENAME -file "*/third_party/*"
+// axi_dw_downsizer: two `case` statements on the burst type with no default
+// (WRAP is handled elsewhere); Verilator's own default leaves the address unchanged.
+lint_off -rule CASEINCOMPLETE -file "*/third_party/*"
+// id_queue.sv:193 assigns `empty`, which is never declared (an implicit one-bit net;
+// it is not read). Reported upstream as found here, not changed.
+lint_off -rule IMPLICIT -file "*/third_party/*"
+// axi_dw_downsizer: a grant vector read back through the round-robin tree; Verilator
+// cannot order it statically (a simulation-speed warning, not a loop in hardware).
+lint_off -rule UNOPTFLAT -file "*/third_party/*"
+// lzc: split_var hints on two node arrays, which the simulation build (--public-flat-rw,
+// as cocotb verilates) cannot honour; a simulation-speed hint only.
+lint_off -rule SPLITVAR -file "*/third_party/*"
+// The cells reset asynchronously (rst_ni) and their assertions sample the same reset
+// synchronously (disable iff), so the design's reset net is reported as flopped both
+// ways. It is reported on the design's own port, which no file pattern can scope; the
+// study side is covered by house rule S5 (synchronous active-low rst_n only).
+lint_off -rule SYNCASYNCNET
+// The fable5_llm cells open with `timescale 1ns/1ps; a design without a timescale of its
+// own is then reported on its own modules (TIMESCALEMOD), which no file pattern can scope.
+// Simulation time is not used by any rule here (the flows count clock cycles).
+lint_off -rule TIMESCALEMOD

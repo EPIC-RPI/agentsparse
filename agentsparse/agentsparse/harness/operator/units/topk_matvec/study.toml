@@ -1,0 +1,22 @@
+# The operator slot's reference unit, laid out as a study so `asp lint` checks every rule
+# (golden mirror, testbenches, walkthrough) and `asp regress` can cost it. The shell
+# (harness/operator) instantiates hw/rtl/op_topk_matvec.sv with these sources.
+[study]
+name       = "op-topk-matvec"
+visibility = "open"
+flavor     = "rtl"
+top        = "op_topk_matvec"
+package    = "0.2"
+
+[target]
+clk_mhz = 300
+part    = "site"
+asic    = "none"
+
+[harness]
+name     = "memory-path"
+baseline = "none"
+
+[style]
+max_module_statements = 120
+waivers = []

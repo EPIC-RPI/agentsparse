@@ -1,0 +1,11 @@
+[
+ {"unit": "st_passthrough", "point": {"n": 4096}, "source": "full", "consumer": "sink"},
+ {"unit": "st_rle", "point": {"n": 4096, "mean_run": 4}, "source": "full", "consumer": "sink",
+  "with_baseline": true},
+ {"unit": "st_rle", "point": {"n": 4096, "mean_run": 1}, "source": "full", "consumer": "sink",
+  "with_baseline": true},
+ {"unit": "st_rle", "point": {"n": 2048, "mean_run": 4}, "source": "pattern",
+  "consumer": "throttled", "with_baseline": true},
+ {"unit": "st_rle", "point": {"n": 2048, "mean_run": 4, "seed": 2}, "source": "random",
+  "consumer": "check", "with_baseline": true}
+]

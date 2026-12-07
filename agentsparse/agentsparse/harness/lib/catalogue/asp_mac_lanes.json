@@ -1,0 +1,1038 @@
+{
+  "name": "asp_mac_lanes",
+  "kind": "own",
+  "category": "arith",
+  "function": "N lanes of signed multiply-accumulate (any N >= 1) with first/last framing; DSP = 1 steers products onto DSP blocks; PIPE = 0, 1, 2 registered stages before the add (latency 1 + PIPE; with PIPE >= 1 one DSP48E2 per lane)",
+  "keywords": [
+    "mac",
+    "multiply accumulate",
+    "dot product",
+    "lanes",
+    "dsp",
+    "int8",
+    "matvec",
+    "pipelined",
+    "registered",
+    "latency"
+  ],
+  "handshake": "valid/ready; one output word per beat with in_last",
+  "latency": "1 + PIPE cycles from the accepted last beat to out_valid; one beat per cycle while no sum waits on the output",
+  "throughput": "1 beat per cycle while no sum waits on the output",
+  "reset": "synchronous active-low rst_n (out_valid and the stages' valid bits only)",
+  "source": {
+    "file": "rtl/asp_mac_lanes.sv",
+    "license": "Apache-2.0",
+    "golden": "model/asp_mac_lanes.py"
+  },
+  "origin": {
+    "by": "ours",
+    "license": "Apache-2.0"
+  },
+  "parameters": [
+    {
+      "name": "N",
+      "type": "int unsigned",
+      "default": "8"
+    },
+    {
+      "name": "AW",
+      "type": "int unsigned",
+      "default": "8"
+    },
+    {
+      "name": "BW",
+      "type": "int unsigned",
+      "default": "8"
+    },
+    {
+      "name": "ACC_W",
+      "type": "int unsigned",
+      "default": "32"
+    },
+    {
+      "name": "DSP",
+      "type": "bit",
+      "default": "1'b0"
+    },
+    {
+      "name": "PIPE",
+      "type": "int unsigned",
+      "default": "0",
+      "note": "registered stages before the add, the cell's latency parameter: 0 operands, multiply and add in one cycle; 1 the product registered (a DSP48E2's M or P register); 2 the operands too (A/B registers). With PIPE >= 1 out_acc is the accumulator itself: the row's sum while out_valid is high, the running sum while it is low",
+      "legal": "0, 1, 2"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "rst_n",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "in_valid",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "in_ready",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "in_a",
+      "dir": "input",
+      "type": "logic [N*AW-1:0]"
+    },
+    {
+      "name": "in_b",
+      "dir": "input",
+      "type": "logic [N*BW-1:0]"
+    },
+    {
+      "name": "in_first",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "in_last",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "out_valid",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "out_ready",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "out_acc",
+      "dir": "output",
+      "type": "logic [N*ACC_W-1:0]"
+    }
+  ],
+  "bench": "tb/asp_mac_lanes/test_asp_mac_lanes.py",
+  "tested": [
+    {
+      "point": {
+        "N": 40,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 32,
+        "DSP": 0
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "N": 1,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 16,
+        "DSP": 0
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "N": 7,
+        "AW": 4,
+        "BW": 12,
+        "ACC_W": 20,
+        "DSP": 1
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "N": 40,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 32,
+        "DSP": 1,
+        "PIPE": 2
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "N": 1,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 16,
+        "DSP": 0,
+        "PIPE": 1
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "N": 7,
+        "AW": 4,
+        "BW": 12,
+        "ACC_W": 20,
+        "DSP": 1,
+        "PIPE": 1
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "N": 3,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 18,
+        "DSP": 0,
+        "PIPE": 2
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "N": 3,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 12,
+        "DSP": 1,
+        "PIPE": 1
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "N": 3,
+        "AW": 4,
+        "BW": 12,
+        "ACC_W": 12,
+        "DSP": 1,
+        "PIPE": 1
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    }
+  ],
+  "formal": {
+    "tool": "asp prove: SymbiYosys, abc pdr (proof), cover task, abc bmc3 fallback",
+    "file": "fv/asp_mac_lanes_props.sv",
+    "points": [
+      {
+        "N": 2,
+        "AW": 3,
+        "BW": 3,
+        "ACC_W": 8
+      },
+      {
+        "N": 3,
+        "AW": 2,
+        "BW": 4,
+        "ACC_W": 6
+      },
+      {
+        "N": 2,
+        "AW": 3,
+        "BW": 3,
+        "ACC_W": 8,
+        "PIPE": 1
+      },
+      {
+        "N": 2,
+        "AW": 3,
+        "BW": 3,
+        "ACC_W": 8,
+        "PIPE": 2
+      },
+      {
+        "N": 3,
+        "AW": 2,
+        "BW": 4,
+        "ACC_W": 6,
+        "PIPE": 2,
+        "DSP": 1
+      }
+    ],
+    "properties": "ready/valid contract assumed on in, asserted on out; out_valid low after reset; a beat accepted within 3 cycles when out_ready is withheld at most 2; at most PIPE + 1 words outstanding, a word only after its last beat, none held back more than PIPE cycles while the output is idle (PIPE = 0: one word per accepted last beat, the cycle after it); resets mid-stream",
+    "result": "proven at all five points (abc pdr, 1.3 to 1.5 s each; every cover statement reached); a mutant that drops the product stage's ready (x_ready = 1) is a counterexample at the three PIPE >= 1 points (a_bounded)"
+  },
+  "mutation": {
+    "module": "asp_mac_lanes",
+    "point": {
+      "N": 3,
+      "AW": 8,
+      "BW": 8,
+      "ACC_W": 20,
+      "DSP": 0,
+      "PIPE": 2
+    },
+    "sampled": 40,
+    "killed": 23,
+    "survived": 13,
+    "invalid": 4,
+    "survivors": [
+      "rtl/asp_mac_lanes.sv:84 [rel] `>=` -> `>`",
+      "rtl/asp_mac_lanes.sv:188 [const] `1` -> `0`",
+      "rtl/asp_mac_lanes.sv:110 [swap] `PIPE >= 2` -> `2 >= PIPE`",
+      "rtl/asp_mac_lanes.sv:79 [const] `1'b0` -> `1'b1`",
+      "rtl/asp_mac_lanes.sv:99 [const] `1'b0` -> `1'b1`",
+      "rtl/asp_mac_lanes.sv:188 [logic] `||` -> `&&`",
+      "rtl/asp_mac_lanes.sv:161 [const] `1` -> `2`",
+      "rtl/asp_mac_lanes.sv:188 [const] `1` -> `2`",
+      "rtl/asp_mac_lanes.sv:131 [const] `1` -> `0`",
+      "rtl/asp_mac_lanes.sv:188 [logic] `||` -> `&&`",
+      "rtl/asp_mac_lanes.sv:188 [rel] `<` -> `<=`",
+      "rtl/asp_mac_lanes.sv:188 [logic] `||` -> `&&`",
+      "rtl/asp_mac_lanes.sv:161 [rel] `>=` -> `>`"
+    ],
+    "engine": "agentsparse.verify.mutate (asp mutate's operators)",
+    "seed": 1,
+    "design": {
+      "sources_sha256": "078e133ffb4eb6852d216a0c284f2f0e09aabb6eb69b3ced9d901c3a03fd54e8",
+      "digest_of": "the files byte for byte (survivors name lines)",
+      "files": [
+        "agentsparse/flow/tb.py",
+        "agentsparse/verify/mutate.py",
+        "agentsparse/verify/props/asp_prove_reset.sv",
+        "agentsparse/verify/props/asp_prove_rst_ni.sv",
+        "agentsparse/verify/props/asp_stream_in_chk.sv",
+        "agentsparse/verify/props/asp_stream_order_chk.sv",
+        "agentsparse/verify/props/asp_stream_out_chk.sv",
+        "cocotb_run.py",
+        "fv/asp_mac_lanes_props.sv",
+        "model/asp_mac_lanes.py",
+        "monitor.py",
+        "mutate_lib.py",
+        "protocol.py",
+        "rtl/asp_mac_lanes.sv",
+        "tb/asp_mac_lanes/test_asp_mac_lanes.py"
+      ],
+      "params": {
+        "N": 3,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 20,
+        "DSP": 0,
+        "PIPE": 2
+      }
+    },
+    "initial_state": "random registers (ASP_SEED 1) and random stream payload in reset and gaps (flow.tb.Bench, 2026-11-23); same draw with a zero start and held inputs: zero 22 killed / 14 survived, random 22 killed / 14 survived",
+    "argued": "survivors at PIPE = 2: the parameter guard (gen_check); the PIPE comparisons that select the same branches at PIPE = 2; the constant enables of the branches PIPE = 2 does not elaborate. The real survivor of an earlier mutation run (the operand stage's valid reset to 1, a phantom beat after reset) is killed now: by the random payload in reset, not by the random registers (it survived both initial-state modes with held inputs, on seeds 1 to 5; with the payload random and the reset_mid_row test it is killed on seeds 1 to 5 in both) Re-run 2026-11-25 on the bench with the stage-fill test: the same 23 killed / 13 survived / 4 invalid, the same survivors at lines moved by two (a comment-only change); the stage-fill test kills nothing here that the old bench missed among the 40 sampled, but kills the hand-written x_ready mutant",
+    "rerun": "re-run 2026-11-27 (the bench helpers in flow/tb.py and the mutant engine changed): the same counts; re-run 2026-11-27 after the report fold refused calls that disagree (flow/tb.py changed): the same counts and survivors; re-run 2026-11-27 after the report fold took declared folds and NaN-equal values (flow/tb.py changed): the same counts and survivors; re-run 2026-11-27 after the declared folds gained max and min (flow/tb.py changed): the same counts and survivors; re-run 2026-11-27 after the mutation record gained its module (verify/mutate.py changed): the same counts and survivors; re-run 2026-11-27 after each run's mutant list became its own (verify/mutate.py changed): the same counts and survivors; re-run 2026-11-28 after comment-only edits to measured sources (verify/mutate.py; the cell's own sources where edited): the same counts and survivors; re-run 2026-11-29 after a change to verify/mutate.py that adds a keyword to its run() (the point a role runs at), not to the mutant operators: the same counts and survivors; comments reworded for the public release (no code change)"
+  },
+  "replaces": [
+    "the MAC lanes in a top-k study's mac_lanes.sv, operator/units/topk_matvec tkm_mac.sv, operator op_ds_mac.sv, a sparse-attention study's ag_mac.sv and as_dot.sv, replay replay_lanes.sv (six copies before this cell)"
+  ],
+  "notes": [
+    "40 lanes int8, ACC_W 32, Vivado OOC 300 MHz, on the cell of commit a988447 (before PIPE and the DSP fold; its two vivado and two asap7 entries are marked stale): DSP = 0 gave 3,724 LUT and 0 DSP (Vivado's default maps int8 products to LUTs); DSP = 1 gave 1,293 LUT and 40 DSP48E2 (one per lane, no packing of two products per DSP yet). The current cell at DSP = 1: the vivado entries with PIPE, measured between registers (marked stale too since 2026-11-25: the Vivado wrapper code changed after they were measured)",
+    "yosys synth_xilinx maps the products to 40 DSPs whether DSP is 0 or 1 (it ignores the attribute choice): its estimate does not show the LUT/DSP trade",
+    "One DSP48E2 per lane with PIPE >= 1 (2026-11-23): the add is signed + signed with the product widened by the language (acc_base + s_p), and Vivado folds multiply, product register and accumulator into one DSP ((C:0x0) or P)+(A*B)'. The earlier cell wrote (first ? '0 : acc) + ACC_W'(s_p) on an unsigned accumulator: the same bits, mapped as a multiplier DSP (A*B)' and an accumulator DSP ((C:0x0) or P)+A:B, two per lane. Measured at N = 8 first: the explicit cast alone (signed accumulator kept) still gave two; a common clock enable did not help; the vendor's MACC template (UG901 style) at 8 bits needs use_dsp to leave LUTs and then gives one. No DSP48E2 primitive is instantiated",
+    "40 lanes int8, ACC_W 32, DSP = 1, 300 MHz, out of context between registers (wrapper_ff 1927 bits, of which Vivado absorbs part into the DSP registers: ff - wrapper_ff is not the cell's flop count): the cell before 2026-11-23 (next a19eb0c) synthesis / routed: PIPE 0: 1292 LUT, 40 DSP, WNS +0.832 / routed 1290 LUT, 40 DSP, WNS +0.410 ns; PIPE 1: 4 LUT, 80 DSP, WNS +1.785 / routed 3 LUT, 80 DSP, WNS +1.322 ns; PIPE 2: 6 LUT, 80 DSP, WNS +1.785 / routed 3 LUT, 80 DSP, WNS +1.476 ns. This cell: the measured entries with PIPE (tools vivado and vivado_impl)"
+  ],
+  "measured": [
+    {
+      "point": {
+        "N": 40,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 32,
+        "DSP": 1
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 1293,
+      "lut_as_logic": 1293,
+      "lut_as_memory": 0,
+      "ff": 2570,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 40,
+      "carry8": 0,
+      "wns_ns": 1.628,
+      "logic_levels": 3,
+      "fmax_est_mhz": 586.4,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "e61618d669f5beb3ce98ad308306f7507243fd2094b4df7dc773b6ecdba9bf34",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_mac_lanes.sv"
+        ],
+        "params": {
+          "N": 40,
+          "AW": 8,
+          "BW": 8,
+          "ACC_W": 32,
+          "DSP": 1,
+          "PIPE": 0
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit a9884475e2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "2daf58f89b88814a7c1bc56a6bb5363d354bd8984623ff1f9fb9204ca938aee2",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit a9884475e2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "stale": "measured on the sources of commit a9884475e2; the sources it measured have changed since (found 2026-11-25). Not re-measured yet: re-measure under a vendor slot: python -m agentsparse.harness.lib.measure asp_mac_lanes --set N=40 --set AW=8 --set BW=8 --set ACC_W=32 --set DSP=1 --steps vivado --clk-mhz 300 --write",
+      "method_changed": {
+        "since": "a9884475e2",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_mac_lanes --set N=40 --set AW=8 --set BW=8 --set ACC_W=32 --set DSP=1 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "N": 40,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 32,
+        "DSP": 0
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 3724,
+      "lut_as_logic": 3724,
+      "lut_as_memory": 0,
+      "ff": 2561,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 480,
+      "wns_ns": 2.443,
+      "logic_levels": 3,
+      "fmax_est_mhz": 1123.2,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "e61618d669f5beb3ce98ad308306f7507243fd2094b4df7dc773b6ecdba9bf34",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_mac_lanes.sv"
+        ],
+        "params": {
+          "N": 40,
+          "AW": 8,
+          "BW": 8,
+          "ACC_W": 32,
+          "DSP": 0,
+          "PIPE": 0
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit a9884475e2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "2daf58f89b88814a7c1bc56a6bb5363d354bd8984623ff1f9fb9204ca938aee2",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit a9884475e2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "stale": "measured on the sources of commit a9884475e2; the sources it measured have changed since (found 2026-11-25). Not re-measured yet: re-measure under a vendor slot: python -m agentsparse.harness.lib.measure asp_mac_lanes --set N=40 --set AW=8 --set BW=8 --set ACC_W=32 --set DSP=0 --steps vivado --clk-mhz 300 --write",
+      "method_changed": {
+        "since": "a9884475e2",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_mac_lanes --set N=40 --set AW=8 --set BW=8 --set ACC_W=32 --set DSP=0 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "N": 40,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 32,
+        "DSP": 1
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 4162.34214,
+      "cells": 35027,
+      "worst_slack_ps": 2300.78,
+      "tns_ps": 0.0,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "e61618d669f5beb3ce98ad308306f7507243fd2094b4df7dc773b6ecdba9bf34",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_mac_lanes.sv"
+        ],
+        "params": {
+          "N": 40,
+          "AW": 8,
+          "BW": 8,
+          "ACC_W": 32,
+          "DSP": 1,
+          "PIPE": 0
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 58c5ea03c7, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 58c5ea03c7, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "stale": "measured on the sources of commit 58c5ea03c7; the sources it measured have changed since (found 2026-11-25). Not re-measured yet: re-measure under a vendor slot: python -m agentsparse.harness.lib.measure asp_mac_lanes --set N=40 --set AW=8 --set BW=8 --set ACC_W=32 --set DSP=1 --steps asap7 --clk-mhz 300 --write",
+      "method_changed": {
+        "since": "58c5ea03c7",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_mac_lanes --set N=40 --set AW=8 --set BW=8 --set ACC_W=32 --set DSP=1 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "N": 40,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 32,
+        "DSP": 0
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 4162.34214,
+      "cells": 35027,
+      "worst_slack_ps": 2300.78,
+      "tns_ps": 0.0,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "e61618d669f5beb3ce98ad308306f7507243fd2094b4df7dc773b6ecdba9bf34",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_mac_lanes.sv"
+        ],
+        "params": {
+          "N": 40,
+          "AW": 8,
+          "BW": 8,
+          "ACC_W": 32,
+          "DSP": 0,
+          "PIPE": 0
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 58c5ea03c7, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 58c5ea03c7, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "stale": "measured on the sources of commit 58c5ea03c7; the sources it measured have changed since (found 2026-11-25). Not re-measured yet: re-measure under a vendor slot: python -m agentsparse.harness.lib.measure asp_mac_lanes --set N=40 --set AW=8 --set BW=8 --set ACC_W=32 --set DSP=0 --steps asap7 --clk-mhz 300 --write",
+      "method_changed": {
+        "since": "58c5ea03c7",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_mac_lanes --set N=40 --set AW=8 --set BW=8 --set ACC_W=32 --set DSP=0 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "N": 40,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 32,
+        "DSP": 1,
+        "PIPE": 0
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 1292,
+      "lut_as_logic": 1292,
+      "lut_as_memory": 0,
+      "ff": 3875,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 40,
+      "carry8": 0,
+      "wns_ns": 0.757,
+      "logic_levels": 4,
+      "fmax_est_mhz": 388.1,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "wrapped": "between registers: every input but clk and every output through a flop (wrapper_ff 1927 bits; ff counts them where the tool keeps them as flops, not where it absorbs them into a block RAM or DSP register, so ff - wrapper_ff is not the cell's own flop count; timing is flop -> module -> flop)",
+      "wrapper_ff": 1927,
+      "design": {
+        "sources_sha256": "d46c9d495fa8f5d724e1606c55a86f560dcff7473d13e4e9034e8c3125ec9015",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_mac_lanes.sv"
+        ],
+        "params": {
+          "N": 40,
+          "AW": 8,
+          "BW": 8,
+          "ACC_W": 32,
+          "DSP": 1,
+          "PIPE": 0
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 35efe14774, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "8029752ebfe2cc58147d503cd3467c316cdfd75d44191188bf283fe655bf0b69",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 35efe14774, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "35efe14774",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "measure.py (point_copy)",
+          "measure.py (register_wrapper)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_mac_lanes --set N=40 --set AW=8 --set BW=8 --set ACC_W=32 --set DSP=1 --set PIPE=0 --steps vivado --clk-mhz 300 --wrap --write"
+      }
+    },
+    {
+      "point": {
+        "N": 40,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 32,
+        "DSP": 1,
+        "PIPE": 0
+      },
+      "tool": "vivado_impl",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 1291,
+      "lut_as_logic": 1291,
+      "lut_as_memory": 0,
+      "ff": 3875,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 40,
+      "carry8": 0,
+      "wns_ns": 0.441,
+      "logic_levels": 3,
+      "route_ok": true,
+      "synth": {
+        "lut": 1292,
+        "lut_as_logic": 1292,
+        "lut_as_memory": 0,
+        "ff": 3875,
+        "bram_tiles": 0,
+        "uram": 0,
+        "dsp": 40,
+        "carry8": 0,
+        "wns_ns": 0.757,
+        "logic_levels": 4
+      },
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "stage": "out-of-context place and route (vivado_ooc.tcl, as asp synth --impl)",
+      "wrapped": "between registers: every input but clk and every output through a flop (wrapper_ff 1927 bits; ff counts them where the tool keeps them as flops, not where it absorbs them into a block RAM or DSP register, so ff - wrapper_ff is not the cell's own flop count; timing is flop -> module -> flop)",
+      "wrapper_ff": 1927,
+      "design": {
+        "sources_sha256": "d46c9d495fa8f5d724e1606c55a86f560dcff7473d13e4e9034e8c3125ec9015",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_mac_lanes.sv"
+        ],
+        "params": {
+          "N": 40,
+          "AW": 8,
+          "BW": 8,
+          "ACC_W": 32,
+          "DSP": 1,
+          "PIPE": 0
+        },
+        "tool": "vivado_impl",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 35efe14774, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "9c4faa9b233370d332115cc4095b116f445f62ff99d7f00841cad2b242dd0d8c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 35efe14774, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "35efe14774",
+        "changed": [
+          "vivado.py (ooc)",
+          "measure.py (point_copy)",
+          "measure.py (register_wrapper)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_mac_lanes --set N=40 --set AW=8 --set BW=8 --set ACC_W=32 --set DSP=1 --set PIPE=0 --steps vivado_impl --clk-mhz 300 --wrap --write"
+      }
+    },
+    {
+      "point": {
+        "N": 40,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 32,
+        "DSP": 1,
+        "PIPE": 1
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 5,
+      "lut_as_logic": 5,
+      "lut_as_memory": 0,
+      "ff": 1290,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 40,
+      "carry8": 0,
+      "wns_ns": 2.193,
+      "logic_levels": 1,
+      "fmax_est_mhz": 876.9,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "wrapped": "between registers: every input but clk and every output through a flop (wrapper_ff 1927 bits; ff counts them where the tool keeps them as flops, not where it absorbs them into a block RAM or DSP register, so ff - wrapper_ff is not the cell's own flop count; timing is flop -> module -> flop)",
+      "wrapper_ff": 1927,
+      "design": {
+        "sources_sha256": "d46c9d495fa8f5d724e1606c55a86f560dcff7473d13e4e9034e8c3125ec9015",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_mac_lanes.sv"
+        ],
+        "params": {
+          "N": 40,
+          "AW": 8,
+          "BW": 8,
+          "ACC_W": 32,
+          "DSP": 1,
+          "PIPE": 1
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 35efe14774, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "8029752ebfe2cc58147d503cd3467c316cdfd75d44191188bf283fe655bf0b69",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 35efe14774, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "35efe14774",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "measure.py (point_copy)",
+          "measure.py (register_wrapper)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_mac_lanes --set N=40 --set AW=8 --set BW=8 --set ACC_W=32 --set DSP=1 --set PIPE=1 --steps vivado --clk-mhz 300 --wrap --write"
+      }
+    },
+    {
+      "point": {
+        "N": 40,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 32,
+        "DSP": 1,
+        "PIPE": 1
+      },
+      "tool": "vivado_impl",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 4,
+      "lut_as_logic": 4,
+      "lut_as_memory": 0,
+      "ff": 1290,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 40,
+      "carry8": 0,
+      "wns_ns": 2.014,
+      "logic_levels": 1,
+      "route_ok": true,
+      "synth": {
+        "lut": 5,
+        "lut_as_logic": 5,
+        "lut_as_memory": 0,
+        "ff": 1290,
+        "bram_tiles": 0,
+        "uram": 0,
+        "dsp": 40,
+        "carry8": 0,
+        "wns_ns": 2.193,
+        "logic_levels": 1
+      },
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "stage": "out-of-context place and route (vivado_ooc.tcl, as asp synth --impl)",
+      "wrapped": "between registers: every input but clk and every output through a flop (wrapper_ff 1927 bits; ff counts them where the tool keeps them as flops, not where it absorbs them into a block RAM or DSP register, so ff - wrapper_ff is not the cell's own flop count; timing is flop -> module -> flop)",
+      "wrapper_ff": 1927,
+      "design": {
+        "sources_sha256": "d46c9d495fa8f5d724e1606c55a86f560dcff7473d13e4e9034e8c3125ec9015",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_mac_lanes.sv"
+        ],
+        "params": {
+          "N": 40,
+          "AW": 8,
+          "BW": 8,
+          "ACC_W": 32,
+          "DSP": 1,
+          "PIPE": 1
+        },
+        "tool": "vivado_impl",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 35efe14774, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "9c4faa9b233370d332115cc4095b116f445f62ff99d7f00841cad2b242dd0d8c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 35efe14774, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "35efe14774",
+        "changed": [
+          "vivado.py (ooc)",
+          "measure.py (point_copy)",
+          "measure.py (register_wrapper)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_mac_lanes --set N=40 --set AW=8 --set BW=8 --set ACC_W=32 --set DSP=1 --set PIPE=1 --steps vivado_impl --clk-mhz 300 --wrap --write"
+      }
+    },
+    {
+      "point": {
+        "N": 40,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 32,
+        "DSP": 1,
+        "PIPE": 2
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 7,
+      "lut_as_logic": 7,
+      "lut_as_memory": 0,
+      "ff": 1293,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 40,
+      "carry8": 0,
+      "wns_ns": 2.187,
+      "logic_levels": 1,
+      "fmax_est_mhz": 872.3,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "wrapped": "between registers: every input but clk and every output through a flop (wrapper_ff 1927 bits; ff counts them where the tool keeps them as flops, not where it absorbs them into a block RAM or DSP register, so ff - wrapper_ff is not the cell's own flop count; timing is flop -> module -> flop)",
+      "wrapper_ff": 1927,
+      "design": {
+        "sources_sha256": "d46c9d495fa8f5d724e1606c55a86f560dcff7473d13e4e9034e8c3125ec9015",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_mac_lanes.sv"
+        ],
+        "params": {
+          "N": 40,
+          "AW": 8,
+          "BW": 8,
+          "ACC_W": 32,
+          "DSP": 1,
+          "PIPE": 2
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 35efe14774, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "8029752ebfe2cc58147d503cd3467c316cdfd75d44191188bf283fe655bf0b69",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 35efe14774, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "35efe14774",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "measure.py (point_copy)",
+          "measure.py (register_wrapper)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_mac_lanes --set N=40 --set AW=8 --set BW=8 --set ACC_W=32 --set DSP=1 --set PIPE=2 --steps vivado --clk-mhz 300 --wrap --write"
+      }
+    },
+    {
+      "point": {
+        "N": 40,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 32,
+        "DSP": 1,
+        "PIPE": 2
+      },
+      "tool": "vivado_impl",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 5,
+      "lut_as_logic": 5,
+      "lut_as_memory": 0,
+      "ff": 1293,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 40,
+      "carry8": 0,
+      "wns_ns": 1.79,
+      "logic_levels": 1,
+      "route_ok": true,
+      "synth": {
+        "lut": 7,
+        "lut_as_logic": 7,
+        "lut_as_memory": 0,
+        "ff": 1293,
+        "bram_tiles": 0,
+        "uram": 0,
+        "dsp": 40,
+        "carry8": 0,
+        "wns_ns": 2.187,
+        "logic_levels": 1
+      },
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "stage": "out-of-context place and route (vivado_ooc.tcl, as asp synth --impl)",
+      "wrapped": "between registers: every input but clk and every output through a flop (wrapper_ff 1927 bits; ff counts them where the tool keeps them as flops, not where it absorbs them into a block RAM or DSP register, so ff - wrapper_ff is not the cell's own flop count; timing is flop -> module -> flop)",
+      "wrapper_ff": 1927,
+      "design": {
+        "sources_sha256": "d46c9d495fa8f5d724e1606c55a86f560dcff7473d13e4e9034e8c3125ec9015",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_mac_lanes.sv"
+        ],
+        "params": {
+          "N": 40,
+          "AW": 8,
+          "BW": 8,
+          "ACC_W": 32,
+          "DSP": 1,
+          "PIPE": 2
+        },
+        "tool": "vivado_impl",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 35efe14774, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "9c4faa9b233370d332115cc4095b116f445f62ff99d7f00841cad2b242dd0d8c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 35efe14774, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "35efe14774",
+        "changed": [
+          "vivado.py (ooc)",
+          "measure.py (point_copy)",
+          "measure.py (register_wrapper)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_mac_lanes --set N=40 --set AW=8 --set BW=8 --set ACC_W=32 --set DSP=1 --set PIPE=2 --steps vivado_impl --clk-mhz 300 --wrap --write"
+      }
+    },
+    {
+      "point": {
+        "N": 40,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 32,
+        "DSP": 1
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 2563,
+      "ff": 2561,
+      "carry": 320,
+      "dsp": 40,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "d46c9d495fa8f5d724e1606c55a86f560dcff7473d13e4e9034e8c3125ec9015",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_mac_lanes.sv"
+        ],
+        "params": {
+          "N": 40,
+          "AW": 8,
+          "BW": 8,
+          "ACC_W": 32,
+          "DSP": 1,
+          "PIPE": 0
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    },
+    {
+      "point": {
+        "N": 40,
+        "AW": 8,
+        "BW": 8,
+        "ACC_W": 32,
+        "DSP": 0
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 2563,
+      "ff": 2561,
+      "carry": 320,
+      "dsp": 40,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "d46c9d495fa8f5d724e1606c55a86f560dcff7473d13e4e9034e8c3125ec9015",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_mac_lanes.sv"
+        ],
+        "params": {
+          "N": 40,
+          "AW": 8,
+          "BW": 8,
+          "ACC_W": 32,
+          "DSP": 0,
+          "PIPE": 0
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ]
+}

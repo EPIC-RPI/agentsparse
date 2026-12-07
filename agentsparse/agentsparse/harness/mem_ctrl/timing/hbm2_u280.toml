@@ -1,0 +1,39 @@
+# One HBM2 pseudo-channel as the site's U280 runs it. Clock, geometry, refresh period and
+# refresh time come from the deployed configuration and the vendor guide; the core timings
+# (CL, RCD, RP, RAS, RC, ...) are simulator values, because the JEDEC standard (JESD235D)
+# is paywalled and no vendor datasheet was found. hbm2_u280_gem5 is the other end of the
+# band the simulators span. Profile: docs/landing-spots/profiles/memory_controller.md.
+name = "hbm2_u280"
+status = "u280"
+description = "HBM2 pseudo-channel at 900 MHz / 1.8 Gb/s, 4 BG x 4 banks, 1 KiB page (U280 deployed)"
+tck_ps = 1111            # 900 MHz memory clock: HBMxci USER_HBM_TCK_0=900 [C]
+dual_cmd = true          # HBM has separate row and column command buses (Ramulator 2.1 hbm_controller_base.cpp:16-21)
+
+[geometry]               # PG276 Address Map Table 1 (4H), profile section 4a [D]
+bankgroups = 4
+banks_per_group = 4
+rows = 16384
+columns = 32             # 32-byte transactions per 1 KiB page (page size inferred, profile 4a [I])
+tx_bytes = 32            # 64-bit pseudo-channel x BL4 (PG276) [D]
+
+[ns]                     # nanoseconds, rounded up to whole clocks at tck_ps
+CL = 14                  # Ramulator 2.1 HBM2_2000Mbps nCL 14 at tCK 1 ns (python/ramulator/dram/hbm2.py:205-210) [C]
+RCD = 14                 # nRCDRD 14, same preset [C]
+RP = 14                  # nRP 14 [C]
+RAS = 34                 # nRAS 34 [C]
+RC = 48                  # nRC 48 [C]
+WR = 16                  # nWR 16 [C]
+RRD_S = 4                # tRRDS 4 ns (hbm2.py _resolve_nRRDS, "JESD235D") [C]
+RRD_L = 4                # tRRDL 4 ns (hbm2.py _resolve_nRRDL) [C]
+FAW = 15                 # tFAW "vendor-specific, typical ~15 ns" (hbm2.py _resolve_nFAW) [C]
+RFC = 260                # tRFC 260 ns, 4H (PG276 refresh note, profile 4a) [D]
+
+[ck]                     # clocks, as the preset states them
+BL = 2                   # nBL 2: one 32-byte transaction per 2 clocks = 14.4 GB/s at 900 MHz [C, D PG276]
+CCD_S = 2                # nCCDS 2 [C]
+CCD_L = 4                # nCCDL 4 [C]
+RTP = 5                  # nRTPL 5 [C]
+CWL = 5                  # nCWL 5 [C]
+WTR_S = 6                # nWTRS 6 [C]
+WTR_L = 8                # nWTRL 8 [C]
+REFI = 3510              # deployed REF_CMD_PERIOD 0x0DB6 = 3510 memory clocks = 3.9 us (HBMxci) [C]

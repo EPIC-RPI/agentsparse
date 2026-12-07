@@ -1,0 +1,11 @@
+# Sidecar of mul_exact_p2.sv (cell contract: docs/contracts/harness.md, section "replay").
+name = "mul_exact_p2"
+op = "mul"
+class = "exact"
+signed = true
+widths = { a = 8, b = 8, y = 16 }
+latency = 2
+twin = "agentsparse.harness.cells.model.mul_exact_p2:numerical"
+description = "Exact signed 8x8 multiplier in the pipelined cell form (operands and product registered, 2 cycles). Exercises the pipelined contract."
+source = "Textbook; written for this library."
+references = []

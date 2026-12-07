@@ -1,0 +1,421 @@
+AGENTSPARSE_FIT_SYNTH 331
+INFO: [Place 30-746] Post Placement Timing Summary WNS=-0.564. For the most accurate timing information please run report_timing.
+INFO: [Place 30-612] Post-Placement Estimated Congestion 
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+| Direction | Region Size       | Region Size       | Region Size       |
+|___________|___________________|___________________|___________________|
+|      North|                4x4|                1x1|                8x8|
+|___________|___________________|___________________|___________________|
+|      South|                4x4|                4x4|                8x8|
+|___________|___________________|___________________|___________________|
+|       East|                1x1|                1x1|                4x4|
+|___________|___________________|___________________|___________________|
+|       West|                1x1|                1x1|                8x8|
+|___________|___________________|___________________|___________________|
+
+AGENTSPARSE_FIT_PLACED 719
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-449] Initial Estimated Congestion
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+|           |___________________|___________________|___________________|
+| Direction | Size   | % Tiles  | Size   | % Tiles  | Size   | % Tiles  |
+|___________|________|__________|________|__________|________|__________|
+|      NORTH|     4x4|      0.20|   16x16|      0.86|     4x4|      0.18|
+|___________|________|__________|________|__________|________|__________|
+|      SOUTH|     8x8|      0.11|   16x16|      0.42|     8x8|      0.14|
+|___________|________|__________|________|__________|________|__________|
+|       EAST|     2x2|      0.05|     4x4|      0.19|     4x4|      0.15|
+|___________|________|__________|________|__________|________|__________|
+|       WEST|     4x4|      0.05|     8x8|      0.24|     4x4|      0.17|
+|___________|________|__________|________|__________|________|__________|
+Congestion Report
+LONG Congestion bounded by tiles (Lower Left Tile -> Upper Right Tile):
+NORTH
+	INT_X116Y108->INT_X123Y135 (CLEM_X116Y108->CLEL_R_X123Y135)
+	INT_X120Y128->INT_X123Y131 (CLEM_X120Y128->CLEL_R_X123Y131)
+	INT_X116Y120->INT_X119Y123 (CLEM_X116Y120->DSP_X119Y120)
+	INT_X120Y120->INT_X123Y123 (CLEM_X120Y120->CLEL_R_X123Y123)
+	INT_X88Y116->INT_X91Y119 (CLEM_X88Y116->CLEL_R_X91Y119)
+SOUTH
+	INT_X112Y92->INT_X123Y111 (CLEM_X112Y92->CLEL_R_X123Y111)
+	INT_X100Y176->INT_X103Y179 (CLEM_X100Y176->DSP_X103Y175)
+	INT_X100Y172->INT_X103Y175 (CLEM_X100Y172->DSP_X103Y175)
+	INT_X92Y140->INT_X95Y143 (CLEM_X92Y140->DSP_X95Y140)
+	INT_X88Y132->INT_X91Y135 (CLEM_X88Y132->CLEL_R_X91Y135)
+
+Phase 4 Rip-up And Reroute
+
+Phase 4.1 Global Iteration 0
+ Number of Nodes with overlaps = 36528
+ Number of Nodes with overlaps = 4408
+ Number of Nodes with overlaps = 833
+ Number of Nodes with overlaps = 228
+ Number of Nodes with overlaps = 83
+ Number of Nodes with overlaps = 39
+ Number of Nodes with overlaps = 24
+ Number of Nodes with overlaps = 11
+ Number of Nodes with overlaps = 8
+ Number of Nodes with overlaps = 6
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-1.019 | TNS=-7089.264| WHS=0.019  | THS=0.000  |
+
+Phase 4.1 Global Iteration 0 | Checksum: 796c20e7
+
+Time (s): cpu = 00:13:02 ; elapsed = 00:04:56 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32805 ; free virtual = 78522
+
+Phase 4.2 Global Iteration 1
+ Number of Nodes with overlaps = 56
+ Number of Nodes with overlaps = 7
+ Number of Nodes with overlaps = 7
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.864 | TNS=-6789.236| WHS=N/A    | THS=N/A    |
+
+Phase 4.2 Global Iteration 1 | Checksum: eb683367
+
+Time (s): cpu = 00:13:51 ; elapsed = 00:05:30 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32796 ; free virtual = 78513
+
+Phase 4.3 Global Iteration 2
+ Number of Nodes with overlaps = 212
+ Number of Nodes with overlaps = 22
+ Number of Nodes with overlaps = 7
+ Number of Nodes with overlaps = 6
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.773 | TNS=-6245.487| WHS=N/A    | THS=N/A    |
+
+Phase 4.3 Global Iteration 2 | Checksum: 1a8cda803
+
+Time (s): cpu = 00:14:31 ; elapsed = 00:05:57 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32822 ; free virtual = 78539
+
+Phase 4.4 Global Iteration 3
+ Number of Nodes with overlaps = 324
+ Number of Nodes with overlaps = 84
+ Number of Nodes with overlaps = 35
+ Number of Nodes with overlaps = 24
+ Number of Nodes with overlaps = 21
+ Number of Nodes with overlaps = 10
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.706 | TNS=-5749.351| WHS=N/A    | THS=N/A    |
+
+Phase 4.4 Global Iteration 3 | Checksum: 1aec09fb4
+
+Time (s): cpu = 00:15:32 ; elapsed = 00:06:36 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32759 ; free virtual = 78476
+
+Phase 4.5 Global Iteration 4
+ Number of Nodes with overlaps = 356
+ Number of Nodes with overlaps = 103
+ Number of Nodes with overlaps = 35
+ Number of Nodes with overlaps = 14
+ Number of Nodes with overlaps = 5
+ Number of Nodes with overlaps = 5
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.699 | TNS=-5653.240| WHS=N/A    | THS=N/A    |
+
+Phase 4.5 Global Iteration 4 | Checksum: 196036fbc
+
+Time (s): cpu = 00:16:35 ; elapsed = 00:07:14 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32748 ; free virtual = 78465
+
+Phase 4.6 Global Iteration 5
+ Number of Nodes with overlaps = 409
+ Number of Nodes with overlaps = 123
+ Number of Nodes with overlaps = 43
+ Number of Nodes with overlaps = 17
+ Number of Nodes with overlaps = 9
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 5
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.654 | TNS=-5341.686| WHS=N/A    | THS=N/A    |
+
+Phase 4.6 Global Iteration 5 | Checksum: 13ec4e81f
+
+Time (s): cpu = 00:17:42 ; elapsed = 00:07:55 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32732 ; free virtual = 78449
+
+Phase 4.7 Global Iteration 6
+ Number of Nodes with overlaps = 216
+ Number of Nodes with overlaps = 56
+ Number of Nodes with overlaps = 18
+ Number of Nodes with overlaps = 10
+ Number of Nodes with overlaps = 5
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.623 | TNS=-5310.076| WHS=N/A    | THS=N/A    |
+
+Phase 4.7 Global Iteration 6 | Checksum: 234b1a0fc
+
+Time (s): cpu = 00:18:39 ; elapsed = 00:08:32 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32673 ; free virtual = 78390
+
+Phase 4.8 Global Iteration 7
+ Number of Nodes with overlaps = 379
+ Number of Nodes with overlaps = 70
+ Number of Nodes with overlaps = 15
+ Number of Nodes with overlaps = 6
+ Number of Nodes with overlaps = 5
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.595 | TNS=-5165.060| WHS=N/A    | THS=N/A    |
+
+Phase 4.8 Global Iteration 7 | Checksum: 184578cd8
+
+Time (s): cpu = 00:19:33 ; elapsed = 00:09:06 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32671 ; free virtual = 78388
+
+Phase 4.9 Global Iteration 8
+ Number of Nodes with overlaps = 492
+ Number of Nodes with overlaps = 68
+ Number of Nodes with overlaps = 18
+ Number of Nodes with overlaps = 9
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.591 | TNS=-5165.496| WHS=N/A    | THS=N/A    |
+
+Phase 4.9 Global Iteration 8 | Checksum: 14c0bb10d
+
+Time (s): cpu = 00:20:32 ; elapsed = 00:09:43 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32661 ; free virtual = 78378
+
+Phase 4.10 Global Iteration 9
+ Number of Nodes with overlaps = 405
+ Number of Nodes with overlaps = 56
+ Number of Nodes with overlaps = 17
+ Number of Nodes with overlaps = 9
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.622 | TNS=-4830.280| WHS=N/A    | THS=N/A    |
+
+Phase 4.10 Global Iteration 9 | Checksum: 21d661509
+
+Time (s): cpu = 00:21:16 ; elapsed = 00:10:10 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32668 ; free virtual = 78385
+Phase 4 Rip-up And Reroute | Checksum: 21d661509
+
+Time (s): cpu = 00:21:18 ; elapsed = 00:10:10 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32670 ; free virtual = 78387
+
+Phase 5 Delay and Skew Optimization
+
+Phase 5.1 Delay CleanUp
+
+Phase 5.1.1 Update Timing
+Phase 5.1.1 Update Timing | Checksum: 18255e5f9
+
+Time (s): cpu = 00:21:49 ; elapsed = 00:10:17 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32665 ; free virtual = 78382
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.591 | TNS=-5165.496| WHS=0.019  | THS=0.000  |
+
+
+Phase 5.1.2 Update Timing
+Phase 5.1.2 Update Timing | Checksum: 16d9b3929
+
+Time (s): cpu = 00:22:11 ; elapsed = 00:10:24 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32669 ; free virtual = 78386
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.591 | TNS=-5165.496| WHS=0.019  | THS=0.000  |
+
+ Number of Nodes with overlaps = 0
+Phase 5.1 Delay CleanUp | Checksum: 200e22205
+
+Time (s): cpu = 00:22:16 ; elapsed = 00:10:26 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32665 ; free virtual = 78382
+
+Phase 5.2 Clock Skew Optimization
+Phase 5.2 Clock Skew Optimization | Checksum: 200e22205
+
+Time (s): cpu = 00:22:17 ; elapsed = 00:10:26 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32668 ; free virtual = 78385
+Phase 5 Delay and Skew Optimization | Checksum: 200e22205
+
+Time (s): cpu = 00:22:18 ; elapsed = 00:10:26 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32674 ; free virtual = 78391
+
+Phase 6 Post Hold Fix
+
+Phase 6.1 Hold Fix Iter
+
+Phase 6.1.1 Update Timing
+Phase 6.1.1 Update Timing | Checksum: 122554940
+
+Time (s): cpu = 00:22:42 ; elapsed = 00:10:33 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32680 ; free virtual = 78397
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.578 | TNS=-5110.753| WHS=0.019  | THS=0.000  |
+
+Phase 6.1 Hold Fix Iter | Checksum: 122554940
+
+Time (s): cpu = 00:22:43 ; elapsed = 00:10:33 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32680 ; free virtual = 78397
+Phase 6 Post Hold Fix | Checksum: 122554940
+
+Time (s): cpu = 00:22:44 ; elapsed = 00:10:34 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32680 ; free virtual = 78397
+
+Phase 7 Leaf Clock Prog Delay Opt
+
+Phase 7.1 Optimize Skews
+Phase 7.1 Optimize Skews | Checksum: 155586ee9
+
+Time (s): cpu = 00:23:15 ; elapsed = 00:10:42 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32669 ; free virtual = 78386
+
+Phase 7.2 Post SkewOpt Hold Fix
+
+Phase 7.2.1 Hold Fix Iter
+
+Phase 7.2.1.1 Update Timing
+Phase 7.2.1.1 Update Timing | Checksum: 1af2074fe
+
+Time (s): cpu = 00:23:39 ; elapsed = 00:10:48 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32681 ; free virtual = 78398
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.578 | TNS=-5110.753| WHS=0.019  | THS=0.000  |
+
+Phase 7.2.1 Hold Fix Iter | Checksum: 1af2074fe
+
+Time (s): cpu = 00:23:40 ; elapsed = 00:10:48 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32681 ; free virtual = 78398
+Phase 7.2 Post SkewOpt Hold Fix | Checksum: 186e26bdd
+
+Time (s): cpu = 00:23:42 ; elapsed = 00:10:49 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32684 ; free virtual = 78401
+Phase 7 Leaf Clock Prog Delay Opt | Checksum: 1888c78ca
+
+Time (s): cpu = 00:24:05 ; elapsed = 00:10:56 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32693 ; free virtual = 78410
+
+Phase 8 Route finalize
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 3.66474 %
+  Global Horizontal Routing Utilization  = 3.19692 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 0
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 0
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+
+--GLOBAL Congestion:
+Utilization threshold used for congestion level computation: 0.85
+Congestion Report
+North Dir 1x1 Area, Max Cong = 80.2817%, No Congested Regions.
+South Dir 1x1 Area, Max Cong = 88.6256%, Congestion bounded by tiles (Lower Left Tile -> Upper Right Tile):
+   INT_X102Y179 -> INT_X102Y179
+   INT_X101Y175 -> INT_X101Y175
+   INT_X102Y174 -> INT_X102Y174
+   INT_X104Y174 -> INT_X104Y174
+   INT_X101Y170 -> INT_X101Y170
+East Dir 1x1 Area, Max Cong = 79.8077%, No Congested Regions.
+West Dir 1x1 Area, Max Cong = 81.7308%, No Congested Regions.
+
+------------------------------
+Reporting congestion hotspots
+------------------------------
+Direction: North
+----------------
+Congested clusters found at Level 0
+Effective congestion level: 0 Aspect Ratio: 1 Sparse Ratio: 0
+Direction: South
+----------------
+Congested clusters found at Level 0
+Effective congestion level: 0 Aspect Ratio: 1 Sparse Ratio: 1
+Direction: East
+----------------
+Congested clusters found at Level 0
+Effective congestion level: 0 Aspect Ratio: 1 Sparse Ratio: 0
+Direction: West
+----------------
+Congested clusters found at Level 0
+Effective congestion level: 0 Aspect Ratio: 1 Sparse Ratio: 0
+
+Phase 8 Route finalize | Checksum: 1888c78ca
+
+Time (s): cpu = 00:24:10 ; elapsed = 00:10:57 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32683 ; free virtual = 78400
+
+Phase 9 Verifying routed nets
+
+ Verification completed successfully
+Phase 9 Verifying routed nets | Checksum: 1888c78ca
+
+Time (s): cpu = 00:24:11 ; elapsed = 00:10:57 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32683 ; free virtual = 78400
+
+Phase 10 Depositing Routes
+Phase 10 Depositing Routes | Checksum: 1888c78ca
+
+Time (s): cpu = 00:24:23 ; elapsed = 00:11:04 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32690 ; free virtual = 78407
+Common:
+   
+SLR0
+
+Initial Estimated Congestion
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+|           |___________________|___________________|___________________|
+| Direction | Size   | % Tiles  | Size   | % Tiles  | Size   | % Tiles  |
+|___________|________|__________|________|__________|________|__________|
+|      NORTH|     4x4|      0.61|   16x16|      2.57|     4x4|      0.53|
+|___________|________|__________|________|__________|________|__________|
+|      SOUTH|     8x8|      0.34|   16x16|      1.26|     8x8|      0.41|
+|___________|________|__________|________|__________|________|__________|
+|       EAST|     2x2|      0.15|     4x4|      0.57|     4x4|      0.46|
+|___________|________|__________|________|__________|________|__________|
+|       WEST|     4x4|      0.16|     8x8|      0.72|     4x4|      0.52|
+|___________|________|__________|________|__________|________|__________|
+
+SLR1
+
+Initial Estimated Congestion
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+|           |___________________|___________________|___________________|
+| Direction | Size   | % Tiles  | Size   | % Tiles  | Size   | % Tiles  |
+|___________|________|__________|________|__________|________|__________|
+|      NORTH|     1x1|      0.00|     1x1|      0.00|     1x1|      0.00|
+|___________|________|__________|________|__________|________|__________|
+|      SOUTH|     1x1|      0.00|     1x1|      0.00|     1x1|      0.00|
+|___________|________|__________|________|__________|________|__________|
+|       EAST|     1x1|      0.00|     1x1|      0.00|     1x1|      0.00|
+|___________|________|__________|________|__________|________|__________|
+|       WEST|     1x1|      0.00|     1x1|      0.00|     1x1|      0.00|
+|___________|________|__________|________|__________|________|__________|
+
+SLR2
+
+Initial Estimated Congestion
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+|           |___________________|___________________|___________________|
+| Direction | Size   | % Tiles  | Size   | % Tiles  | Size   | % Tiles  |
+|___________|________|__________|________|__________|________|__________|
+|      NORTH|     1x1|      0.00|     1x1|      0.00|     1x1|      0.00|
+|___________|________|__________|________|__________|________|__________|
+|      SOUTH|     1x1|      0.00|     1x1|      0.00|     1x1|      0.00|
+|___________|________|__________|________|__________|________|__________|
+|       EAST|     1x1|      0.00|     1x1|      0.00|     1x1|      0.00|
+|___________|________|__________|________|__________|________|__________|
+|       WEST|     1x1|      0.00|     1x1|      0.00|     1x1|      0.00|
+|___________|________|__________|________|__________|________|__________|
+
+
+
+Phase 11 Resolve XTalk
+Phase 11 Resolve XTalk | Checksum: 1888c78ca
+
+Time (s): cpu = 00:24:25 ; elapsed = 00:11:05 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32702 ; free virtual = 78419
+
+Phase 12 Post Router Timing
+INFO: [Route 35-57] Estimated Timing Summary | WNS=-0.578 | TNS=-5110.753| WHS=0.019  | THS=0.000  |
+
+WARNING: [Route 35-328] Router estimated timing not met.
+Resolution: For a complete and accurate timing signoff, report_timing_summary must be run after route_design. Alternatively, route_design can be run with the -timing_summary option to enable a complete timing signoff at the end of route_design.
+Phase 12 Post Router Timing | Checksum: 1888c78ca
+
+Time (s): cpu = 00:24:38 ; elapsed = 00:11:08 . Memory (MB): peak = 8193.801 ; gain = 329.609 ; free physical = 32703 ; free virtual = 78420
+Skip laguna hold fix in PhysOpt in Router as non-negative WHS value: 1.9e-11 .
+Time taken to check if laguna hold fix is required (in secs): 0
+INFO: [Route 35-16] Router Completed Successfully
+AGENTSPARSE_FIT_ROUTED 729
+AGENTSPARSE_FIT_DONE 331 719 729

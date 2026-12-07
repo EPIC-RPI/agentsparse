@@ -1,0 +1,18 @@
+* FSM state transitions:
+1 --> 2
+2 --> 3
+3 --> 4
+4 --> 1
+
+* FSM state operations:
+
+State 1 <SV = 0> <Delay = 1.21>
+ST_1 : Operation 1 [1/1] (1.21ns)   --->   "%c = read i33 @_ssdm_op_Read.ap_fifo.volatile.i33P0A, i33 %cmd" [/opt/tapa/include/tapa/stream.h:91->/work/cpp/tok.cpp:39]   --->   Operation 1 'read' 'c' <Predicate = true> <Delay = 1.21>
+ST_1 : Operation 2 [1/1] (1.21ns)   --->   "%a = read i33 @_ssdm_op_Read.ap_fifo.volatile.i33P0A, i33 %ack" [/opt/tapa/include/tapa/stream.h:91->/work/cpp/tok.cpp:41]   --->   Operation 2 'read' 'a' <Predicate = (!go)> <Delay = 1.21>
+ST_1 : Operation 3 [1/1] (1.21ns)   --->   "%l = read i33 @_ssdm_op_Read.ap_fifo.volatile.i33P0A, i33 %late" [/opt/tapa/include/tapa/stream.h:91->/work/cpp/tok.cpp:43]   --->   Operation 3 'read' 'l' <Predicate = (go)> <Delay = 1.21>
+State 2 <SV = 1> <Delay = 1.21>
+ST_2 : Operation 4 [2/2] (1.21ns)   --->   "%call_ln40 = call void @send_tok<tapa_stream<ap_uint<257> > >, i258 %tok, i32 %c" [/work/cpp/tok.cpp:40]   --->   Operation 4 'call' 'call_ln40' <Predicate = (go)> <Delay = 1.21>
+State 3 <SV = 2> <Delay = 1.21>
+ST_3 : Operation 5 [1/2] (1.21ns)   --->   "%call_ln40 = call void @send_tok<tapa_stream<ap_uint<257> > >, i258 %tok, i32 %c" [/work/cpp/tok.cpp:40]   --->   Operation 5 'call' 'call_ln40' <Predicate = true> <Delay = 1.21>
+State 4 <SV = 3> <Delay = 1.21>
+ST_4 : Operation 6 [1/1] (1.21ns)   --->   "%call_ln38 = call void @Tok_Pipeline_drain, i258 %tok" [/work/cpp/tok.cpp:38]   --->   Operation 6 'call' 'call_ln38' <Predicate = true> <Delay = 1.21>

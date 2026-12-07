@@ -1,0 +1,111 @@
+# asp memplan docs/examples/memplan_llama31_8b.toml
+# Llama-3.1-8B decode on the U280, batch 1: weights sharded one master per HBM
+# pseudo-channel, the KV image of each KV head on the PC of its attention engine, the
+# KEY/VAL planes moved to DDR where HBM is full, the embedding table in DDR.
+# docs/memplan.md compares the result with the hand-made plan it replaces.
+
+title = "Llama-3.1-8B decode"
+card = "u280"
+clock_mhz = 300
+
+[kernel]
+name = "llm_krnl"
+
+[sweep]
+wbits = [4, 8]
+ctx = [4096, 16384, 65536]
+attn = ["dense", "sparse"]
+w_width = [256, 512]
+
+[params]
+L = 32
+d = 4096
+ffn = 14336
+nkv = 8
+hd = 128
+vocab = 128256
+# every linear layer (q, k, v, o, gate, up, down) and the LM head, read once a token
+w_count = "L * (2*d*d + 2*d*nkv*hd + 3*d*ffn) + vocab*d"
+w_rows = "L * (3*d + 2*nkv*hd + 2*ffn) + vocab"
+w_bytes = "w_count * (0.5 + 2/128) if wbits == 4 else w_count + 2 * w_rows"
+n_w = "24 if wbits == 4 else 28"
+n_attn = "32 - n_w"
+frames = "L * nkv"
+# the KV image, bytes per token of one KV head in one layer
+planes_tok = "2 * hd"
+meta_tok = "(32 + 2*hd) / 16 + hd / 16"
+cent_tok = "hd / 16"
+# bytes read per frame (one KV head, one layer) and the engine's cycles per frame
+dense_tok = "4481744 / 16384 * hd / 128"
+sparse_frame = "(138264 + (334680 - 138264) / (16384 - 4096) * (ctx - 4096)) * hd / 128"
+eng_cycles = "(9438 + (22979 - 9438) / (16384 - 4096) * (ctx - 4096)) * hd / 128"
+
+[source]
+L = "published: config.json of meta-llama/Llama-3.1-8B-Instruct (also d, ffn, nkv, hd, vocab)"
+w_bytes = "assumed: int4 in groups of 128 with one fp16 scale (2/128 B a weight); int8 with one fp16 scale per output row"
+n_w = "derived: 24 int4 weight shards (161 MB each); int8 needs 28 (268.2 of 268.4 MB each), leaving 4 PCs for KV"
+n_attn = "derived: one attention engine per PC left; 4 engines hold two KV heads each and run two waves a layer"
+meta_tok = "derived: KV layout of the flagship design: KEY and VAL planes 4 x 2 bits x hd each a token; a 16-token page has a (32 + 2 hd)-byte header and an hd-byte int8 centroid"
+dense_tok = "simulated: 4,481,744 B read by a dense frame at 16,384 tokens (fastsim), measured in a study not included here"
+sparse_frame = "simulated: u4lv frames read 138,264 B at 4,096 and 334,680 B at 16,384 tokens (fastsim, Q7): the line through the two"
+eng_cycles = "simulated: u4lv 9,438 and 22,979 engine cycles a frame at 4k and 16k (fastsim on the calibrated card model, Q7); the card's 11,797 on the 2WikiMQA mix agrees"
+extrapolation = "assumed: the engine's bytes and cycles at 65,536 tokens extend the 4k-16k line"
+dense_reader = "assumed: dense attention is a port-bound reader of the whole image on each KV master, not the engine's dense mode"
+
+[[unit]]
+name = "wmat"           # weight engines, each streaming its shard of every matrix
+count = "n_w"
+phase = "weights"
+width = "w_width"
+args = "w{k}_mem"
+
+[[unit]]
+name = "attn"           # attention engines (op_spa), one frame per engine per wave
+count = "n_attn"
+phase = "attention"
+cycles_per_token = "L * ceil(nkv / n_attn) * eng_cycles if attn == 'sparse' else 0"
+args = { HBM = "e{k}_mem", DDR = "d{k}_mem" }
+
+[[unit]]
+name = "embed"          # one embedding row a token
+count = 1
+phase = "embed"
+args = "emb_mem"
+
+[[resident]]
+name = "weights"
+unit = "wmat"
+bytes = "w_bytes"
+memory = ["HBM"]
+read = "w_bytes"
+
+[[resident]]
+name = "kv_meta"        # headers and centroids of every page
+unit = "attn"
+shards = "nkv"
+bytes = "meta_tok * ctx * L * nkv"
+memory = ["HBM"]
+share = "kv"
+per = "frame"
+frames = "frames"
+read = "(dense_tok - planes_tok) * ctx if attn == 'dense' else cent_tok * ctx"
+
+[[resident]]
+name = "kv_planes"      # KEY and VAL bit planes
+unit = "attn"
+shards = "nkv"
+bytes = "planes_tok * ctx * L * nkv"
+memory = ["HBM", "DDR"]
+share = "kv"
+per = "frame"
+frames = "frames"
+read = "planes_tok * ctx if attn == 'dense' else sparse_frame - cent_tok * ctx"
+shape = "'stream' if attn == 'dense' else 'gather'"
+beats = "hd // 8"      # one 16-token page slice of 2 bits x hd lanes
+
+[[resident]]
+name = "embedding"
+unit = "embed"
+bytes = "vocab * d * 2"
+memory = ["DDR"]
+read = "d * 2"

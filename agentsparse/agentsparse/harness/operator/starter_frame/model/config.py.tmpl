@@ -1,0 +1,33 @@
+"""Parameters of this operator study: the only place a parameter is defined.
+
+The unit is the operator harness's frame starter: one frame is one decode step of one KV
+head, a descriptor beat and ``G_MAX`` query vectors of ``HEAD_D`` int8 elements; the unit
+reads the pages the descriptor lists from a resident key image (``PAGE_T`` tokens of
+``HEAD_D`` int8 each per page) and returns, per query, the sum over every token read of
+the query's dot product with the token's key. The slot's own widths (beat, address, tag,
+burst) are the harness's: ``hw/rtl/gen/op_params.svh`` and ``mp_params.svh``.
+``PER_CALL`` names the parameters a call carries at run time (``cfg_user``) rather than
+the hardware.
+
+Override for one run without editing this file: ``asp regress --set MAX_OUT=4`` or
+``ASP_PARAMS='{"MAX_OUT": 4}'``.
+"""
+
+PARAMS: dict[str, int] = {
+    "HEAD_D": 128,  # int8 elements of a query or key vector (a multiple of the 32-byte beat)
+    "ELEM_W": 8,  # bits of a query or key element (int8)
+    "G_MAX": 4,  # query vectors per frame (the descriptor's G selects how many count)
+    "PAGE_T": 16,  # tokens per page of the key image
+    "P_MAX": 12,  # page slots in the descriptor beat (u16 each after an 8-byte header)
+    "PAGE_IDX_W": 16,  # bits of a page index
+    "N_CAND_W": 12,  # bits of the dense page count n_cand (dense mode reads pages 0..n_cand-1)
+    "LANE_ACC_W": 40,  # bits of one MAC lane's sum (2**12 pages x 64 products of 2**14 fit)
+    "MAX_OUT": 8,  # key requests outstanding at once
+    "DENSE": 0,  # per call: cfg_user[0], every frame reads pages 0..n_cand-1 (the baseline)
+}
+PER_CALL: tuple[str, ...] = ("DENSE",)
+
+
+from agentsparse.flow.params import finalize
+
+finalize(globals())

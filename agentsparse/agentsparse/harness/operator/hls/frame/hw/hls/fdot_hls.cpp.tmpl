@@ -1,0 +1,39 @@
+// Vitis top of the frame unit: interface pragmas and the stage call only (rule H4). The
+// slot's call protocol is ap_ctrl_hs (ap_start/ap_done), its streams AXI-stream with
+// register slices, the key image an AXI4 read master with bursts of at most the slot's
+// MAX_BURST beats (hw/rtl/fdot_hls.sv maps it onto the slot's request/response port),
+// the call's control words plain wires (ap_none, held for the call by the shell).
+#include "fdot_hls_stages.h"
+
+//@ro
+void fdot_hls(hls::stream<word_t> &in_s, hls::stream<word_t> &out_s, const beat_t *res,
+              addr_t k_base, cfg_t cfg_user, frames_t cfg_frames) {
+//@end
+//@wr
+// The write channels go to the slot's write port (hw/rtl/fdot_hls.sv): bursts of at most
+// MAX_BURST beats, at most 16 of them unanswered (num_write_outstanding <= WR_MAX_PEND),
+// WSTRB the byte enables the core gives each write (hls::burst_maxi).
+void fdot_hls(hls::stream<word_t> &in_s, hls::stream<word_t> &out_s,
+              hls::burst_maxi<beat_t> res, addr_t k_base, addr_t l_base, cfg_t cfg_user,
+              frames_t cfg_frames) {
+//@end
+#pragma HLS INTERFACE mode=ap_ctrl_hs port=return
+#pragma HLS INTERFACE mode=axis register_mode=both port=in_s
+#pragma HLS INTERFACE mode=axis register_mode=both port=out_s
+//@ro
+#pragma HLS INTERFACE mode=m_axi port=res offset=off bundle=res max_read_burst_length=16 max_write_burst_length=2 num_write_outstanding=1
+//@end
+//@wr
+#pragma HLS INTERFACE mode=m_axi port=res offset=off bundle=res max_read_burst_length=16 max_write_burst_length=16 num_write_outstanding=16
+#pragma HLS INTERFACE mode=ap_none port=l_base
+//@end
+#pragma HLS INTERFACE mode=ap_none port=k_base
+#pragma HLS INTERFACE mode=ap_none port=cfg_user
+#pragma HLS INTERFACE mode=ap_none port=cfg_frames
+//@ro
+  frames(in_s, out_s, res, k_base, cfg_user, cfg_frames);
+//@end
+//@wr
+  frames(in_s, out_s, res, k_base, l_base, cfg_user, cfg_frames);
+//@end
+}

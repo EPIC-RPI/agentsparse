@@ -1,0 +1,139 @@
+// Module:     fdot_front
+// Function:   Takes a call's input frames one at a time (a descriptor beat, then the
+//             G_MAX query vectors), holds the frame while its job runs, and counts the
+//             call's frames: done once the last job is done. Decodes the descriptor
+//             into the job the fetch and accumulate stages read.
+// Golden:     model/fdot.py::front_job
+// Latency:    1 + G_MAX*HEAD_D/MP_BEAT_BYTES cycles to load a frame at one beat per cycle;
+//             job_start 1 cycle after the frame's last beat; done 1 cycle after the last
+//             job_done (cfg_frames = 0: 1 cycle after start)
+// Interfaces: call [req/resp]: start, done, cfg_frames, cfg_user (cfg_user[0] DENSE);
+//             in [stream]: in_valid, in_ready, in_data, in_last;
+//             job [req/resp]: job_start, job_done;
+//             frame [level]: job_n, job_g, job_dense, job_pages, job_query (held from
+//             job_start to job_done)
+// Parameters: HEAD_D, ELEM_W, G_MAX, P_MAX, PAGE_IDX_W, N_CAND_W, BEAT_W, BEAT_BYTES, FRAMES_W,
+//             CFG_W
+`include "mp_params.svh"
+`include "op_params.svh"
+`include "params.svh"
+
+module fdot_front (
+    input  logic                    clk,
+    input  logic                    rst_n,
+    input  logic                    start,
+    output logic                    done,
+    input  logic [`OP_FRAMES_W-1:0] cfg_frames,
+    input  logic [   `MP_CFG_W-1:0] cfg_user,
+
+    input  logic                  in_valid,
+    output logic                  in_ready,
+    input  logic [`MP_BEAT_W-1:0] in_data,
+    input  logic                  in_last,
+
+    output logic                              job_start,
+    input  logic                              job_done,
+    output logic [             `N_CAND_W-1:0] job_n,
+    output logic [      $clog2(`G_MAX+1)-1:0] job_g,
+    output logic                              job_dense,
+    output logic [    `P_MAX*`PAGE_IDX_W-1:0] job_pages,
+    output logic [`G_MAX*`HEAD_D*`ELEM_W-1:0] job_query
+);
+
+  localparam int unsigned Q_BEATS = `G_MAX * `HEAD_D / `MP_BEAT_BYTES;  // query beats
+  localparam int unsigned FRAME_BEATS = 1 + Q_BEATS;  // descriptor beat + queries
+  localparam int unsigned BEAT_CNT_W = $clog2(FRAME_BEATS + 1);  // beat-in-frame bits
+  localparam int unsigned QW = `G_MAX * `HEAD_D * `ELEM_W;  // query bits of a frame
+  localparam int unsigned G_W = $clog2(`G_MAX + 1);  // bits of the descriptor's G field
+  localparam int unsigned BYTE_W = 8;  // bits of a descriptor byte field
+  localparam int unsigned HDR_W = 64;  // descriptor bits before the page list
+  localparam int unsigned NCAND_LSB = 32;  // descriptor bit of n_cand (bytes 4..5)
+  localparam int unsigned FLAGS_LSB = 16;  // descriptor bit of the flags byte (byte 2)
+
+  typedef enum logic [1:0] {
+    IDLE,
+    LOAD,
+    BUSY
+  } state_e;
+
+  state_e state_q, state_d;
+  logic [`OP_FRAMES_W-1:0] left_q, left_d;  // frames of the call not yet done
+  logic [BEAT_CNT_W-1:0] beat_q, beat_d;  // beats of the frame taken
+  logic [`MP_BEAT_W-1:0] desc_q, desc_d;
+  logic [QW-1:0] q_q, q_d;  // query beats, shifted in: beat j of the frame at slot j-1
+  logic dense_q, dense_d, start_q, start_d, done_q, done_d, fire;
+  logic [BYTE_W-1:0] n_sel;
+
+  assign in_ready = (state_q == LOAD);
+  assign fire     = in_valid && in_ready;
+
+  always_comb begin
+    state_d = state_q;
+    left_d  = left_q;
+    beat_d  = beat_q;
+    desc_d  = desc_q;
+    q_d     = q_q;
+    dense_d = dense_q;
+    start_d = 1'b0;
+    done_d  = 1'b0;
+    if (state_q == IDLE && start) begin
+      left_d  = cfg_frames;
+      dense_d = cfg_user[0];
+      beat_d  = '0;
+      state_d = (cfg_frames == '0) ? IDLE : LOAD;
+      done_d  = (cfg_frames == '0);
+    end else if (fire) begin
+      if (beat_q == '0) desc_d = in_data;
+      else q_d = {in_data, q_q[QW-1:`MP_BEAT_W]};
+      beat_d = beat_q + BEAT_CNT_W'(1);
+      if (beat_q == BEAT_CNT_W'(FRAME_BEATS - 1)) begin
+        beat_d  = '0;
+        state_d = BUSY;
+        start_d = 1'b1;
+      end
+    end else if (state_q == BUSY && job_done) begin
+      left_d  = left_q - `OP_FRAMES_W'(1);
+      state_d = (left_q == `OP_FRAMES_W'(1)) ? IDLE : LOAD;
+      done_d  = (left_q == `OP_FRAMES_W'(1));
+    end
+  end
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) begin
+      state_q <= IDLE;
+      left_q  <= '0;
+      beat_q  <= '0;
+      dense_q <= 1'b0;
+      start_q <= 1'b0;
+      done_q  <= 1'b0;
+      desc_q  <= '0;
+      q_q     <= '0;
+    end else begin
+      state_q <= state_d;
+      left_q  <= left_d;
+      beat_q  <= beat_d;
+      dense_q <= dense_d;
+      start_q <= start_d;
+      done_q  <= done_d;
+      desc_q  <= desc_d;
+      q_q     <= q_d;
+    end
+  end
+
+  // the descriptor, decoded (model/fdot.py::parse_desc)
+  assign n_sel = desc_q[BYTE_W-1:0];
+  assign job_g = (desc_q[BYTE_W+:G_W] > G_W'(`G_MAX)) ? G_W'(`G_MAX) : desc_q[BYTE_W+:G_W];
+  assign job_dense = desc_q[FLAGS_LSB] || dense_q;
+  assign job_n     = job_dense ? desc_q[NCAND_LSB+:`N_CAND_W]
+                   : (n_sel > BYTE_W'(`P_MAX)) ? `N_CAND_W'(`P_MAX) : `N_CAND_W'(n_sel);
+  assign job_pages = desc_q[HDR_W+:`P_MAX*`PAGE_IDX_W];
+  assign job_query = q_q;
+  assign job_start = start_q;
+  assign done = done_q;
+
+  logic unused;
+  assign unused = &{1'b0, in_last, cfg_user[`MP_CFG_W-1:1],
+                    desc_q[BYTE_W+G_W+:BYTE_W-G_W], desc_q[FLAGS_LSB+1+:NCAND_LSB-FLAGS_LSB-1],
+                    desc_q[HDR_W-1:NCAND_LSB+`N_CAND_W]};
+
+endmodule : fdot_front

@@ -1,0 +1,7 @@
+[
+ {"unit": "op_dense_small", "params": {"N_IN": 256}, "frames": 8, "seed": 1, "with_baseline": true},
+ {"unit": "op_dense_small", "params": {"N_IN": 256}, "frames": 8, "seed": 2, "omit": ["b"]},
+ {"unit": "op_dense_small", "params": {"N_IN": 1024}, "frames": 16, "seed": 3, "with_baseline": true},
+ {"unit": "op_passthrough", "params": {"N": 1024}, "frames": 64, "seed": 4},
+ {"unit": "op_passthrough", "params": {"N": 96}, "frames": 5, "seed": 5}
+]

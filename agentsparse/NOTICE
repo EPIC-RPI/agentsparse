@@ -1,0 +1,52 @@
+AgentSparse
+Copyright 2026 The AgentSparse Authors
+
+This product was developed at the EPIC Lab, Rensselaer Polytechnic Institute.
+It is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The code, tests and most of the documentation were written by AI coding agents
+under the direction of the authors; see "How this was made" in README.md.
+
+--------------------------------------------------------------------------------
+Third-party components
+--------------------------------------------------------------------------------
+
+The RTL cells below are vendored unmodified under
+agentsparse/harness/lib/third_party/. Each directory keeps its upstream licence
+file, and each file keeps its upstream header. The pin of every file (commit and
+SHA-256) is agentsparse/harness/lib/third_party/pin.json; the obligations are
+described in agentsparse/harness/lib/third_party/THIRD_PARTY.md.
+
+* common_cells (PULP platform), https://github.com/pulp-platform/common_cells,
+  tag v1.40.0, commit 1281545696eb3fcba50ec5b4275993476a3c710e.
+  Copyright ETH Zurich and University of Bologna.
+  Licensed under the Solderpad Hardware License, Version 0.51
+  (agentsparse/harness/lib/third_party/common_cells/LICENSE).
+  One file, include/common_cells/assertions.svh, is Copyright lowRISC
+  contributors and licensed under the Apache License, Version 2.0, as stated in
+  its header.
+
+* axi (PULP platform), https://github.com/pulp-platform/axi,
+  tag v0.39.11, commit 42ca270ebd8bbbc1c64ddc0ca712e722eb9e3f06.
+  Copyright ETH Zurich and University of Bologna.
+  Licensed under the Solderpad Hardware License, Version 0.51
+  (agentsparse/harness/lib/third_party/axi/LICENSE).
+
+* fable5_llm, https://github.com/coreyhahn/fable5_llm,
+  commit 5da450c006b3ad14cf1f1c229309a5128f4cbd12 (no release tag).
+  Copyright (c) 2026 Corey Hahn.
+  Licensed under the MIT License
+  (agentsparse/harness/lib/third_party/fable5_llm/LICENSE).
+
+Neither upstream repository ships a NOTICE file of its own.
+
+--------------------------------------------------------------------------------
+Tool output kept as test fixtures
+--------------------------------------------------------------------------------
+
+The Vivado report files under tests/fixtures/ (tests/fixtures/vivado/*.rpt and
+tests/fixtures/stream/*.rpt) and one example report,
+agentsparse/harness/memory_path/example/reports/kernel_util_hier_routed.rpt,
+are unmodified output of AMD Vivado (apart from the host name lines and the build
+directory paths, which were replaced or removed) and carry the tool's own copyright banner. They are kept only as
+fixtures for the report parsers. No AMD/Xilinx source code is included.

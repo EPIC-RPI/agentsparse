@@ -1,0 +1,84 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2023.2.2 (lin64) Build 4126759 Thu Feb  8 23:52:05 MST 2024
+| Date         : Fri Nov 20 12:34:58 2026
+| Host         : fpga-host.example.org running 64-bit unknown
+| Command      : report_utilization -cells [get_cells -hier -filter {NAME =~ */st_krnl_1 && IS_PRIMITIVE == 0}] -hierarchical -hierarchical_depth 5 -file <build>/cost/slot_util_hier_routed.rpt
+| Design       : level0_wrapper
+| Device       : xcu280-fsvh2892-2L-e
+| Speed File   : -2L
+| Design State : Routed
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++----------------------------+----------------------------------------------+----------------+--------------+------------+------------+---------+------+------+--------+--------+------+------------+
+|          Instance          |                    Module                    |  PR Attribute  | Total PPLOCs | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | URAM | DSP Blocks |
++----------------------------+----------------------------------------------+----------------+--------------+------------+------------+---------+------+------+--------+--------+------+------------+
+| st_krnl_1                  |                              ulp_st_krnl_1_0 |                |            - |       7296 |       6256 |    1040 |    0 | 7488 |      0 |      0 |    1 |          0 |
+|   st_krnl_1                |                              ulp_st_krnl_1_0 | Reconfigurable |            - |       7296 |       6256 |    1040 |    0 | 7488 |      0 |      0 |    1 |          0 |
+|     (st_krnl_1)            |                              ulp_st_krnl_1_0 | Reconfigurable |            - |          0 |          0 |       0 |    0 |    0 |      0 |      0 |    0 |          0 |
+|     inst                   |                      ulp_st_krnl_1_0_st_krnl | Reconfigurable |            - |       7296 |       6256 |    1040 |    0 | 7488 |      0 |      0 |    1 |          0 |
+|       u_control            |                   ulp_st_krnl_1_0_mp_control | Reconfigurable |            - |       2829 |       2829 |       0 |    0 | 1089 |      0 |      0 |    1 |          0 |
+|         (u_control)        |                   ulp_st_krnl_1_0_mp_control | Reconfigurable |            - |          1 |          1 |       0 |    0 |   32 |      0 |      0 |    0 |          0 |
+|         u_counters         |                  ulp_st_krnl_1_0_mp_counters | Reconfigurable |            - |        226 |        226 |       0 |    0 |  582 |      0 |      0 |    0 |          0 |
+|         u_csr              |                       ulp_st_krnl_1_0_mp_csr | Reconfigurable |            - |       2603 |       2603 |       0 |    0 |  475 |      0 |      0 |    0 |          0 |
+|         u_table            |                  ulp_st_krnl_1_0_asp_ram_sdp | Reconfigurable |            - |          0 |          0 |       0 |    0 |    0 |      0 |      0 |    1 |          0 |
+|       u_datapath           |                  ulp_st_krnl_1_0_mp_datapath | Reconfigurable |            - |        908 |        460 |     448 |    0 |  381 |      0 |      0 |    0 |          0 |
+|         u_adapter          |                ulp_st_krnl_1_0_mp_rd_adapter | Reconfigurable |            - |        298 |        146 |     152 |    0 |   96 |      0 |      0 |    0 |          0 |
+|           (u_adapter)      |                ulp_st_krnl_1_0_mp_rd_adapter | Reconfigurable |            - |         21 |         21 |       0 |    0 |   83 |      0 |      0 |    0 |          0 |
+|           u_rsp_fifo       |                     ulp_st_krnl_1_0_asp_fifo | Reconfigurable |            - |        278 |        126 |     152 |    0 |   13 |      0 |      0 |    0 |          0 |
+|         u_checksum         |                  ulp_st_krnl_1_0_mp_checksum | Reconfigurable |            - |        235 |        235 |       0 |    0 |   97 |      0 |      0 |    0 |          0 |
+|         u_consumer         |                  ulp_st_krnl_1_0_mp_consumer | Reconfigurable |            - |          1 |          1 |       0 |    0 |   32 |      0 |      0 |    0 |          0 |
+|         u_drain            |                     ulp_st_krnl_1_0_mp_drain | Reconfigurable |            - |        374 |         78 |     296 |    0 |  156 |      0 |      0 |    0 |          0 |
+|           (u_drain)        |                     ulp_st_krnl_1_0_mp_drain | Reconfigurable |            - |         37 |         37 |       0 |    0 |  137 |      0 |      0 |    0 |          0 |
+|           u_buf            |     ulp_st_krnl_1_0_asp_fifo__parameterized0 | Reconfigurable |            - |        337 |         41 |     296 |    0 |   19 |      0 |      0 |    0 |          0 |
+|       u_status             |                   ulp_st_krnl_1_0_st_axil_rd | Reconfigurable |            - |         26 |         26 |       0 |    0 |   34 |      0 |      0 |    0 |          0 |
+|       u_unit0              |               ulp_st_krnl_1_0_mp_passthrough | Reconfigurable |            - |        118 |        118 |       0 |    0 |  130 |      0 |      0 |    0 |          0 |
+|       u_unit1              |       ulp_st_krnl_1_0_st_slot_st_passthrough | Reconfigurable |            - |       1295 |        999 |     296 |    0 | 2038 |      0 |      0 |    0 |          0 |
+|         u_feed             |                 ulp_st_krnl_1_0_st_mp_feed_9 | Reconfigurable |            - |        261 |        261 |       0 |    0 |  296 |      0 |      0 |    0 |          0 |
+|           (u_feed)         |                 ulp_st_krnl_1_0_st_mp_feed_9 | Reconfigurable |            - |          0 |          0 |       0 |    0 |    1 |      0 |      0 |    0 |          0 |
+|           u_frames         |                 ulp_st_krnl_1_0_st_frames_15 | Reconfigurable |            - |         28 |         28 |       0 |    0 |   99 |      0 |      0 |    0 |          0 |
+|           u_reader         |            ulp_st_krnl_1_0_mp_passthrough_16 | Reconfigurable |            - |        155 |        155 |       0 |    0 |  129 |      0 |      0 |    0 |          0 |
+|           u_source         |                 ulp_st_krnl_1_0_st_source_17 | Reconfigurable |            - |         78 |         78 |       0 |    0 |   67 |      0 |      0 |    0 |          0 |
+|         u_unit             |               ulp_st_krnl_1_0_st_passthrough | Reconfigurable |            - |        999 |        703 |     296 |    0 | 1291 |      0 |      0 |    0 |          0 |
+|           (u_unit)         |               ulp_st_krnl_1_0_st_passthrough | Reconfigurable |            - |          2 |          2 |       0 |    0 |  516 |      0 |      0 |    0 |          0 |
+|           gen_buffer.u_buf |  ulp_st_krnl_1_0_asp_fifo__parameterized1_13 | Reconfigurable |            - |        739 |        443 |     296 |    0 |    4 |      0 |      0 |    0 |          0 |
+|           u_cut            | ulp_st_krnl_1_0_asp_width__parameterized1_14 | Reconfigurable |            - |        258 |        258 |       0 |    0 |  771 |      0 |      0 |    0 |          0 |
+|         u_wrap             |                   ulp_st_krnl_1_0_st_wrap_10 | Reconfigurable |            - |         35 |         35 |       0 |    0 |  451 |      0 |      0 |    0 |          0 |
+|           u_checksum       |               ulp_st_krnl_1_0_st_checksum_11 | Reconfigurable |            - |         32 |         32 |       0 |    0 |   64 |      0 |      0 |    0 |          0 |
+|           u_counters       |               ulp_st_krnl_1_0_st_counters_12 | Reconfigurable |            - |          3 |          3 |       0 |    0 |  387 |      0 |      0 |    0 |          0 |
+|       u_unit2              |               ulp_st_krnl_1_0_st_slot_st_rle | Reconfigurable |            - |        695 |        695 |       0 |    0 | 1775 |      0 |      0 |    0 |          0 |
+|         u_feed             |                 ulp_st_krnl_1_0_st_mp_feed_1 | Reconfigurable |            - |        209 |        209 |       0 |    0 |  296 |      0 |      0 |    0 |          0 |
+|           (u_feed)         |                 ulp_st_krnl_1_0_st_mp_feed_1 | Reconfigurable |            - |          0 |          0 |       0 |    0 |    1 |      0 |      0 |    0 |          0 |
+|           u_frames         |                  ulp_st_krnl_1_0_st_frames_5 | Reconfigurable |            - |         30 |         30 |       0 |    0 |   99 |      0 |      0 |    0 |          0 |
+|           u_reader         |             ulp_st_krnl_1_0_mp_passthrough_6 | Reconfigurable |            - |         96 |         96 |       0 |    0 |  129 |      0 |      0 |    0 |          0 |
+|           u_source         |                  ulp_st_krnl_1_0_st_source_7 | Reconfigurable |            - |         83 |         83 |       0 |    0 |   67 |      0 |      0 |    0 |          0 |
+|         u_unit             |                       ulp_st_krnl_1_0_st_rle | Reconfigurable |            - |        452 |        452 |       0 |    0 | 1028 |      0 |      0 |    0 |          0 |
+|         u_wrap             |                    ulp_st_krnl_1_0_st_wrap_2 | Reconfigurable |            - |         36 |         36 |       0 |    0 |  451 |      0 |      0 |    0 |          0 |
+|           u_checksum       |                ulp_st_krnl_1_0_st_checksum_3 | Reconfigurable |            - |         32 |         32 |       0 |    0 |   64 |      0 |      0 |    0 |          0 |
+|           u_counters       |                ulp_st_krnl_1_0_st_counters_4 | Reconfigurable |            - |          4 |          4 |       0 |    0 |  387 |      0 |      0 |    0 |          0 |
+|       u_unit3              |           ulp_st_krnl_1_0_st_slot_st_starter | Reconfigurable |            - |       1430 |       1134 |     296 |    0 | 2041 |      0 |      0 |    0 |          0 |
+|         u_feed             |                   ulp_st_krnl_1_0_st_mp_feed | Reconfigurable |            - |        273 |        273 |       0 |    0 |  299 |      0 |      0 |    0 |          0 |
+|           (u_feed)         |                   ulp_st_krnl_1_0_st_mp_feed | Reconfigurable |            - |          0 |          0 |       0 |    0 |    1 |      0 |      0 |    0 |          0 |
+|           u_frames         |                    ulp_st_krnl_1_0_st_frames | Reconfigurable |            - |         27 |         27 |       0 |    0 |  102 |      0 |      0 |    0 |          0 |
+|           u_reader         |             ulp_st_krnl_1_0_mp_passthrough_0 | Reconfigurable |            - |        164 |        164 |       0 |    0 |  129 |      0 |      0 |    0 |          0 |
+|           u_source         |                    ulp_st_krnl_1_0_st_source | Reconfigurable |            - |         82 |         82 |       0 |    0 |   67 |      0 |      0 |    0 |          0 |
+|         u_unit             |                   ulp_st_krnl_1_0_st_starter | Reconfigurable |            - |       1121 |        825 |     296 |    0 | 1291 |      0 |      0 |    0 |          0 |
+|           (u_unit)         |                   ulp_st_krnl_1_0_st_starter | Reconfigurable |            - |          2 |          2 |       0 |    0 |  516 |      0 |      0 |    0 |          0 |
+|           gen_buffer.u_buf |     ulp_st_krnl_1_0_asp_fifo__parameterized1 | Reconfigurable |            - |        861 |        565 |     296 |    0 |    4 |      0 |      0 |    0 |          0 |
+|           u_cut            |    ulp_st_krnl_1_0_asp_width__parameterized1 | Reconfigurable |            - |        258 |        258 |       0 |    0 |  771 |      0 |      0 |    0 |          0 |
+|         u_wrap             |                      ulp_st_krnl_1_0_st_wrap | Reconfigurable |            - |         36 |         36 |       0 |    0 |  451 |      0 |      0 |    0 |          0 |
+|           u_checksum       |                  ulp_st_krnl_1_0_st_checksum | Reconfigurable |            - |         32 |         32 |       0 |    0 |   64 |      0 |      0 |    0 |          0 |
+|           u_counters       |                  ulp_st_krnl_1_0_st_counters | Reconfigurable |            - |          4 |          4 |       0 |    0 |  387 |      0 |      0 |    0 |          0 |
++----------------------------+----------------------------------------------+----------------+--------------+------------+------------+---------+------+------+--------+--------+------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

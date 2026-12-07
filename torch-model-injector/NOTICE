@@ -1,0 +1,38 @@
+torch-model-injector (part of AgentSparse)
+Copyright 2026 The AgentSparse Authors
+
+This product was developed at the EPIC Lab, Rensselaer Polytechnic Institute.
+It is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The code, tests and most of the documentation were written by AI coding agents
+under the direction of the authors; see "Status and authorship" in README.md.
+
+--------------------------------------------------------------------------------
+Code derived from third-party sources
+--------------------------------------------------------------------------------
+
+* torch_model_injector/attention.py: the functions repeat_kv and eager_attention
+  restate repeat_kv and eager_attention_forward of the Llama model in Hugging Face
+  transformers (src/transformers/models/llama/modeling_llama.py),
+  https://github.com/huggingface/transformers.
+  Copyright The HuggingFace Inc. team.
+  Licensed under the Apache License, Version 2.0.
+
+--------------------------------------------------------------------------------
+Test fixtures derived from tools and models
+--------------------------------------------------------------------------------
+
+* tests/data/netlists/*.json: gate netlists written by Yosys (ISC licence) from
+  cells of the AgentSparse hardware framework; the "creator" string is Yosys's own.
+
+* studies/tests/fixtures/attn_block_capture/*.npz: a few integer frames of one
+  attention layer of TinyLlama/TinyLlama-1.1B-Chat-v1.0 (Apache-2.0), captured for
+  the block-attention golden model's tests.
+
+* tests/data/compare/*.json: metric values and policy statistics of evaluation runs
+  of meta-llama/Llama-3.2-3B, reduced to the fields the comparison code reads. They
+  contain no weights and no dataset text.
+
+No model weights and no dataset text are distributed with this product. Models and
+datasets named in the documentation are downloaded by the user under their own
+licences (README.md, "Models, datasets and licences").

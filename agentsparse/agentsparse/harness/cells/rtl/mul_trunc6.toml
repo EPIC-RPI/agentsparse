@@ -1,0 +1,18 @@
+# Sidecar of mul_trunc6.sv (cell contract: docs/contracts/harness.md, section "replay").
+name = "mul_trunc6"
+op = "mul"
+class = "approximate"
+signed = true
+widths = { a = 8, b = 8, y = 16 }
+latency = 0
+twin = "agentsparse.harness.cells.model.mul_trunc6:numerical"
+description = """Truncated Baugh-Wooley array multiplier: every partial-product bit in the 6 least \
+significant columns (21 of 64 bits) is left out and no correction constant is added, so the \
+result is never above the exact product (negative bias)."""
+source = "Column truncation of the Baugh-Wooley array, written for this library. The correction-constant variant of this family is Schulte and Swartzlander; this cell omits the correction."
+references = [
+  "C. R. Baugh and B. A. Wooley, 'A two's complement parallel array multiplication algorithm', IEEE Trans. Computers C-22(12), 1973",
+  "M. J. Schulte and E. E. Swartzlander, 'Truncated multiplication with correction constant', VLSI Signal Processing VI, 1993",
+]
+[params]
+T = 6

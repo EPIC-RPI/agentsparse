@@ -1,0 +1,59 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(asp next:*)",
+      "Bash(asp check:*)",
+      "Bash(asp lint:*)",
+      "Bash(asp regress:*)",
+      "Bash(asp sweep:*)",
+      "Bash(asp results table:*)",
+      "Bash(asp results vs-baseline:*)",
+      "Bash(asp results validate:*)",
+      "Bash(asp dossier:*)",
+      "Bash(asp harness init:*)",
+      "Bash(asp harness sim:*)",
+      "Bash(asp replay cells:*)",
+      "Bash(asp replay characterize:*)",
+      "Bash(asp replay synthetic:*)",
+      "Bash(asp replay run:*)",
+      "Bash(asp replay table:*)",
+      "Bash(asp synth:*)",
+      "Bash(asp asic:*)",
+      "Bash(asp gls:*)",
+      "Bash(asp mutate:*)",
+      "Bash(asp equiv:*)",
+      "Bash(asp bridge:*)",
+      "Bash(asp project:*)",
+      "Bash(asp doc:*)",
+      "Bash(asp results fidelity:*)",
+      "Bash(asp deploy status:*)",
+      "Bash(asp prove:*)",
+      "Bash(asp lib:*)",
+      "Bash(asp results audit-pack:*)",
+      "Bash(asp replay emu:*)",
+      "Bash(asp skill:*)"
+    ],
+    "ask": [
+      "Bash(asp deploy build:*)",
+      "Bash(asp deploy run:*)",
+      "Bash(asp replay eval:*)",
+      "Bash(asp results retract:*)",
+      "Bash(asp deploy cost:*)",
+      "Bash(asp results import:*)",
+      "Bash(asp results supersede:*)",
+      "Bash(asp xclbin run:*)",
+      "Bash(asp xclbin record:*)",
+      "Bash(asp seq record:*)",
+      "Bash(asp slots run:*)",
+      "Bash(asp new:*)"
+    ],
+    "deny": [
+      "Edit(results/records.jsonl)",
+      "Write(results/records.jsonl)",
+      "Edit(hw/rtl/gen/**)",
+      "Write(hw/rtl/gen/**)",
+      "Edit(hw/hls/gen/**)",
+      "Write(hw/hls/gen/**)"
+    ]
+  }
+}

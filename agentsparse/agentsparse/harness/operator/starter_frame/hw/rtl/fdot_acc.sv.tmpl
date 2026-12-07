@@ -1,0 +1,187 @@
+// Module:     fdot_acc
+// Function:   Per query, the sum over every key beat of one job of the beat's lanes times
+//             the query's matching segment (beat b of a token pairs with elements
+//             32b..32b+31): G_MAX MAC lane groups (asp_mac_lanes) accumulate the job's
+//             beats lane by lane, G_MAX adder trees (asp_adder_tree) add the lanes, and
+//             one output beat carries the G_MAX int64 sums (0 for queries g >= job_g).
+//             A job that reads no page returns zeros.
+// Golden:     model/fdot.py::acc_sums
+// Latency:    from the job's last key beat to out_valid: the response spill register,
+//             the MAC lanes (1 cycle) and the adder tree's STAGES; job_done with the output beat's
+//             handshake
+// Interfaces: job [pulse]: job_start (job_n, job_g, job_query held until job_done);
+//             frame [static]: job_n, job_g, job_query;
+//             rsp [stream]: rsp_valid, rsp_ready, rsp_data, rsp_tag, rsp_last;
+//             out [stream]: out_valid, out_ready, out_data, out_last;
+//             events [pulse]: job_done, cpl (a request's last response beat taken)
+// Parameters: HEAD_D, ELEM_W, G_MAX, PAGE_T, N_CAND_W, LANE_ACC_W, BEAT_W, BEAT_BYTES, TAG_W, OUT_W
+`include "mp_params.svh"
+`include "params.svh"
+
+module fdot_acc (
+    input  logic                              clk,
+    input  logic                              rst_n,
+    input  logic                              job_start,
+    input  logic [             `N_CAND_W-1:0] job_n,
+    input  logic [      $clog2(`G_MAX+1)-1:0] job_g,
+    input  logic [`G_MAX*`HEAD_D*`ELEM_W-1:0] job_query,
+    output logic                              job_done,
+
+    input  logic                  rsp_valid,
+    output logic                  rsp_ready,
+    input  logic [`MP_BEAT_W-1:0] rsp_data,
+    input  logic [ `MP_TAG_W-1:0] rsp_tag,
+    input  logic                  rsp_last,
+    output logic                  cpl,
+
+    output logic                 out_valid,
+    input  logic                 out_ready,
+    output logic [`MP_OUT_W-1:0] out_data,
+    output logic                 out_last
+);
+
+  localparam int unsigned LANES = `MP_BEAT_BYTES;  // int8 lanes of one key beat
+  localparam int unsigned TOKEN_BEATS = `HEAD_D / `MP_BEAT_BYTES;  // key beats per token
+  localparam int unsigned TB_W = $clog2(TOKEN_BEATS);  // beat-in-token bits
+  localparam int unsigned PAGE_BEATS = `PAGE_T * TOKEN_BEATS;  // key beats per page
+  localparam int unsigned CNT_W = `N_CAND_W + $clog2(PAGE_BEATS);  // beats of one job
+  localparam int unsigned SUM_W = `LANE_ACC_W + $clog2(LANES);  // a tree's sum
+  localparam int unsigned G_W = $clog2(`G_MAX + 1);  // bits of job_g
+  localparam int unsigned OUT_LANE_W = `MP_OUT_W / `G_MAX;  // bits of one output sum
+
+  typedef enum logic [1:0] {
+    IDLE,
+    RUN,
+    SUM,
+    SEND
+  } state_e;
+
+  state_e state_q, state_d;
+  logic [CNT_W-1:0] cnt_q, cnt_d, total;  // key beats taken in this job, and their count
+  logic s_valid, s_ready, take, tree_valid, tree_ready, o_valid, o_ready, zero_q, zero_d;
+  logic [`MP_BEAT_W-1:0] s_data;
+  logic [`G_MAX-1:0] mac_ready, mac_valid, tree_in_ready, tree_out_valid;
+  logic [`G_MAX*LANES*`LANE_ACC_W-1:0] lanes;
+  logic [`G_MAX*SUM_W-1:0] sums;
+  logic [`MP_OUT_W-1:0] o_data;
+
+  logic rst_ni;  // registered reset of the vendored spill registers (docs/library.md)
+  asp_rst_bridge u_rst (
+      .clk,
+      .rst_n,
+      .rst_ni
+  );
+
+  spill_register #(
+      .T     (logic [`MP_BEAT_W-1:0]),  // one key beat
+      .Bypass(1'b0)
+  ) u_rsp_spill (
+      .clk_i  (clk),
+      .rst_ni (rst_ni),
+      .valid_i(rsp_valid),
+      .ready_o(rsp_ready),
+      .data_i (rsp_data),
+      .valid_o(s_valid),
+      .ready_i(s_ready),
+      .data_o (s_data)
+  );
+
+  assign total   = CNT_W'(job_n) * CNT_W'(PAGE_BEATS);
+  assign s_ready = (state_q == RUN) && mac_ready[0];  // the G_MAX groups move together
+  assign take    = s_valid && s_ready;
+
+  for (genvar g = 0; g < `G_MAX; g++) begin : gen_query
+    asp_mac_lanes #(
+        .N    (LANES),
+        .AW   (`ELEM_W),
+        .BW   (`ELEM_W),
+        .ACC_W(`LANE_ACC_W)
+    ) u_mac (
+        .clk,
+        .rst_n,
+        .in_valid (s_valid && state_q == RUN),
+        .in_ready (mac_ready[g]),
+        .in_a     (s_data),
+        .in_b     (job_query[(g*TOKEN_BEATS+int'(cnt_q[TB_W-1:0]))*`MP_BEAT_W+:`MP_BEAT_W]),
+        .in_first (cnt_q == '0),
+        .in_last  (cnt_q == total - CNT_W'(1)),
+        .out_valid(mac_valid[g]),
+        .out_ready(tree_in_ready[0]),
+        .out_acc  (lanes[g*LANES*`LANE_ACC_W+:LANES*`LANE_ACC_W])
+    );
+    asp_adder_tree #(
+        .N(LANES),
+        .W(`LANE_ACC_W)
+    ) u_tree (
+        .clk,
+        .rst_n,
+        .in_valid (mac_valid[0]),
+        .in_ready (tree_in_ready[g]),
+        .in_data  (lanes[g*LANES*`LANE_ACC_W+:LANES*`LANE_ACC_W]),
+        .out_valid(tree_out_valid[g]),
+        .out_ready(tree_ready),
+        .out_sum  (sums[g*SUM_W+:SUM_W])
+    );
+    assign o_data[g*OUT_LANE_W+:OUT_LANE_W] = (zero_q || G_W'(g) >= job_g) ? '0
+        : OUT_LANE_W'($signed(
+        sums[g*SUM_W+:SUM_W]
+    ));
+  end
+
+  assign tree_valid = tree_out_valid[0];
+  assign tree_ready = (state_q == SUM) && o_ready;
+  assign o_valid    = (state_q == SUM) && (zero_q || tree_valid);
+
+  always_comb begin
+    state_d = state_q;
+    cnt_d   = cnt_q;
+    zero_d  = zero_q;
+    if (state_q == IDLE && job_start) begin
+      cnt_d   = '0;
+      zero_d  = (job_n == '0);
+      state_d = (job_n == '0) ? SUM : RUN;
+    end else if (state_q == RUN && take) begin
+      cnt_d = cnt_q + CNT_W'(1);
+      if (cnt_q == total - CNT_W'(1)) state_d = SUM;
+    end else if (state_q == SUM && o_valid && o_ready) begin
+      state_d = SEND;
+    end else if (state_q == SEND && out_valid && out_ready) begin
+      state_d = IDLE;
+    end
+  end
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) begin
+      state_q <= IDLE;
+      cnt_q   <= '0;
+      zero_q  <= 1'b0;
+    end else begin
+      state_q <= state_d;
+      cnt_q   <= cnt_d;
+      zero_q  <= zero_d;
+    end
+  end
+
+  spill_register #(
+      .T     (logic [`MP_OUT_W-1:0]),  // the job's output beat
+      .Bypass(1'b0)
+  ) u_out_spill (
+      .clk_i  (clk),
+      .rst_ni (rst_ni),
+      .valid_i(o_valid),
+      .ready_o(o_ready),
+      .data_i (o_data),
+      .valid_o(out_valid),
+      .ready_i(out_ready),
+      .data_o (out_data)
+  );
+
+  assign out_last = 1'b1;  // one beat per output frame
+  assign job_done = (state_q == SEND) && out_valid && out_ready;
+  assign cpl      = rsp_valid && rsp_ready && rsp_last;
+
+  logic unused;
+  assign unused = &{1'b0, rsp_tag, mac_ready[`G_MAX-1:1], mac_valid[`G_MAX-1:1],
+                    tree_in_ready[`G_MAX-1:1], tree_out_valid[`G_MAX-1:1]};
+
+endmodule : fdot_acc

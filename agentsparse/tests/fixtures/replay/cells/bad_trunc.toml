@@ -1,0 +1,11 @@
+# Test fixture: the RTL truncates, but the twin claims the exact product. The twin-vs-RTL
+# check must catch it.
+name = "bad_trunc"
+op = "mul"
+class = "approximate"
+signed = true
+widths = { a = 8, b = 8, y = 16 }
+latency = 0
+twin = "bad_trunc.py:numerical"
+description = "Deliberately wrong twin (test fixture)."
+source = "tests"

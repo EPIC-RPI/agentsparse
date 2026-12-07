@@ -1,0 +1,69 @@
+"""cocotb test of hw/rtl/fdot_fetch.sv: the requests of each job from
+model/fdot.py::fetch_requests (sparse lists, dense runs, no page), under random request
+back-pressure and completions returned in order after a random delay; at most MAX_OUT
+requests outstanding, idle again after every job; the stream rules on the request port."""
+
+import random
+
+import cocotb
+from config import PARAMS
+
+from agentsparse.harness.lib.monitor import attach
+from agentsparse.harness.operator.tb.common import OperatorUnitEnv, start
+from fdot import fetch_requests
+
+PW = PARAMS["PAGE_IDX_W"]
+BASE = 0x4000_0000
+
+
+class Port:
+    """Request sink and completion source: each request completes 2 to 20 cycles after it
+    was taken, in order, one completion per cycle at most."""
+
+    def __init__(self, seed: int) -> None:
+        self.rng = random.Random(seed)
+        self.reqs, self.due, self.max_out, self.cycle = [], [], 0, 0
+
+    def drive(self, env):
+        d = env.dut
+        d.req_ready.value = int(self.rng.random() < 0.6)
+        d.cpl.value = int(bool(self.due) and self.due[0] <= self.cycle)
+
+    def sample(self, env):
+        d = env.dut
+        if int(d.cpl.value):
+            self.due.pop(0)
+        if int(d.req_valid.value) and int(d.req_ready.value):
+            self.reqs.append((int(d.req_addr.value), int(d.req_beats.value)))
+            last = self.due[-1] if self.due else self.cycle
+            self.due.append(max(last + 1, self.cycle + self.rng.randint(2, 20)))
+        self.max_out = max(self.max_out, len(self.due))
+        self.cycle += 1
+
+
+@cocotb.test()
+async def requests_match_golden(dut):
+    idle = {"job_start": 0, "job_n": 0, "job_dense": 0, "job_pages": 0, "base": BASE,
+            "req_ready": 0, "cpl": 0}
+    await start(dut, idle)
+    port = Port(4)
+    env = OperatorUnitEnv(dut, 4, hooks=[port])
+    mon = attach(dut, streams=["req"], fields={"req": ["addr", "beats", "tag"]})
+    mon.stop()  # stepped by the environment's loop at its settled point
+    env.monitors.append(mon)
+    jobs = [([3, 0, 65535 % 64, 12], False), ([], False), ([], True, 5),
+            (list(range(PARAMS["P_MAX"])), False), ([], True, 1)]
+    for job in jobs:
+        pages, dense = job[0], job[1]
+        n = job[2] if dense else len(pages)
+        want = fetch_requests(BASE, list(range(n)) if dense else pages)
+        dut.job_n.value, dut.job_dense.value = n, int(dense)
+        dut.job_pages.value = sum(p << (PW * i) for i, p in enumerate(pages))
+        port.reqs.clear()
+        dut.job_start.value = 1
+        await env.run(1)
+        dut.job_start.value = 0
+        await env.run(20_000, until=lambda e: int(e.dut.idle.value) and not port.due)
+        assert port.reqs == want, (port.reqs, want)
+    assert port.max_out <= PARAMS["MAX_OUT"]
+    mon.check()

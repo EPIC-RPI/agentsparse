@@ -1,0 +1,446 @@
+{
+  "name": "asp_kth_scan",
+  "kind": "own",
+  "category": "top-k",
+  "function": "k-th largest value of a histogram and the number of ties to keep (take), by a two-stage walk from the top bin down, one bin per cycle",
+  "keywords": [
+    "top-k",
+    "topk",
+    "k-th largest",
+    "threshold",
+    "histogram",
+    "radix select",
+    "selection",
+    "ties"
+  ],
+  "handshake": "start pulse (k stable until done), done pulse with thr, take, fewer held until the next start; drives the histogram's read port",
+  "latency": "done pulses (N_BINS - thr) + 2 cycles after start; thr, take and fewer are held from done until the next start (0 after reset)",
+  "throughput": "one scan at a time",
+  "reset": "synchronous active-low rst_n (a scan in flight ends; outputs 0)",
+  "source": {
+    "file": "rtl/asp_kth_scan.sv",
+    "license": "Apache-2.0",
+    "golden": "model/asp_kth_scan.py"
+  },
+  "origin": {
+    "by": "ours",
+    "license": "Apache-2.0"
+  },
+  "parameters": [
+    {
+      "name": "N_BINS",
+      "type": "int unsigned",
+      "default": "16"
+    },
+    {
+      "name": "CNT_W",
+      "type": "int unsigned",
+      "default": "8"
+    },
+    {
+      "name": "MAG_W",
+      "type": "int unsigned",
+      "default": "$clog2(N_BINS)",
+      "local": "yes"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "rst_n",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "start",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "k",
+      "dir": "input",
+      "type": "logic [CNT_W-1:0]"
+    },
+    {
+      "name": "rd_bin",
+      "dir": "output",
+      "type": "logic [MAG_W-1:0]"
+    },
+    {
+      "name": "rd_count",
+      "dir": "input",
+      "type": "logic [CNT_W-1:0]"
+    },
+    {
+      "name": "done",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "thr",
+      "dir": "output",
+      "type": "logic [MAG_W-1:0]"
+    },
+    {
+      "name": "take",
+      "dir": "output",
+      "type": "logic [CNT_W-1:0]"
+    },
+    {
+      "name": "fewer",
+      "dir": "output",
+      "type": "logic"
+    }
+  ],
+  "bench": "tb/asp_kth_scan/test_asp_kth_scan.py",
+  "tested": [
+    {
+      "point": {
+        "N_BINS": 16,
+        "CNT_W": 8
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "N_BINS": 2,
+        "CNT_W": 4
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    },
+    {
+      "point": {
+        "N_BINS": 11,
+        "CNT_W": 6
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_own.py"
+    }
+  ],
+  "formal": {
+    "tool": "asp prove: SymbiYosys, abc pdr (proof), cover task, abc bmc3 fallback",
+    "file": "fv/asp_kth_scan_props.sv",
+    "points": [
+      {
+        "N_BINS": 4,
+        "CNT_W": 3
+      },
+      {
+        "N_BINS": 5,
+        "CNT_W": 2
+      }
+    ],
+    "properties": "against any histogram on the read port: done is a one-cycle pulse, only for an accepted start and at most N_BINS + 2 cycles after it; rd_bin and thr inside the histogram; take <= k; fewer implies thr = 0; caller rules (start when idle, k stable) assumed; resets mid-scan",
+    "result": "proven at both points (abc pdr, 0.5-0.6 s each; every cover statement reached); a planted bug gives a counterexample"
+  },
+  "replaces": [
+    "operator harness topk_matvec/hw/rtl/tkm_threshold.sv (params.svh macros; walked bin 0 forever when k exceeded the elements counted)"
+  ],
+  "notes": [
+    "k = 0 gives thr = N_BINS - 1, take = 0 (nothing kept); k above the elements counted gives fewer = 1, thr = 0, take = count of bin 0 (everything kept)",
+    "the decision is one compare between registers (the timing fix of the topk unit's copy)"
+  ],
+  "measured": [
+    {
+      "point": {
+        "N_BINS": 16,
+        "CNT_W": 8
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 39,
+      "lut_as_logic": 39,
+      "lut_as_memory": 0,
+      "ff": 40,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 1,
+      "wns_ns": 2.125,
+      "logic_levels": 3,
+      "fmax_est_mhz": 827.6,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "b84f0b2c95716f9aa5cf58aef5ea8e0bb8a691c4b122db759916c3f7a7d37e69",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_kth_scan.sv"
+        ],
+        "params": {
+          "N_BINS": 16,
+          "CNT_W": 8
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 2f2724a3b2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "2daf58f89b88814a7c1bc56a6bb5363d354bd8984623ff1f9fb9204ca938aee2",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 2f2724a3b2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "2f2724a3b2",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_kth_scan --set N_BINS=16 --set CNT_W=8 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "N_BINS": 16,
+        "CNT_W": 8
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 33.11118,
+      "cells": 268,
+      "worst_slack_ps": 2898.8,
+      "tns_ps": 0.0,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "b84f0b2c95716f9aa5cf58aef5ea8e0bb8a691c4b122db759916c3f7a7d37e69",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_kth_scan.sv"
+        ],
+        "params": {
+          "N_BINS": 16,
+          "CNT_W": 8
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 2f2724a3b2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 2f2724a3b2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "2f2724a3b2",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_kth_scan --set N_BINS=16 --set CNT_W=8 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "N_BINS": 11,
+        "CNT_W": 6
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 31,
+      "lut_as_logic": 31,
+      "lut_as_memory": 0,
+      "ff": 34,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 0,
+      "wns_ns": 2.165,
+      "logic_levels": 3,
+      "fmax_est_mhz": 855.9,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "b84f0b2c95716f9aa5cf58aef5ea8e0bb8a691c4b122db759916c3f7a7d37e69",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_kth_scan.sv"
+        ],
+        "params": {
+          "N_BINS": 11,
+          "CNT_W": 6
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 2f2724a3b2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "2daf58f89b88814a7c1bc56a6bb5363d354bd8984623ff1f9fb9204ca938aee2",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 2f2724a3b2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "2f2724a3b2",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_kth_scan --set N_BINS=11 --set CNT_W=6 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "N_BINS": 11,
+        "CNT_W": 6
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 27.7749,
+      "cells": 225,
+      "worst_slack_ps": 2922.51,
+      "tns_ps": 0.0,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "b84f0b2c95716f9aa5cf58aef5ea8e0bb8a691c4b122db759916c3f7a7d37e69",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_kth_scan.sv"
+        ],
+        "params": {
+          "N_BINS": 11,
+          "CNT_W": 6
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 2f2724a3b2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 2f2724a3b2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "2f2724a3b2",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure asp_kth_scan --set N_BINS=11 --set CNT_W=6 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "N_BINS": 16,
+        "CNT_W": 8
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 46,
+      "ff": 40,
+      "carry": 4,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "b84f0b2c95716f9aa5cf58aef5ea8e0bb8a691c4b122db759916c3f7a7d37e69",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_kth_scan.sv"
+        ],
+        "params": {
+          "N_BINS": 16,
+          "CNT_W": 8
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    },
+    {
+      "point": {
+        "N_BINS": 11,
+        "CNT_W": 6
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 71,
+      "ff": 34,
+      "carry": 3,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "b84f0b2c95716f9aa5cf58aef5ea8e0bb8a691c4b122db759916c3f7a7d37e69",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "rtl/asp_kth_scan.sv"
+        ],
+        "params": {
+          "N_BINS": 11,
+          "CNT_W": 6
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ],
+  "mutation": {
+    "module": "asp_kth_scan",
+    "point": {
+      "N_BINS": 11,
+      "CNT_W": 6
+    },
+    "sampled": 40,
+    "killed": 30,
+    "survived": 6,
+    "invalid": 4,
+    "survivors": [
+      "rtl/asp_kth_scan.sv:127 [rel] `<` -> `<=`",
+      "rtl/asp_kth_scan.sv:127 [const] `2` -> `3`",
+      "rtl/asp_kth_scan.sv:127 [rel] `<` -> `<=`",
+      "rtl/asp_kth_scan.sv:127 [const] `1` -> `2`",
+      "rtl/asp_kth_scan.sv:127 [stuck] `N_BINS < 2 || CNT_W < 1` -> `1'b0`",
+      "rtl/asp_kth_scan.sv:127 [const] `2` -> `1`"
+    ],
+    "engine": "agentsparse.verify.mutate (asp mutate's operators)",
+    "seed": 1,
+    "design": {
+      "sources_sha256": "58d9a3bc1bb36b60df1a99b4c493dd804eccf8f12c5c8b38d7e671c1e96a16fb",
+      "digest_of": "the files byte for byte (survivors name lines)",
+      "files": [
+        "agentsparse/flow/tb.py",
+        "agentsparse/verify/mutate.py",
+        "agentsparse/verify/props/asp_prove_reset.sv",
+        "agentsparse/verify/props/asp_prove_rst_ni.sv",
+        "agentsparse/verify/props/asp_stream_in_chk.sv",
+        "agentsparse/verify/props/asp_stream_order_chk.sv",
+        "agentsparse/verify/props/asp_stream_out_chk.sv",
+        "cocotb_run.py",
+        "fv/asp_kth_scan_props.sv",
+        "model/asp_kth_scan.py",
+        "monitor.py",
+        "mutate_lib.py",
+        "protocol.py",
+        "rtl/asp_kth_scan.sv",
+        "tb/asp_kth_scan/test_asp_kth_scan.py"
+      ],
+      "params": {
+        "N_BINS": 11,
+        "CNT_W": 6
+      }
+    },
+    "argued": "survivors argued: all 6 on the parameter guard (`if (N_BINS < 2 ...) $error`), which cannot change a legal design Re-run 2026-11-25 (the record's identity now covers the property files, bench helpers and mutant engine): the same counts and survivors",
+    "initial_state": "re-run on 2026-11-23 at the same point and draw: random registers and random stream payload (the default since 2026-11-23) 30 killed / 6 survived; random registers, held inputs 30 / 6; zero start 30 / 6",
+    "rerun": "re-run 2026-11-27 (the bench helpers in flow/tb.py and the mutant engine changed): the same counts; re-run 2026-11-27 after the report fold refused calls that disagree (flow/tb.py changed): the same counts and survivors; re-run 2026-11-27 after the report fold took declared folds and NaN-equal values (flow/tb.py changed): the same counts and survivors; re-run 2026-11-27 after the declared folds gained max and min (flow/tb.py changed): the same counts and survivors; re-run 2026-11-27 after the mutation record gained its module (verify/mutate.py changed): the same counts and survivors; re-run 2026-11-27 after each run's mutant list became its own (verify/mutate.py changed): the same counts and survivors; re-run 2026-11-28 after comment-only edits to measured sources (verify/mutate.py; the cell's own sources where edited): the same counts and survivors; re-run 2026-11-29 after a change to verify/mutate.py that adds a keyword to its run() (the point a role runs at), not to the mutant operators: the same counts and survivors; comments reworded for the public release (no code change)"
+  }
+}

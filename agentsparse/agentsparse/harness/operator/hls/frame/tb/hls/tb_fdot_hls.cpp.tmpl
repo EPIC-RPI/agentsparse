@@ -1,0 +1,81 @@
+// C testbench of the frame unit: every case under VEC_DIR (model/gen_vectors.py, from the
+// golden model) must match bit for bit. Expected values are only read (rule G5).
+#include "fdot_hls_stages.h"
+#include "hls_tb.h"
+
+static beat_t beat_of(const std::vector<int8_t> &bytes, size_t at) {
+  beat_t w = 0;
+  for (int l = 0; l < SLOT_BEAT_BYTES; l++) w.range(8 * l + 7, 8 * l) = (uint8_t)bytes[at + l];
+  return w;
+}
+
+static int run_case(const std::string &dir) {
+  const int n_frames = (int)hls_tb::meta(dir, "frames");
+  const int frame_bytes = (int)hls_tb::meta(dir, "frame_bytes");
+  const int image_bytes = (int)hls_tb::meta(dir, "image_bytes");
+  const int dense = (int)hls_tb::meta(dir, "dense");
+//@wr
+  const int store = (int)hls_tb::meta(dir, "store");
+  const auto log_ref = hls_tb::load<int64_t>(dir, "log_ref", (size_t)n_frames * G_MAX,
+                                             (size_t)n_frames * G_MAX);
+//@end
+  const auto x = hls_tb::load<int8_t>(dir, "x", (size_t)n_frames * frame_bytes,
+                                      (size_t)n_frames * frame_bytes);
+  const auto k = hls_tb::load<int8_t>(dir, "k", image_bytes, image_bytes);
+  const auto y_ref = hls_tb::load<int64_t>(dir, "y_ref", (size_t)n_frames * G_MAX,
+                                           (size_t)n_frames * G_MAX);
+//@ro
+  std::vector<beat_t> mem(image_bytes / SLOT_BEAT_BYTES);
+//@end
+//@wr
+  std::vector<beat_t> mem(image_bytes / SLOT_BEAT_BYTES + n_frames);  // the image, the log
+//@end
+//@ro
+  for (size_t i = 0; i < mem.size(); i++) mem[i] = beat_of(k, i * SLOT_BEAT_BYTES);
+//@end
+//@wr
+  for (size_t i = 0; i < mem.size(); i++)  // the image, then the log's beats all ones (-1)
+    mem[i] = i < (size_t)image_bytes / SLOT_BEAT_BYTES ? beat_of(k, i * SLOT_BEAT_BYTES)
+                                                       : ~(beat_t)0;
+//@end
+  hls::stream<word_t> in_s, out_s;
+  for (int f = 0; f < n_frames; f++) {
+    for (int b = 0; b < frame_bytes / SLOT_BEAT_BYTES; b++) {
+      word_t w;
+      w.data = beat_of(x, (size_t)f * frame_bytes + b * SLOT_BEAT_BYTES);
+      w.keep = -1;
+      w.strb = -1;
+      w.last = b == frame_bytes / SLOT_BEAT_BYTES - 1;
+      in_s.write(w);
+    }
+  }
+//@ro
+  fdot_hls(in_s, out_s, mem.data(), 0, dense, n_frames);
+//@end
+//@wr
+  fdot_hls(in_s, out_s, mem.data(), 0, image_bytes, dense | (store << 1), n_frames);
+//@end
+  int mismatches = 0;
+  for (int f = 0; f < n_frames; f++) {
+    const word_t o = out_s.read();
+    for (int g = 0; g < G_MAX; g++) {
+      const int64_t got = (int64_t)(sum_t)o.data.range(64 * g + 63, 64 * g);
+      if (got != y_ref[f * G_MAX + g] && mismatches++ < 8)
+        fprintf(stderr, "  frame %d query %d: got %lld ref %lld\n", f, g, (long long)got,
+                (long long)y_ref[f * G_MAX + g]);
+    }
+    if (!o.last && mismatches++ < 8) fprintf(stderr, "  frame %d: last not set\n", f);
+//@wr
+    const beat_t logged = mem[image_bytes / SLOT_BEAT_BYTES + f];  // golden_resident's log
+    for (int g = 0; g < G_MAX; g++) {  // lanes above the frame's g untouched (byte enables)
+      const int64_t want = log_ref[f * G_MAX + g];
+      if ((int64_t)(sum_t)logged.range(64 * g + 63, 64 * g) != want && mismatches++ < 8)
+        fprintf(stderr, "  frame %d query %d: the log holds another value\n", f, g);
+    }
+//@end
+  }
+  if (!in_s.empty()) mismatches++;
+  return mismatches;
+}
+
+int main() { return hls_tb::run_all(run_case); }

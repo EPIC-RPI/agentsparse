@@ -1,0 +1,19 @@
+[study]
+name       = "threshold-sparsify"
+visibility = "open"
+flavor     = "rtl"
+top        = "sparsify_top"
+package    = "0.2"
+
+[target]
+clk_mhz = 300
+part    = "site"
+asic    = "asap7"
+
+[harness]
+name     = "none"
+baseline = "none"
+
+[style]
+max_module_statements = 120
+waivers = []

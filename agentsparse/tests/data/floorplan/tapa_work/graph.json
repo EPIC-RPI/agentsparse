@@ -1,0 +1,262 @@
+{
+ "cflags": [],
+ "tasks": {
+  "toy_kernel": {
+   "code": "",
+   "fifos": {
+    "a": {
+     "consumed_by": [
+      "scale",
+      0
+     ],
+     "depth": 2,
+     "produced_by": [
+      "load",
+      0
+     ]
+    },
+    "b": {
+     "consumed_by": [
+      "scale",
+      1
+     ],
+     "depth": 2,
+     "produced_by": [
+      "load",
+      0
+     ]
+    },
+    "c": {
+     "consumed_by": [
+      "mix",
+      0
+     ],
+     "depth": 2,
+     "produced_by": [
+      "scale",
+      0
+     ]
+    },
+    "d": {
+     "consumed_by": [
+      "mix",
+      0
+     ],
+     "depth": 2,
+     "produced_by": [
+      "scale",
+      1
+     ]
+    },
+    "e": {
+     "consumed_by": [
+      "store",
+      0
+     ],
+     "depth": 2,
+     "produced_by": [
+      "mix",
+      0
+     ]
+    },
+    "e_tail": {
+     "consumed_by": [
+      "x_store",
+      0
+     ],
+     "depth": 2,
+     "produced_by": [
+      "store",
+      0
+     ]
+    },
+    "f[0]": {
+     "consumed_by": [
+      "x_store",
+      0
+     ],
+     "depth": 2,
+     "produced_by": [
+      "mix",
+      0
+     ]
+    },
+    "host_in": {
+     "consumed_by": [
+      "load",
+      0
+     ]
+    }
+   },
+   "level": "upper",
+   "ports": [
+    {
+     "cat": "mmap",
+     "name": "src",
+     "type": "uint64_t*",
+     "width": 64
+    },
+    {
+     "cat": "async_mmap",
+     "name": "tbl",
+     "type": "uint64_t*",
+     "width": 64
+    },
+    {
+     "cat": "mmap",
+     "name": "dst",
+     "type": "uint64_t*",
+     "width": 64
+    },
+    {
+     "cat": "scalar",
+     "name": "n",
+     "type": "int",
+     "width": 32
+    },
+    {
+     "cat": "scalar",
+     "name": "base",
+     "type": "uint64_t",
+     "width": 64
+    }
+   ],
+   "target": "hls",
+   "tasks": {
+    "load": [
+     {
+      "args": {
+       "out0": {
+        "arg": "a",
+        "cat": "ostream"
+       },
+       "out1": {
+        "arg": "b",
+        "cat": "ostream"
+       },
+       "src": {
+        "arg": "src",
+        "cat": "mmap"
+       }
+      },
+      "step": 0
+     }
+    ],
+    "mix": [
+     {
+      "args": {
+       "base": {
+        "arg": "base",
+        "cat": "scalar"
+       },
+       "in0": {
+        "arg": "c",
+        "cat": "istream"
+       },
+       "in1": {
+        "arg": "d",
+        "cat": "istream"
+       },
+       "n": {
+        "arg": "n",
+        "cat": "scalar"
+       },
+       "out": {
+        "arg": "e",
+        "cat": "ostream"
+       },
+       "out1": {
+        "arg": "f[0]",
+        "cat": "ostream"
+       },
+       "tbl": {
+        "arg": "tbl",
+        "cat": "async_mmap"
+       }
+      },
+      "step": 0
+     }
+    ],
+    "scale": [
+     {
+      "args": {
+       "in": {
+        "arg": "a",
+        "cat": "istream"
+       },
+       "n": {
+        "arg": "n",
+        "cat": "scalar"
+       },
+       "out": {
+        "arg": "c",
+        "cat": "ostream"
+       }
+      },
+      "step": 0
+     },
+     {
+      "args": {
+       "in": {
+        "arg": "b",
+        "cat": "istream"
+       },
+       "n": {
+        "arg": "n",
+        "cat": "scalar"
+       },
+       "out": {
+        "arg": "d",
+        "cat": "ostream"
+       }
+      },
+      "step": 0
+     }
+    ],
+    "store": [
+     {
+      "args": {
+       "dst": {
+        "arg": "dst",
+        "cat": "mmap"
+       },
+       "in": {
+        "arg": "e",
+        "cat": "istream"
+       },
+       "n": {
+        "arg": "n",
+        "cat": "scalar"
+       },
+       "out": {
+        "arg": "e_tail",
+        "cat": "ostream"
+       }
+      },
+      "step": 0
+     }
+    ],
+    "x_store": [
+     {
+      "args": {
+       "in0": {
+        "arg": "f[0]",
+        "cat": "istream"
+       },
+       "in1": {
+        "arg": "e_tail",
+        "cat": "istream"
+       },
+       "n": {
+        "arg": "n",
+        "cat": "scalar"
+       }
+      },
+      "step": 0
+     }
+    ]
+   }
+  }
+ },
+ "top": "toy_kernel"
+}

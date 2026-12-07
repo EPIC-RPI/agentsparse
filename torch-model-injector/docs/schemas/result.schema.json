@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/EPIC-RPI/agentsparse/blob/main/torch-model-injector/docs/schemas/result.schema.json",
+  "title": "torch-model-injector result document (schema_version 1)",
+  "type": "object",
+  "required": ["schema_version", "label", "results", "injector", "_run_meta"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "label": {"type": "string"},
+    "results": {
+      "type": "object",
+      "description": "lm-eval `results` block, verbatim: task -> {metric,filter: value}",
+      "additionalProperties": {"type": "object"}
+    },
+    "task_info": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {"version": {}, "n_samples": {}}
+      }
+    },
+    "injector": {
+      "type": "object",
+      "required": ["spec", "injected_targets", "summary", "per_target"],
+      "properties": {
+        "spec": {"description": "the policy spec as applied, or null for a baseline"},
+        "injected_targets": {"type": "array", "items": {"type": "string"}},
+        "summary": {
+          "type": "object",
+          "required": ["targets"],
+          "properties": {
+            "targets": {"type": "integer"},
+            "weighting": {"type": "object", "additionalProperties": {"type": "string"},
+                          "description": "per policy kind, the stat weighting the means, or 'unweighted (no target carries <stat>)'"},
+            "unweighted_stats": {"type": "array", "items": {"type": "string"},
+                                 "description": "stats whose mean fell back to unweighted (no target carrying them has a weight)"}
+          },
+          "additionalProperties": {"type": ["number", "null"]}
+        },
+        "per_target": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["policy", "kind", "config", "stats"],
+            "properties": {
+              "policy": {"type": "string"},
+              "kind": {"enum": ["module", "attention"]},
+              "config": {"type": "object"},
+              "parameters": {"type": "integer"},
+              "stats": {"type": "object"},
+              "summable": {"type": "array", "items": {"type": "string"},
+                           "description": "stats additive across targets (summary gets total_<key>)"},
+              "headline": {"type": "array", "items": {"type": "string"},
+                           "description": "stats `tmi compare` shows by default"},
+              "maxima": {"type": "array", "items": {"type": "string"},
+                         "description": "worst cases per target (summary gets max_<key>, no mean_)"},
+              "rates": {"type": "array", "items": {"type": "string"},
+                        "description": "*_max stats that are rates (summary keeps their mean_)"},
+              "weight_stat": {"type": "string",
+                              "description": "the stat weighting this policy's targets in the summary's means"}
+            }
+          }
+        },
+        "shared_spec": {
+          "type": ["object", "null"],
+          "description": "the shared specification (bridge.md) the run used, or null",
+          "properties": {
+            "path": {"type": ["string", "null"], "description": "relative to the document's directory when the spec lies in the document's study or work tree (since 2026-12-02), else absolute"},
+            "sha256": {"type": ["string", "null"]},
+            "content": {"type": "object"},
+            "params_taken": {"type": "object", "description": "policy config fields filled from params"},
+            "fixed_point": {"type": "boolean"},
+            "numerics": {"type": "string"},
+            "targets": {"type": "array", "items": {"type": "string"}},
+            "cell_targets": {"type": "array", "items": {"type": "string"}},
+            "cell_mode": {"type": ["string", "null"]},
+            "per_target": {"type": "object", "description": "cell, mode, calls, elapsed_s per target"}
+          }
+        },
+        "reference_spec": {
+          "type": ["object", "null"],
+          "description": "tmi eval --reference-spec: the study's reference design (exact cell); record.role is baseline only for runs with its quantization",
+          "properties": {
+            "path": {"type": ["string", "null"], "description": "as shared_spec.path"},
+            "sha256": {"type": ["string", "null"]},
+            "quant": {"type": ["object", "null"], "description": "input/weight quantization, defaults filled; null = float"}
+          }
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "description": "evidence-record fields (results contract): link, tier, metrics, params, ...",
+      "required": ["link", "tier", "estimated", "ok", "metrics"],
+      "properties": {
+        "link": {"const": "accuracy"},
+        "tier": {"const": "eval"},
+        "estimated": {"type": "boolean"},
+        "ok": {"type": "boolean"},
+        "role": {"enum": ["candidate", "baseline"]},
+        "variant": {"type": ["string", "null"]},
+        "params": {"type": "object"},
+        "workload": {"type": "string"},
+        "metrics": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["value", "unit"],
+            "properties": {"value": {"type": ["number", "null"]}, "unit": {"type": "string"}}
+          }
+        },
+        "tools": {"type": "object"},
+        "artifacts": {"type": "array", "items": {"type": "string"}, "description": "relative to the study root holding the document for a file inside it (since 2026-12-02), else absolute"},
+        "note": {"type": "string"}
+      }
+    },
+    "records": {
+      "type": "array",
+      "description": "every record block of the run, `record` first; a unit run on the sim or card backend adds a `link: function` block at the backend's tier (fpga, sim_rtl) whose wall_*_us metrics are a wall-clock split, never a speed claim",
+      "items": {
+        "type": "object",
+        "required": ["link", "tier", "estimated", "ok", "metrics"],
+        "properties": {
+          "link": {"enum": ["accuracy", "function"]},
+          "tier": {"type": "string"},
+          "estimated": {"type": "boolean"},
+          "ok": {"type": "boolean"},
+          "metrics": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["value", "unit"],
+              "properties": {"value": {"type": ["number", "boolean", "null"]}, "unit": {"type": "string"}}
+            }
+          }
+        }
+      }
+    },
+    "_run_meta": {
+      "type": "object",
+      "required": ["model", "tasks", "device", "dtype", "attn_implementation", "max_length",
+                   "seeds", "timestamp", "torch", "torch_model_injector"],
+      "properties": {
+        "model": {"type": "string"},
+        "tasks": {"type": "array", "items": {"type": "string"}},
+        "limit": {"type": ["number", "null"]},
+        "device": {"type": "string"},
+        "dtype": {"type": "string"},
+        "softmax_dtype": {"enum": ["float32", "float64", "model"], "description": "log-likelihood precision; absent in documents scored in the model dtype"},
+        "batch_size": {},
+        "attn_implementation": {"type": "string"},
+        "max_length": {"type": "integer"},
+        "native_context": {"type": ["integer", "null"], "description": "the model's max_position_embeddings"},
+        "max_gen_toks": {"type": "integer"},
+        "task_metadata": {"type": "object"},
+        "seeds": {"type": "object"},
+        "elapsed_s": {"type": "number"},
+        "timestamp": {"type": "string"},
+        "torch_model_injector": {"type": "string"},
+        "torch_model_injector_commit": {"type": ["string", "null"], "description": "short commit of the injector checkout when the process started (before 2026-11-21: read when the document was written, '+dirty' appended)"},
+        "torch_model_injector_dirty": {"type": ["boolean", "null"], "description": "a tracked file of the checkout differed from that commit when the process started"},
+        "torch_model_injector_commit_at_end": {"type": ["string", "null"], "description": "present only when the checkout moved during the run: its commit when the document was written"},
+        "torch_model_injector_dirty_at_end": {"type": ["boolean", "null"]},
+        "agentsparse": {"type": "string", "description": "the hardware framework at the run's start, as its record writer stamps it (__version__+<short commit>[.dirty]); absent when agentsparse is not importable and before 2026-11-24"},
+        "agentsparse_at_end": {"type": "string", "description": "the same at the run's end (differs when the framework moved mid-run)"},
+        "study_commit": {"type": "string", "description": "short commit of the study the run evaluated (the shared spec's, else the working directory's), as the run began; absent outside a study and before 2026-12-02"},
+        "study_path": {"type": "string", "description": "the study's directory inside its git repository ('.' when the study is the repository), beside study_commit"},
+        "study_dirty": {"type": "boolean", "description": "a study source differed from study_commit when the run began, at its end, or was committed during it (agentsparse's rule); absent when agentsparse is not importable"},
+        "policy_paths": {
+          "type": "array",
+          "description": "each policy path the process loaded (--policy-path, TMI_POLICY_PATH), with the code read when it was loaded; absent when none was loaded and before 2026-11-25",
+          "items": {
+            "type": "object",
+            "required": ["path", "sha256", "files", "commit", "dirty"],
+            "properties": {
+              "path": {"type": "string"},
+              "sha256": {"type": "string", "description": "sha256 over every *.py file's relative name and bytes (__pycache__ skipped)"},
+              "files": {"type": "integer"},
+              "git": {"enum": ["tracked", "untracked", "none"], "description": "untracked: inside a repository that tracks none of these files (a copy): no commit, no dirty flag"},
+              "commit": {"type": ["string", "null"]},
+              "dirty": {"type": ["boolean", "null"], "description": "a tracked file modified, or a file the commit does not hold"},
+              "sha256_at_end": {"type": "string", "description": "present only when the files changed during the run"}
+            }
+          }
+        },
+        "torch": {"type": "string"},
+        "transformers": {"type": ["string", "null"]},
+        "lm_eval": {"type": ["string", "null"]},
+        "python": {"type": "string"},
+        "host": {"type": "string", "description": "the machine's host name when TMI_RECORD_HOST=1 was set, else 'unrecorded' (since 2026-11-24; before, always the host name)"},
+        "gpu": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

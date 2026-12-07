@@ -1,0 +1,6 @@
+  violation type: Short
+    srcs: net_a net_b
+    bbox = ( 1.0, 2.0 ) - ( 1.1, 2.1 ) on Layer M2
+  violation type: Metal Spacing
+    srcs: net_c
+    bbox = ( 3.0, 2.0 ) - ( 3.1, 2.1 ) on Layer M3

@@ -1,0 +1,8 @@
+# Tuning directives of the frame unit (rule H3), by function and loop label.
+set_directive_pipeline -II 1 key_sums/beat_loop
+set_directive_pipeline -II 1 frames/load_loop
+set_directive_pipeline -II 1 dots/dot_loop
+set_directive_array_partition -type complete -dim 0 frames q
+set_directive_array_partition -type complete -dim 1 frames ksum
+set_directive_loop_tripcount -min 0 -max 16 key_sums/page_loop
+set_directive_loop_tripcount -min 1 -max 64 frames/frame_loop

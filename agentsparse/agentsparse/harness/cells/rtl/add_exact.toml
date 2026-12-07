@@ -1,0 +1,11 @@
+# Sidecar of add_exact.sv (cell contract: docs/contracts/harness.md, section "replay").
+name = "add_exact"
+op = "add"
+class = "exact"
+signed = true
+widths = { a = 8, b = 8, y = 9 }
+latency = 0
+twin = "agentsparse.harness.cells.model.add_exact:numerical"
+description = "Exact signed 8-bit adder with one growth bit. Baseline for adder cells."
+source = "Textbook; written for this library."
+references = []

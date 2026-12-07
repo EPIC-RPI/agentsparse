@@ -1,0 +1,504 @@
+{
+  "name": "axi_lite_regs",
+  "kind": "vendored",
+  "category": "axi",
+  "function": "RegNumBytes bytes of registers behind AXI4-Lite, with per-byte read-only and a logic-side load",
+  "keywords": [
+    "axi-lite",
+    "axil",
+    "csr",
+    "registers",
+    "control",
+    "regfile"
+  ],
+  "source": {
+    "repo": "https://github.com/pulp-platform/axi",
+    "tag": "v0.39.11",
+    "commit": "42ca270ebd8bbbc1c64ddc0ca712e722eb9e3f06",
+    "file": "third_party/axi/src/axi_lite_regs.sv",
+    "license": "SHL-0.51",
+    "credit": "PULP platform (ETH Zurich, University of Bologna)"
+  },
+  "origin": {
+    "by": "vendored",
+    "repo": "https://github.com/pulp-platform/axi",
+    "tag": "v0.39.11",
+    "commit": "42ca270ebd8bbbc1c64ddc0ca712e722eb9e3f06",
+    "license": "SHL-0.51",
+    "credit": "PULP platform (ETH Zurich, University of Bologna)",
+    "modified": false
+  },
+  "handshake": "AXI4-Lite (structs); reg_q_o / reg_d_i / reg_load_i to logic",
+  "latency": "1 cycle",
+  "throughput": "1 access per cycle",
+  "reset": "asynchronous active-low rst_ni (drive it from a register, the rst_ni of the unit top's asp_rst_bridge; never from rst_n or logic: lint S15); RegRstVal per byte",
+  "parameters": [
+    {
+      "name": "RegNumBytes",
+      "type": "int unsigned",
+      "default": "32'd0",
+      "note": "bytes"
+    },
+    {
+      "name": "AxiAddrWidth",
+      "type": "int unsigned",
+      "default": "32'd0"
+    },
+    {
+      "name": "AxiDataWidth",
+      "type": "int unsigned",
+      "default": "32'd0"
+    },
+    {
+      "name": "PrivProtOnly",
+      "type": "bit",
+      "default": "1'b0"
+    },
+    {
+      "name": "SecuProtOnly",
+      "type": "bit",
+      "default": "1'b0"
+    },
+    {
+      "name": "AxiReadOnly",
+      "type": "logic [RegNumBytes-1:0]",
+      "default": "{RegNumBytes{1'b0}}",
+      "note": "per-byte read-only mask"
+    },
+    {
+      "name": "byte_t",
+      "type": "type",
+      "default": "logic [7:0]"
+    },
+    {
+      "name": "RegRstVal",
+      "type": "byte_t [RegNumBytes-1:0]",
+      "default": "{RegNumBytes{8'h00}}"
+    },
+    {
+      "name": "req_lite_t",
+      "type": "type",
+      "default": "logic"
+    },
+    {
+      "name": "resp_lite_t",
+      "type": "type",
+      "default": "logic"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "rst_ni",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "axi_req_i",
+      "dir": "input",
+      "type": "req_lite_t"
+    },
+    {
+      "name": "axi_resp_o",
+      "dir": "output",
+      "type": "resp_lite_t"
+    },
+    {
+      "name": "wr_active_o",
+      "dir": "output",
+      "type": "logic [RegNumBytes-1:0]"
+    },
+    {
+      "name": "rd_active_o",
+      "dir": "output",
+      "type": "logic [RegNumBytes-1:0]"
+    },
+    {
+      "name": "reg_d_i",
+      "dir": "input",
+      "type": "byte_t [RegNumBytes-1:0]"
+    },
+    {
+      "name": "reg_load_i",
+      "dir": "input",
+      "type": "logic [RegNumBytes-1:0]"
+    },
+    {
+      "name": "reg_q_o",
+      "dir": "output",
+      "type": "byte_t [RegNumBytes-1:0]"
+    }
+  ],
+  "fixture": "tb/third_party/rtl/tbw_axi_lite_regs.sv",
+  "bench": "tb/third_party/test_axi_lite_regs.py",
+  "tested": [
+    {
+      "point": {
+        "DW": 32,
+        "NB": 8
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_third_party.py"
+    },
+    {
+      "point": {
+        "DW": 64,
+        "NB": 24,
+        "RO": 33023
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_third_party.py"
+    }
+  ],
+  "replaces": [
+    "the AXI-Lite handshake copied in memory_path/rtl/mp_csr.sv and operator/rtl/op_csr.sv, for a new shell"
+  ],
+  "notes": [
+    "a write whose strobes hit only read-only bytes answers SLVERR; an offset above RegNumBytes inside the decoded slice answers SLVERR"
+  ],
+  "measured": [
+    {
+      "point": {
+        "DW": 32,
+        "NB": 8
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 138,
+      "lut_as_logic": 138,
+      "lut_as_memory": 0,
+      "ff": 136,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 0,
+      "wns_ns": 2.204,
+      "logic_levels": 3,
+      "fmax_est_mhz": 885.5,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "f1e7db2c18c7b3594d122cdea21c74926017b8e5868258dc9f5679be77e5ef61",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_axi_lite_regs.sv",
+          "third_party/axi/include/axi/assign.svh",
+          "third_party/axi/include/axi/typedef.svh",
+          "third_party/axi/src/axi_intf.sv",
+          "third_party/axi/src/axi_lite_regs.sv",
+          "third_party/axi/src/axi_pkg.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/include/common_cells/registers.svh",
+          "third_party/common_cells/src/addr_decode.sv",
+          "third_party/common_cells/src/addr_decode_dync.sv",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv"
+        ],
+        "params": {
+          "AW": 32,
+          "DW": 32,
+          "NB": 8,
+          "RO": 0
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit a9884475e2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "2daf58f89b88814a7c1bc56a6bb5363d354bd8984623ff1f9fb9204ca938aee2",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit a9884475e2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "a9884475e2",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure axi_lite_regs --set DW=32 --set NB=8 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "DW": 64,
+        "NB": 24,
+        "RO": 33023
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 236,
+      "lut_as_logic": 236,
+      "lut_as_memory": 0,
+      "ff": 328,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 0,
+      "wns_ns": 2.005,
+      "logic_levels": 4,
+      "fmax_est_mhz": 752.8,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "f1e7db2c18c7b3594d122cdea21c74926017b8e5868258dc9f5679be77e5ef61",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_axi_lite_regs.sv",
+          "third_party/axi/include/axi/assign.svh",
+          "third_party/axi/include/axi/typedef.svh",
+          "third_party/axi/src/axi_intf.sv",
+          "third_party/axi/src/axi_lite_regs.sv",
+          "third_party/axi/src/axi_pkg.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/include/common_cells/registers.svh",
+          "third_party/common_cells/src/addr_decode.sv",
+          "third_party/common_cells/src/addr_decode_dync.sv",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv"
+        ],
+        "params": {
+          "AW": 32,
+          "DW": 64,
+          "NB": 24,
+          "RO": 33023
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit a9884475e2, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "2daf58f89b88814a7c1bc56a6bb5363d354bd8984623ff1f9fb9204ca938aee2",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit a9884475e2, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "a9884475e2",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure axi_lite_regs --set DW=64 --set NB=24 --set RO=33023 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "DW": 32,
+        "NB": 8
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 134.5005,
+      "cells": 1007,
+      "worst_slack_ps": 3024.9,
+      "tns_ps": 0.0,
+      "async_flops": 136,
+      "recovery_ps": 3203.12,
+      "removal_ps": 51.25,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "f1e7db2c18c7b3594d122cdea21c74926017b8e5868258dc9f5679be77e5ef61",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_axi_lite_regs.sv",
+          "third_party/axi/include/axi/assign.svh",
+          "third_party/axi/include/axi/typedef.svh",
+          "third_party/axi/src/axi_intf.sv",
+          "third_party/axi/src/axi_lite_regs.sv",
+          "third_party/axi/src/axi_pkg.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/include/common_cells/registers.svh",
+          "third_party/common_cells/src/addr_decode.sv",
+          "third_party/common_cells/src/addr_decode_dync.sv",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv"
+        ],
+        "params": {
+          "AW": 32,
+          "DW": 32,
+          "NB": 8,
+          "RO": 0
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 58c5ea03c7, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 58c5ea03c7, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "58c5ea03c7",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure axi_lite_regs --set DW=32 --set NB=8 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "DW": 64,
+        "NB": 24,
+        "RO": 33023
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 295.71156,
+      "cells": 2338,
+      "worst_slack_ps": 3000.47,
+      "tns_ps": 0.0,
+      "async_flops": 328,
+      "recovery_ps": 3203.26,
+      "removal_ps": 51.14,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "f1e7db2c18c7b3594d122cdea21c74926017b8e5868258dc9f5679be77e5ef61",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_axi_lite_regs.sv",
+          "third_party/axi/include/axi/assign.svh",
+          "third_party/axi/include/axi/typedef.svh",
+          "third_party/axi/src/axi_intf.sv",
+          "third_party/axi/src/axi_lite_regs.sv",
+          "third_party/axi/src/axi_pkg.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/include/common_cells/registers.svh",
+          "third_party/common_cells/src/addr_decode.sv",
+          "third_party/common_cells/src/addr_decode_dync.sv",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv"
+        ],
+        "params": {
+          "AW": 32,
+          "DW": 64,
+          "NB": 24,
+          "RO": 33023
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 58c5ea03c7, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 58c5ea03c7, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "58c5ea03c7",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure axi_lite_regs --set DW=64 --set NB=24 --set RO=33023 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "DW": 32,
+        "NB": 8
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 307,
+      "ff": 136,
+      "carry": 0,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "f1e7db2c18c7b3594d122cdea21c74926017b8e5868258dc9f5679be77e5ef61",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_axi_lite_regs.sv",
+          "third_party/axi/include/axi/assign.svh",
+          "third_party/axi/include/axi/typedef.svh",
+          "third_party/axi/src/axi_intf.sv",
+          "third_party/axi/src/axi_lite_regs.sv",
+          "third_party/axi/src/axi_pkg.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/include/common_cells/registers.svh",
+          "third_party/common_cells/src/addr_decode.sv",
+          "third_party/common_cells/src/addr_decode_dync.sv",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv"
+        ],
+        "params": {
+          "AW": 32,
+          "DW": 32,
+          "NB": 8,
+          "RO": 0
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    },
+    {
+      "point": {
+        "DW": 64,
+        "NB": 24,
+        "RO": 33023
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 517,
+      "ff": 328,
+      "carry": 0,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "f1e7db2c18c7b3594d122cdea21c74926017b8e5868258dc9f5679be77e5ef61",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_axi_lite_regs.sv",
+          "third_party/axi/include/axi/assign.svh",
+          "third_party/axi/include/axi/typedef.svh",
+          "third_party/axi/src/axi_intf.sv",
+          "third_party/axi/src/axi_lite_regs.sv",
+          "third_party/axi/src/axi_pkg.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/include/common_cells/registers.svh",
+          "third_party/common_cells/src/addr_decode.sv",
+          "third_party/common_cells/src/addr_decode_dync.sv",
+          "third_party/common_cells/src/cf_math_pkg.sv",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv"
+        ],
+        "params": {
+          "AW": 32,
+          "DW": 64,
+          "NB": 24,
+          "RO": 33023
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ]
+}

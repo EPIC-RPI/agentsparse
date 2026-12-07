@@ -1,0 +1,46 @@
+// Module:     b18_data_unstable
+// Function:   Registered stream stage.
+// Golden:     model/snip.py::b18_data_unstable
+// Latency:    1 cycle
+// Interfaces: in [stream]: in_valid, in_ready, in_data; out [stream]: out_valid, out_ready, out_data
+// Parameters: W
+
+module b18_data_unstable #(
+    parameter int W = 8  // width
+) (
+    input  logic         clk,
+    input  logic         rst_n,
+    input  logic         in_valid,
+    output logic         in_ready,
+    input  logic [W-1:0] in_data,
+    output logic         out_valid,
+    input  logic         out_ready,
+    output logic [W-1:0] out_data
+);
+
+  logic valid_d, valid_q;  // output register holds an element
+  logic [W-1:0] data_d, data_q;  // output element
+
+  always_comb begin
+    in_ready = !valid_q || out_ready;
+    valid_d  = valid_q;
+    data_d   = data_q;
+    if (in_valid) data_d = in_data;
+    if (in_valid && in_ready) valid_d = 1'b1;
+    else if (out_ready) valid_d = 1'b0;
+  end
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) begin
+      valid_q <= 1'b0;
+      data_q  <= '0;
+    end else begin
+      valid_q <= valid_d;
+      data_q  <= data_d;
+    end
+  end
+
+  assign out_valid = valid_q;
+  assign out_data  = data_q;
+
+endmodule

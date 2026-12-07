@@ -1,0 +1,49 @@
+// Properties: fdot_front (asp prove fdot_front; live assertions in every simulation)
+// prove:      HEAD_D=64 G_MAX=2 P_MAX=2 N_CAND_W=3
+//
+// The input stream keeps the valid/ready contract; job_start and done are one-cycle
+// pulses that never coincide; no input is taken while a job runs. Assumed of the
+// environment (fdot_acc in the unit): job_done only for a running job, after its start.
+
+module fdot_front_props #(
+    parameter int unsigned DW = 1  // input payload bits
+) (
+    input logic          clk,
+    input logic          rst_n,
+    input logic          in_valid,
+    input logic          in_ready,
+    input logic [DW-1:0] in_data,
+    input logic          in_last,
+    input logic          job_start,
+    input logic          job_done,
+    input logic          done
+);
+
+  /* verilator lint_off PROCASSINIT */  // a checker register starts from a declared value
+  logic seen_q = 1'b0;  // a reset has passed
+  logic busy_q = 1'b0;  // a job was started and is not done
+  /* verilator lint_on PROCASSINIT */
+
+  always_ff @(posedge clk) begin
+    seen_q <= seen_q || !rst_n;
+    if (!rst_n) busy_q <= 1'b0;
+    else busy_q <= (busy_q && !job_done) || job_start;
+  end
+  always @(posedge clk) begin  // sampled at the edge, as the module samples its inputs
+    if (seen_q && rst_n) begin
+      m_done_in_job : assume (!job_done || busy_q);
+      a_no_input_in_a_job : assert (!(busy_q && in_ready));
+      a_one_job : assert (!(busy_q && job_start));
+      a_pulses_apart : assert (!(job_start && done));
+      c_job : cover (job_start);
+      c_done : cover (done);
+    end
+  end
+
+  asp_stream_in_chk #(.W(DW + 1)) u_in_chk (
+      .clk, .rst_n, .valid(in_valid), .ready(in_ready), .data({in_data, in_last})
+  );
+
+endmodule
+
+bind fdot_front fdot_front_props #(.DW($bits(in_data))) u_props (.*);

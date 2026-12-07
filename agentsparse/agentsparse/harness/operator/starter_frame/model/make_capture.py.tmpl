@@ -1,0 +1,100 @@
+"""Operator-frame captures for fdot, written with the package's reference writer
+(``agentsparse.bridge.opframes``, format ``operator-frames`` 1.0), no injector needed:
+
+- ``random``: seeded frames over a random key image (the unit's own workload draw);
+- ``attention``: a tiny attention computation in NumPy. A random token sequence is
+  projected to keys (one KV head per call) and queries (``G_MAX`` query heads sharing it),
+  both quantized to int8 per tensor; the keys fill 16-token pages; at each decode step
+  the frame selects, among the pages before the step, the ``P_MAX`` pages whose int8
+  centroid scores highest against the summed queries (Quest-like page selection). The
+  expected output of each frame is computed here, from the int8 tensors, independently
+  of the unit's golden model.
+
+    python model/make_capture.py captures/tiny_attn --kind attention
+    asp bridge frames check captures/tiny_attn      # golden model against the capture
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from config import PARAMS  # noqa: E402
+
+from agentsparse.bridge import opframes  # noqa: E402
+from fdot import PAGE_BYTES, SIGNATURE, golden, pack_frame, random_frames, reads  # noqa: E402
+
+D, G, T, P = PARAMS["HEAD_D"], PARAMS["G_MAX"], PARAMS["PAGE_T"], PARAMS["P_MAX"]
+
+
+def _int8(a: np.ndarray) -> np.ndarray:
+    s = float(np.abs(a).max()) / 127 or 1.0
+    return np.clip(np.rint(a / s), -127, 127).astype(np.int8)
+
+
+def attention_call(rng: np.random.Generator, head: int, n_tokens: int, d_model: int,
+                   steps: list[int]) -> dict:
+    """One KV head: its key image and one frame per decode step in ``steps``."""
+    x = rng.standard_normal((n_tokens, d_model)).astype(np.float32)
+    wk = rng.standard_normal((d_model, D)).astype(np.float32) / np.sqrt(d_model)
+    wq = rng.standard_normal((G, d_model, D)).astype(np.float32) / np.sqrt(d_model)
+    k = _int8(x @ wk)  # [n_tokens, D]
+    n_pages = n_tokens // T
+    pages = k[: n_pages * T].reshape(n_pages, T, D)
+    centroid = np.rint(pages.astype(np.float64).mean(axis=1)).astype(np.int64)  # [pages, D]
+    stream, expected, meta = [], [], []
+    for t in steps:
+        q = _int8(np.einsum("d,gde->ge", x[t], wq))  # [G, D] int8
+        done = t // T  # pages complete before step t
+        score = centroid[:done] @ q.astype(np.int64).sum(axis=0)
+        sel = sorted(int(i) for i in np.argsort(-score, kind="stable")[: min(P, done)])
+        frame = pack_frame(q, sel, n_cand=done)
+        keys = pages[sel].reshape(-1, D).astype(np.int64)
+        y = q.astype(np.int64) @ keys.sum(axis=0) if sel else np.zeros(G, np.int64)
+        stream.append(frame)
+        expected.append(y.astype(np.int64))
+        meta.append({"model": "tiny-numpy-attention", "layer": 0, "head": head, "step": t,
+                     "selected": sel, "reads": reads(frame)})
+    return {"stream": np.stack(stream), "resident": {"k": pages.reshape(n_pages, PAGE_BYTES)},
+            "expected": np.stack(expected), "frames": meta}
+
+
+def random_call(rng: np.random.Generator, frames: int, n_pages: int) -> dict:
+    k = rng.integers(-128, 128, (n_pages, PAGE_BYTES), dtype=np.int8)
+    x = random_frames(rng, frames, n_pages)
+    return {"stream": x, "resident": {"k": k}, "expected": golden(x, k),
+            "frames": [{"model": "random", "step": i, "reads": reads(f)}
+                       for i, f in enumerate(x)]}
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("stem", help="capture stem (writes <stem>.frames.json and <stem>.npz)")
+    ap.add_argument("--kind", choices=("random", "attention"), default="attention")
+    ap.add_argument("--seed", type=int, default=0)
+    a = ap.parse_args(argv)
+    rng = np.random.default_rng(a.seed)
+    if a.kind == "attention":
+        calls = [attention_call(rng, h, n_tokens=512, d_model=64, steps=[37, 200, 333, 511])
+                 for h in range(2)]
+        source = ("tiny attention in NumPy: 512 random tokens, d_model 64, int8 per-tensor "
+                  "keys and queries, top-P_MAX pages by int8 centroid score")
+    else:
+        calls = [random_call(rng, 6, 24), random_call(rng, 3, 40)]
+        source = "seeded random frames and key images (the unit's workload draw)"
+    m, n = opframes.write(a.stem, unit=SIGNATURE["unit"], signature=SIGNATURE,
+                          params={"DENSE": 0, **{k: v for k, v in PARAMS.items() if k != "DENSE"}},
+                          calls=calls, provenance={"writer": "model/make_capture.py",
+                                                   "kind": a.kind, "seed": a.seed,
+                                                   "source": source})
+    print(f"wrote {m} and {n.name}: {sum(len(c['stream']) for c in calls)} frames, "
+          f"{len(calls)} calls")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "label": "baseline",
+  "results": {
+    "wikitext": {
+      "name": "wikitext",
+      "alias": "wikitext",
+      "sample_len": 8,
+      "word_perplexity,none": 14.790155754164733,
+      "word_perplexity_stderr,none": "N/A",
+      "byte_perplexity,none": 1.6828423564002641,
+      "byte_perplexity_stderr,none": "N/A",
+      "bits_per_byte,none": 0.7509000356745231,
+      "bits_per_byte_stderr,none": "N/A"
+    }
+  },
+  "task_info": {
+    "wikitext": {
+      "version": 2.0,
+      "n_samples": {
+        "original": 62,
+        "effective": 8
+      }
+    }
+  },
+  "injector": {
+    "spec": null,
+    "injected_targets": [],
+    "summary": {
+      "targets": 0,
+      "weighting": {}
+    },
+    "per_target": {},
+    "shared_spec": null,
+    "reference_spec": null
+  },
+  "_run_meta": {
+    "model": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "tasks": [
+      "wikitext"
+    ],
+    "limit": 8.0,
+    "device": "cuda:0",
+    "dtype": "bfloat16",
+    "softmax_dtype": "float32",
+    "batch_size": "1",
+    "attn_implementation": "eager",
+    "max_length": 2048,
+    "native_context": 2048,
+    "max_gen_toks": 256,
+    "task_metadata": {
+      "pretrained": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+      "tokenizer": "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
+    },
+    "seeds": {
+      "random_seed": 0,
+      "numpy_random_seed": 1234,
+      "torch_random_seed": 1234,
+      "fewshot_random_seed": 1234
+    },
+    "elapsed_s": 14.7,
+    "timestamp": "2026-12-02T16:06:20-0500",
+    "torch_model_injector": "0.2.0.dev0",
+    "torch_model_injector_commit": null,
+    "torch_model_injector_dirty": null,
+    "torch": "2.14.0+cu130",
+    "transformers": "5.16.1",
+    "lm_eval": "0.4.13",
+    "python": "3.12.14",
+    "host": "unrecorded",
+    "gpu": "NVIDIA RTX A6000",
+    "agentsparse": "0.2.0.dev0+b4b1a75",
+    "agentsparse_at_end": "0.2.0.dev0+b4b1a75"
+  },
+  "record": {
+    "link": "accuracy",
+    "tier": "eval",
+    "estimated": false,
+    "ok": true,
+    "role": "baseline",
+    "variant": "dense",
+    "params": {},
+    "workload": "TinyLlama/TinyLlama-1.1B-Chat-v1.0:wikitext:limit=8.0:max_length=2048:logprob=float32",
+    "metrics": {
+      "wikitext_word_perplexity": {
+        "value": 14.790155754164733,
+        "unit": "1"
+      },
+      "ppl": {
+        "value": 14.790155754164733,
+        "unit": "ppl"
+      },
+      "wikitext_byte_perplexity": {
+        "value": 1.6828423564002641,
+        "unit": "1"
+      },
+      "wikitext_bits_per_byte": {
+        "value": 0.7509000356745231,
+        "unit": "1"
+      }
+    },
+    "tools": {
+      "torch_model_injector": "0.2.0.dev0",
+      "torch": "2.14.0+cu130",
+      "transformers": "5.16.1",
+      "lm_eval": "0.4.13"
+    },
+    "artifacts": [
+      "eval/f32/float/baseline.json"
+    ],
+    "note": "floating-point dense model"
+  }
+}

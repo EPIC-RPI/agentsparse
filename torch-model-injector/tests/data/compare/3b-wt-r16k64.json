@@ -1,0 +1,50 @@
+{
+ "results": {
+  "wikitext": {
+   "sample_len": 16,
+   "word_perplexity,none": 73.32487373636494,
+   "word_perplexity_stderr,none": "N/A",
+   "byte_perplexity,none": 2.227725163121127,
+   "byte_perplexity_stderr,none": "N/A",
+   "bits_per_byte,none": 1.1555712567982885,
+   "bits_per_byte_stderr,none": "N/A"
+  }
+ },
+ "injector": {
+  "spec": {
+   "policy": "sparq",
+   "config": {
+    "r": 16,
+    "k": 64
+   }
+  },
+  "summary": {
+   "targets": 28,
+   "mean_r": 16.0,
+   "mean_k": 64.0,
+   "mean_dense_prefix": 0.0,
+   "mean_calls": 19.0,
+   "mean_dense_rows": 0.0,
+   "mean_mean_kv_length": 3217.614465449355,
+   "mean_realized_r": 16.0,
+   "mean_mean_realized_k": 63.55049111172644,
+   "mean_mean_alpha": 0.7629435279513117,
+   "mean_kv_bytes_dense": 1123051851776.0,
+   "mean_kv_bytes_transferred": 92546440448.0,
+   "mean_transfer_ratio": 0.08240620439888557,
+   "total_kv_bytes_dense": 31445451849728.0,
+   "total_kv_bytes_transferred": 2591300332544.0
+  },
+  "per_target": {}
+ },
+ "_run_meta": {
+  "model": "meta-llama/Llama-3.2-3B",
+  "tasks": [
+   "wikitext"
+  ],
+  "limit": 16.0,
+  "dtype": "bfloat16",
+  "attn_implementation": "tmi_attention",
+  "max_length": 8192
+ }
+}

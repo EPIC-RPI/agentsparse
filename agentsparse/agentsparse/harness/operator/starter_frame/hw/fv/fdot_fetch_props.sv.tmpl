@@ -1,0 +1,48 @@
+// Properties: fdot_fetch (asp prove fdot_fetch; live assertions in every simulation)
+// prove:      HEAD_D=64 PAGE_T=1 P_MAX=2 PAGE_IDX_W=3 N_CAND_W=3 MAX_OUT=2
+//
+// The request stream keeps the valid/ready contract and carries tag 0; idle means no
+// request offered. Assumed of the environment (fdot_front and fdot_acc in the unit): a
+// completion only for an outstanding request, a job started only when idle.
+
+module fdot_fetch_props #(
+    parameter int unsigned RW = 1  // request payload bits
+) (
+    input logic          clk,
+    input logic          rst_n,
+    input logic          req_valid,
+    input logic          req_ready,
+    input logic [RW-1:0] req_payload,
+    input logic          idle,
+    input logic          cpl,
+    input logic          job_start
+);
+
+  /* verilator lint_off PROCASSINIT */  // a checker register starts from a declared value
+  logic seen_q = 1'b0;  // a reset has passed
+  logic [7:0] out_q = '0;  // requests taken, not completed
+  /* verilator lint_on PROCASSINIT */
+
+  always_ff @(posedge clk) begin
+    seen_q <= seen_q || !rst_n;
+    if (!rst_n) out_q <= '0;
+    else out_q <= out_q + 8'(req_valid && req_ready) - 8'(cpl);
+  end
+  always @(posedge clk) begin  // sampled at the edge, as the module samples its inputs
+    if (seen_q && rst_n) begin
+      m_cpl_outstanding : assume (!cpl || out_q != '0);
+      m_start_idle : assume (!job_start || idle);
+      a_idle_quiet : assert (!(idle && req_valid));
+      c_request : cover (req_valid && req_ready);
+    end
+  end
+
+  asp_stream_out_chk #(.W(RW), .FAIR(2)) u_req_chk (
+      .clk, .rst_n, .valid(req_valid), .ready(req_ready), .data(req_payload)
+  );
+
+endmodule
+
+bind fdot_fetch fdot_fetch_props #(.RW($bits({req_addr, req_beats, req_tag}))) u_props (
+    .clk, .rst_n, .req_valid, .req_ready, .req_payload({req_addr, req_beats, req_tag}), .idle, .cpl, .job_start
+);

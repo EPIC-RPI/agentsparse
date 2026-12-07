@@ -1,0 +1,39 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2023.2.2 (lin64) Build 4126759 Thu Feb  8 23:52:05 MST 2024
+| Date         : Fri Nov 20 12:29:57 2026
+| Host         : fpga-host.example.org running 64-bit unknown
+| Command      : report_utilization -cells [get_cells -hier -filter {NAME =~ */st_krnl_1 && IS_PRIMITIVE == 0}] -hierarchical -hierarchical_depth 3 -file <build>/cost/kernel_util_hier_routed.rpt
+| Design       : level0_wrapper
+| Device       : xcu280-fsvh2892-2L-e
+| Speed File   : -2L
+| Design State : Routed
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++------------------+----------------------------------------+----------------+--------------+------------+------------+---------+------+------+--------+--------+------+------------+
+|     Instance     |                 Module                 |  PR Attribute  | Total PPLOCs | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | URAM | DSP Blocks |
++------------------+----------------------------------------+----------------+--------------+------------+------------+---------+------+------+--------+--------+------+------------+
+| st_krnl_1        |                        ulp_st_krnl_1_0 |                |            - |       7296 |       6256 |    1040 |    0 | 7488 |      0 |      0 |    1 |          0 |
+|   st_krnl_1      |                        ulp_st_krnl_1_0 | Reconfigurable |            - |       7296 |       6256 |    1040 |    0 | 7488 |      0 |      0 |    1 |          0 |
+|     (st_krnl_1)  |                        ulp_st_krnl_1_0 | Reconfigurable |            - |          0 |          0 |       0 |    0 |    0 |      0 |      0 |    0 |          0 |
+|     inst         |                ulp_st_krnl_1_0_st_krnl | Reconfigurable |            - |       7296 |       6256 |    1040 |    0 | 7488 |      0 |      0 |    1 |          0 |
+|       u_control  |             ulp_st_krnl_1_0_mp_control | Reconfigurable |            - |       2829 |       2829 |       0 |    0 | 1089 |      0 |      0 |    1 |          0 |
+|       u_datapath |            ulp_st_krnl_1_0_mp_datapath | Reconfigurable |            - |        908 |        460 |     448 |    0 |  381 |      0 |      0 |    0 |          0 |
+|       u_status   |             ulp_st_krnl_1_0_st_axil_rd | Reconfigurable |            - |         26 |         26 |       0 |    0 |   34 |      0 |      0 |    0 |          0 |
+|       u_unit0    |         ulp_st_krnl_1_0_mp_passthrough | Reconfigurable |            - |        118 |        118 |       0 |    0 |  130 |      0 |      0 |    0 |          0 |
+|       u_unit1    | ulp_st_krnl_1_0_st_slot_st_passthrough | Reconfigurable |            - |       1295 |        999 |     296 |    0 | 2038 |      0 |      0 |    0 |          0 |
+|       u_unit2    |         ulp_st_krnl_1_0_st_slot_st_rle | Reconfigurable |            - |        695 |        695 |       0 |    0 | 1775 |      0 |      0 |    0 |          0 |
+|       u_unit3    |     ulp_st_krnl_1_0_st_slot_st_starter | Reconfigurable |            - |       1430 |       1134 |     296 |    0 | 2041 |      0 |      0 |    0 |          0 |
++------------------+----------------------------------------+----------------+--------------+------------+------------+---------+------+------+--------+--------+------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feasibility dossier: topk-matvec</title>
+<style>
+:root { --fg:#1d1f23; --muted:#5b6170; --bg:#ffffff; --line:#d9dce3; --head:#f3f4f7;
+  --accent:#2f5d9e; --warn-bg:#fff2d6; --warn-fg:#6b4500; --stamp-bg:#7a1020;
+  --stamp-fg:#ffffff; --code:#f1f2f5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --fg:#e6e8ec; --muted:#a4aab6; --bg:#16181c; --line:#343842; --head:#22252b;
+  --accent:#8fb3ec; --warn-bg:#3b2f12; --warn-fg:#f3d48a; --code:#262a31; } }
+:root[data-theme="dark"] {
+  --fg:#e6e8ec; --muted:#a4aab6; --bg:#16181c; --line:#343842; --head:#22252b;
+  --accent:#8fb3ec; --warn-bg:#3b2f12; --warn-fg:#f3d48a; --code:#262a31; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.7rem; margin: .2rem 0 1rem; }
+h2 { font-size: 1.3rem; margin: 2.2rem 0 .6rem; padding-top: .6rem;
+  border-top: 1px solid var(--line); }
+h3 { font-size: 1.05rem; margin: 1.6rem 0 .4rem; }
+p.lead { font-size: 1.05rem; }
+p.small { color: var(--muted); font-size: .88rem; }
+p.empty { background: var(--warn-bg); color: var(--warn-fg); padding: .5rem .75rem;
+  border-radius: 6px; }
+.stamp { background: var(--stamp-bg); color: var(--stamp-fg); font-weight: 600;
+  padding: .35rem .75rem; border-radius: 4px; letter-spacing: .02em; }
+.stamp-fixed { position: sticky; top: 0; z-index: 2; border-radius: 0; text-align: center; }
+code { background: var(--code); padding: 0 .25em; border-radius: 3px; font-size: .9em; }
+p, li { overflow-wrap: break-word; }
+p code, li code { word-break: break-all; }
+td code { word-break: normal; }
+a.rec { color: var(--accent); text-decoration: none; }
+.tw { overflow-x: auto; margin: .4rem 0 1rem; }
+table { border-collapse: collapse; font-size: .88rem; min-width: 50%; }
+th, td { border: 1px solid var(--line); padding: .3rem .5rem; text-align: left;
+  vertical-align: top; }
+th { background: var(--head); font-weight: 600; }
+td { font-variant-numeric: tabular-nums; }
+tr:target td { background: var(--warn-bg); }
+.caption { margin: .8rem 0 .2rem; }
+p.sub { color: var(--muted); margin: -.6rem 0 1.2rem; }
+td.num { text-align: right; white-space: nowrap; }
+th.num { text-align: right; }
+.dim { color: var(--muted); font-size: .86em; margin-left: .3em; }
+sup.mk { color: var(--warn-fg); font-weight: 700; margin-left: .1em; cursor: help;
+  line-height: 0; }
+table.tradeoff { font-size: .88rem; }
+main:has(table.tradeoff) { max-width: 1320px; }
+table.tradeoff th { vertical-align: bottom; }
+table.tradeoff td:first-child { white-space: nowrap; font-weight: 600; }
+table.tradeoff td:first-child, table.tradeoff th:first-child { position: sticky; left: 0;
+  background: var(--bg); z-index: 1; }
+table.tradeoff th:first-child, table.tradeoff tr.base td:first-child { background: var(--head); }
+table.tradeoff tr.base td { background: var(--head); }
+table.tradeoff td.nm { color: var(--muted); font-style: italic; font-size: .82em;
+  text-align: center; }
+table.tradeoff th .tier { display: block; font-weight: 400; color: var(--muted);
+  font-size: .8em; }
+table.questions td:first-child { white-space: nowrap; font-weight: 600; }
+figure { margin: .8rem 0 1.2rem; max-width: min(620px, 100%); }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { color: var(--muted); font-size: .85rem; }
+details { margin: .2rem 0 1rem; }
+details > summary { cursor: pointer; color: var(--accent); }
+@media (max-width: 640px) { body { font-size: 14px; } main { padding: 16px 16px 48px; }
+  h1 { font-size: 1.35rem; } }
+@media print { .stamp-fixed { position: fixed; top: 0; left: 0; right: 0; }
+  main { padding-top: 40px; } .tw { overflow: visible; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Feasibility dossier: topk-matvec</h1>
+<ul><li><strong>Unit.</strong> Per-row top-k activation sparsity on the input of an MLP layer's second linear (<code>down_proj</code>): of the N_IN activations entering the layer, only the K largest in magnitude are kept, so the matrix-vector product reads K of the N_IN weight columns. The unit selects the K columns and computes the product for N_OUT outputs with int8 activations and weights. How the selection is done is open to design.</li><li><strong>Landing spot.</strong> A compute block next to weight memory: the saving is the weight columns never read. Harness: none (the unit's own simulation).</li><li><strong>Workload.</strong> TinyLlama-1.1B (<code>TinyLlama/TinyLlama-1.1B-Chat-v1.0</code>), <code>mlp.down_proj</code> in all 22 layers (N_IN 5632, 2048 outputs), wikitext.</li><li><strong>Baseline.</strong> The same unit with K = N_IN (dense: every column read).</li></ul>
+<p class="small">Contract <strong>approved</strong> by the researcher · commit <code>783ead4</code> · 209 records · <a href="audit.html#verdict">full audit</a> · <a href="design.html#tour">guided tour of the design</a></p>
+<p class="small"><strong>Health:</strong> 13 whose commit cannot be checked, negative control mutant-count8: caught at 1 of 18 point(s) (a check failed there, as declared) · <a href="audit.html#health">record health</a></p>
+<h2 id="tradeoff">Trade-off</h2>
+<p class="small">Rows: the baseline, then K at the points the contract's evidence plan names, at N_IN = 5632 (the evidence plan). Each cell is one number, then the candidate against the baseline (× is candidate ÷ baseline, % the change); the tier is under each heading; ↓ or ↑ says which way is better.</p>
+<div class="tw"><table class="tradeoff"><thead><tr><th>Design point</th><th class="num">Perplexity ↓<span class="tier"><code>eval</code></span></th><th class="num">LUT ↓<span class="tier"><code>route_fpga</code></span></th><th class="num">FF ↓<span class="tier"><code>route_fpga</code></span></th><th class="num">WNS (ns) ↑<span class="tier"><code>route_fpga</code></span></th><th class="num">Area (µm²) ↓<span class="tier"><code>route_asic</code></span></th><th class="num">Dyn. power (mW) ↓<span class="tier"><code>route_asic</code></span></th><th class="num">Cycles / elem ↓<span class="tier"><code>sim_rtl</code></span></th><th class="num">Bytes read ↓<span class="tier"><code>sim_rtl</code></span></th><th class="num">Unit speedup, projected ↑<span class="tier"><code>projection</code></span></th><th class="num">End-to-end speedup, projected ↑<span class="tier"><code>projection</code></span></th></tr></thead><tbody><tr class="base"><td>Baseline: dense</td><td class="num" title="records: aa12aa (this record) · tier eval">14.79</td><td class="num" title="records: f7b273 (this record) · tier route_fpga">1,511</td><td class="num" title="records: f7b273 (this record) · tier route_fpga">808</td><td class="num" title="records: f7b273 (this record) · tier route_fpga">+0.676</td><td class="num" title="records: bd6f78 (this record) · tier route_asic">1,241</td><td class="num" title="records: e95bb1 (this record) · tier route_asic">1.57</td><td class="num" title="records: c5938b (this record) · tier sim_rtl">1.001</td><td class="num" title="records: c5938b (this record) · tier sim_rtl">90,112</td><td class="nm">not measured</td><td class="nm">not measured</td></tr><tr><td>K = 704</td><td class="num" title="records: ba15ae (this record), aa12aa (its baseline) · tier eval">26.28 <span class="dim">+77.7 %</span><sup class="mk" title="its ratio divides by a baseline recorded differently (tool or framework version, workload or parameters; listed below the table)">≠</sup></td><td class="num" title="records: 152d77 (this record), ceb8ef (its baseline) · tier route_fpga">2,249 <span class="dim">×1.49</span></td><td class="num" title="records: 152d77 (this record), ceb8ef (its baseline) · tier route_fpga">2,504 <span class="dim">×3.10</span></td><td class="num" title="records: 152d77 (this record), f7b273 (its baseline) · tier route_fpga">+0.430</td><td class="num" title="records: dfe953 (this record), b28a4f (its baseline) · tier route_asic">3,004 <span class="dim">×2.42</span></td><td class="num" title="records: 91d453 (this record), e95bb1 (its baseline) · tier route_asic">2.82 <span class="dim">×1.80</span></td><td class="num" title="records: b781d4 (this record), 0efb95 (its baseline) · tier sim_rtl">2.013 <span class="dim">×2.01</span></td><td class="num" title="records: b781d4 (this record), 0efb95 (its baseline) · tier sim_rtl">11,264 <span class="dim">×0.125</span></td><td class="num" title="records: 20fb53 (this record) · tier projection">7.12×<sup class="mk" title="estimated: modelled or a stand-in, not measured">~</sup><sup class="mk" title="a projection quoted as one value: the record states no band, so its uncertainty is not quantified">·</sup></td><td class="num" title="records: 198c70 (this record) · tier projection">1.29×<sup class="mk" title="estimated: modelled or a stand-in, not measured">~</sup><sup class="mk" title="a projection quoted as one value: the record states no band, so its uncertainty is not quantified">·</sup></td></tr><tr><td>K = 1056</td><td class="num" title="records: 32b7aa (this record), aa12aa (its baseline) · tier eval">19.69 <span class="dim">+33.1 %</span><sup class="mk" title="its ratio divides by a baseline recorded differently (tool or framework version, workload or parameters; listed below the table)">≠</sup></td><td class="num" title="records: 6f01d1 (this record), 627ec1 (its baseline) · tier route_fpga">2,264 <span class="dim">×1.50</span></td><td class="num" title="records: 6f01d1 (this record), 627ec1 (its baseline) · tier route_fpga">2,520 <span class="dim">×3.12</span></td><td class="num" title="records: 6f01d1 (this record), f7b273 (its baseline) · tier route_fpga">+0.482</td><td class="nm">not measured</td><td class="nm">not measured</td><td class="num" title="records: c01482 (this record), 447d83 (its baseline) · tier sim_rtl">2.014 <span class="dim">×2.01</span></td><td class="num" title="records: c01482 (this record), 447d83 (its baseline) · tier sim_rtl">16,896 <span class="dim">×0.188</span></td><td class="num" title="records: 5608ff (this record) · tier projection">4.93×<sup class="mk" title="estimated: modelled or a stand-in, not measured">~</sup><sup class="mk" title="a projection quoted as one value: the record states no band, so its uncertainty is not quantified">·</sup></td><td class="num" title="records: 7a093c (this record) · tier projection">1.26×<sup class="mk" title="estimated: modelled or a stand-in, not measured">~</sup><sup class="mk" title="a projection quoted as one value: the record states no band, so its uncertainty is not quantified">·</sup></td></tr><tr><td>K = 1408</td><td class="num" title="records: 3cb8a2 (this record), aa12aa (its baseline) · tier eval">17.35 <span class="dim">+17.3 %</span><sup class="mk" title="its ratio divides by a baseline recorded differently (tool or framework version, workload or parameters; listed below the table)">≠</sup></td><td class="num" title="records: 2ccf0a (this record), f7b273 (its baseline) · tier route_fpga">2,263 <span class="dim">×1.50</span></td><td class="num" title="records: 2ccf0a (this record), f7b273 (its baseline) · tier route_fpga">2,520 <span class="dim">×3.12</span></td><td class="num" title="records: 2ccf0a (this record), f7b273 (its baseline) · tier route_fpga">+0.419</td><td class="num" title="records: f8cd1c (this record), bd6f78 (its baseline) · tier route_asic">3,020 <span class="dim">×2.43</span></td><td class="nm">not measured</td><td class="num" title="records: 212fd6 (this record), c5938b (its baseline) · tier sim_rtl">2.015 <span class="dim">×2.01</span></td><td class="num" title="records: 212fd6 (this record), c5938b (its baseline) · tier sim_rtl">22,528 <span class="dim">×0.250</span></td><td class="num" title="records: a1b738 (this record) · tier projection">3.77×<sup class="mk" title="estimated: modelled or a stand-in, not measured">~</sup><sup class="mk" title="a projection quoted as one value: the record states no band, so its uncertainty is not quantified">·</sup></td><td class="num" title="records: ab682f (this record) · tier projection">1.24×<sup class="mk" title="estimated: modelled or a stand-in, not measured">~</sup><sup class="mk" title="a projection quoted as one value: the record states no band, so its uncertainty is not quantified">·</sup></td></tr></tbody></table></div>
+<p class="small">Same at every point: BRAM 0 (<code>route_fpga</code>); DSP 0 (<code>route_fpga</code>).</p>
+<p class="small">Perplexity: baseline variant = dense (also recorded: baseline variant = identity+fxp-int8row+exact).</p>
+<p class="small">Area (µm²), Dyn. power (mW): corner = tt (also recorded: corner = ss).</p>
+<p class="small">Cycles / elem, Bytes read: no named workload (the testbench's vectors) (also recorded: workload <code>TinyLlama/TinyLlama-1.1B-Chat-v1.0:model.layers.10.mlp.down_proj:50vec</code>).</p>
+<p class="small">End-to-end speedup, projected: stated inputs "down_proj share of a decoder layer's weight bytes &lt;- fixed_from=preamble_cycles" (also recorded: stated inputs "down_proj share of the MLP block's weight bytes &lt;- fixed_from=preamble_cycles").</p>
+<p class="small">Ratios over a baseline recorded differently (≠): K = 704, Perplexity: document_sha256 d538476873d7d2d6bc3ea61b0528ade95f6a4b8bff9bd7692786d842e321b123 against 3ffdc60a403a61b6c2b7c8cff55629091e2b500c2238301f31a2c1a041bb9e36; K = 1056, Perplexity: document_sha256 70f342e5c2c58c5885b58232f6e23830c934aa63f16f72d6b2eef010f447b441 against 3ffdc60a403a61b6c2b7c8cff55629091e2b500c2238301f31a2c1a041bb9e36; K = 1408, Perplexity: document_sha256 221535b20e61e82ec14e02d0255d88b521dbcd0af5518abee29693c1a7941075 against 3ffdc60a403a61b6c2b7c8cff55629091e2b500c2238301f31a2c1a041bb9e36.</p>
+<p class="small">Synthesis cells, ports: untimed (LUT, FF, WNS (ns)).</p>
+<p class="small">One row is not one measurement: its columns were measured at different points (ACC_W = 26 / 27 in LUT, FF, WNS (ns), Area (µm²), Cycles / elem, Bytes read; 26 in Dyn. power (mW)).</p>
+<p class="small">Dyn. power (mW) alone is not energy: energy is power × time, and the time per element or vector is the Cycles / elem column (<code>sim_rtl</code>, in cycles: divide by the clock); no record states energy.</p>
+<p class="small">Marks: ~ estimated: modelled or a stand-in, not measured; ≠ its ratio divides by a baseline recorded differently (tool or framework version, workload or parameters; listed below the table); · a projection quoted as one value: the record states no band, so its uncertainty is not quantified.</p>
+<p class="small">Not in this table: columns fmax (MHz), fmax (datapath, at its clock) (MHz), Latency (cycles), Cycles (<a href="audit.html#verdict">audit</a>).</p>
+<p class="small"><strong>Scope &amp; verification:</strong> Dyn. power (mW) activity: gate-level simulation, vectors <code>tb/topk_matvec</code>, coverage 1.00.</p>
+<details><summary>Records behind each cell (value ÷ its baseline)</summary>
+<ul><li>Perplexity ↓ (<code>eval</code>): baseline dense <a class="rec" href="audit.html#r-20261202T161100-aa12aa"><code>aa12aa</code></a>; K=704 <a class="rec" href="audit.html#r-20261202T161100-ba15ae"><code>ba15ae</code></a> ÷ <a class="rec" href="audit.html#r-20261202T161100-aa12aa"><code>aa12aa</code></a>; K=1056 <a class="rec" href="audit.html#r-20261202T161100-32b7aa"><code>32b7aa</code></a> ÷ <a class="rec" href="audit.html#r-20261202T161100-aa12aa"><code>aa12aa</code></a>; K=1408 <a class="rec" href="audit.html#r-20261202T161100-3cb8a2"><code>3cb8a2</code></a> ÷ <a class="rec" href="audit.html#r-20261202T161100-aa12aa"><code>aa12aa</code></a></li><li>LUT ↓ (<code>route_fpga</code>): baseline dense <a class="rec" href="audit.html#r-20261202T191312-f7b273"><code>f7b273</code></a>; K=704 <a class="rec" href="audit.html#r-20261202T185930-152d77"><code>152d77</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191312-ceb8ef"><code>ceb8ef</code></a>; K=1056 <a class="rec" href="audit.html#r-20261202T190258-6f01d1"><code>6f01d1</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191312-627ec1"><code>627ec1</code></a>; K=1408 <a class="rec" href="audit.html#r-20261202T191028-2ccf0a"><code>2ccf0a</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191312-f7b273"><code>f7b273</code></a></li><li>FF ↓ (<code>route_fpga</code>): baseline dense <a class="rec" href="audit.html#r-20261202T191312-f7b273"><code>f7b273</code></a>; K=704 <a class="rec" href="audit.html#r-20261202T185930-152d77"><code>152d77</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191312-ceb8ef"><code>ceb8ef</code></a>; K=1056 <a class="rec" href="audit.html#r-20261202T190258-6f01d1"><code>6f01d1</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191312-627ec1"><code>627ec1</code></a>; K=1408 <a class="rec" href="audit.html#r-20261202T191028-2ccf0a"><code>2ccf0a</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191312-f7b273"><code>f7b273</code></a></li><li>WNS (ns) ↑ (<code>route_fpga</code>): baseline dense <a class="rec" href="audit.html#r-20261202T191312-f7b273"><code>f7b273</code></a>; K=704 <a class="rec" href="audit.html#r-20261202T185930-152d77"><code>152d77</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191312-f7b273"><code>f7b273</code></a>; K=1056 <a class="rec" href="audit.html#r-20261202T190258-6f01d1"><code>6f01d1</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191312-f7b273"><code>f7b273</code></a>; K=1408 <a class="rec" href="audit.html#r-20261202T191028-2ccf0a"><code>2ccf0a</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191312-f7b273"><code>f7b273</code></a></li><li>Area (µm²) ↓ (<code>route_asic</code>): baseline dense <a class="rec" href="audit.html#r-20261202T185506-bd6f78"><code>bd6f78</code></a>; K=704 <a class="rec" href="audit.html#r-20261202T173656-dfe953"><code>dfe953</code></a> ÷ <a class="rec" href="audit.html#r-20261202T181301-b28a4f"><code>b28a4f</code></a>; K=1408 <a class="rec" href="audit.html#r-20261202T183952-f8cd1c"><code>f8cd1c</code></a> ÷ <a class="rec" href="audit.html#r-20261202T185506-bd6f78"><code>bd6f78</code></a></li><li>Dyn. power (mW) ↓ (<code>route_asic</code>): baseline dense <a class="rec" href="audit.html#r-20261202T181301-e95bb1"><code>e95bb1</code></a>; K=704 <a class="rec" href="audit.html#r-20261202T173656-91d453"><code>91d453</code></a> ÷ <a class="rec" href="audit.html#r-20261202T181301-e95bb1"><code>e95bb1</code></a></li><li>Cycles / elem ↓ (<code>sim_rtl</code>): baseline dense <a class="rec" href="audit.html#r-20261202T191045-c5938b"><code>c5938b</code></a>; K=704 <a class="rec" href="audit.html#r-20261202T185632-b781d4"><code>b781d4</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191045-0efb95"><code>0efb95</code></a>; K=1056 <a class="rec" href="audit.html#r-20261202T185953-c01482"><code>c01482</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191045-447d83"><code>447d83</code></a>; K=1408 <a class="rec" href="audit.html#r-20261202T190320-212fd6"><code>212fd6</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191045-c5938b"><code>c5938b</code></a></li><li>Bytes read ↓ (<code>sim_rtl</code>): baseline dense <a class="rec" href="audit.html#r-20261202T191045-c5938b"><code>c5938b</code></a>; K=704 <a class="rec" href="audit.html#r-20261202T185632-b781d4"><code>b781d4</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191045-0efb95"><code>0efb95</code></a>; K=1056 <a class="rec" href="audit.html#r-20261202T185953-c01482"><code>c01482</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191045-447d83"><code>447d83</code></a>; K=1408 <a class="rec" href="audit.html#r-20261202T190320-212fd6"><code>212fd6</code></a> ÷ <a class="rec" href="audit.html#r-20261202T191045-c5938b"><code>c5938b</code></a></li><li>Unit speedup, projected ↑ (<code>projection</code>): K=704 <a class="rec" href="audit.html#r-20261202T191313-20fb53"><code>20fb53</code></a>; K=1056 <a class="rec" href="audit.html#r-20261202T191313-5608ff"><code>5608ff</code></a>; K=1408 <a class="rec" href="audit.html#r-20261202T191313-a1b738"><code>a1b738</code></a></li><li>End-to-end speedup, projected ↑ (<code>projection</code>): K=704 <a class="rec" href="audit.html#r-20261202T191313-198c70"><code>198c70</code></a>; K=1056 <a class="rec" href="audit.html#r-20261202T191313-7a093c"><code>7a093c</code></a>; K=1408 <a class="rec" href="audit.html#r-20261202T191313-ab682f"><code>ab682f</code></a></li></ul>
+</details>
+<figure><svg xmlns="http://www.w3.org/2000/svg" class="tp" viewBox="0 0 560 300" role="img" aria-label="Perplexity (eval; lower is better) against Bytes read ÷ baseline  (sim_rtl; lower is better)">
+<style>
+.tp { --ink:#0b0b0b; --ink2:#52514e; --grid:#e3e2de; --s1:#2a78d6; --surf:#fcfcfb; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .tp {
+  --ink:#f0efec; --ink2:#c3c2b7; --grid:#3a3936; --s1:#3987e5; --surf:#1a1a19; } }
+:root[data-theme="dark"] .tp { --ink:#f0efec; --ink2:#c3c2b7; --grid:#3a3936;
+  --s1:#3987e5; --surf:#1a1a19; }
+.tp text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink2); }
+.tp .lab { fill: var(--ink); }
+.tp .ax { stroke: var(--ink2); stroke-width: 1; }
+.tp .gr { stroke: var(--grid); stroke-width: 1; }
+.tp .ln { stroke: var(--s1); stroke-width: 2; fill: none; }
+.tp .pt { fill: var(--s1); stroke: var(--surf); stroke-width: 2; }
+.tp .bp { fill: var(--surf); stroke: var(--ink2); stroke-width: 2; }
+.tp .hit { fill: transparent; }
+</style>
+<title>Perplexity against Bytes read per design point</title>
+<line class="gr" x1="64" x2="536" y1="248.0" y2="248.0"/>
+<text x="58" y="252.0" text-anchor="end">12.5</text>
+<line class="gr" x1="64" x2="536" y1="209.7" y2="209.7"/>
+<text x="58" y="213.7" text-anchor="end">15</text>
+<line class="gr" x1="64" x2="536" y1="171.3" y2="171.3"/>
+<text x="58" y="175.3" text-anchor="end">17.5</text>
+<line class="gr" x1="64" x2="536" y1="133.0" y2="133.0"/>
+<text x="58" y="137.0" text-anchor="end">20</text>
+<line class="gr" x1="64" x2="536" y1="94.7" y2="94.7"/>
+<text x="58" y="98.7" text-anchor="end">22.5</text>
+<line class="gr" x1="64" x2="536" y1="56.3" y2="56.3"/>
+<text x="58" y="60.3" text-anchor="end">25</text>
+<line class="gr" x1="64" x2="536" y1="18.0" y2="18.0"/>
+<text x="58" y="22.0" text-anchor="end">27.5</text>
+<line class="ax" x1="64.0" x2="64.0" y1="248" y2="252"/>
+<text x="64.0" y="265" text-anchor="middle">0</text>
+<line class="ax" x1="158.4" x2="158.4" y1="248" y2="252"/>
+<text x="158.4" y="265" text-anchor="middle">0.2</text>
+<line class="ax" x1="252.8" x2="252.8" y1="248" y2="252"/>
+<text x="252.8" y="265" text-anchor="middle">0.4</text>
+<line class="ax" x1="347.2" x2="347.2" y1="248" y2="252"/>
+<text x="347.2" y="265" text-anchor="middle">0.6</text>
+<line class="ax" x1="441.6" x2="441.6" y1="248" y2="252"/>
+<text x="441.6" y="265" text-anchor="middle">0.8</text>
+<line class="ax" x1="536.0" x2="536.0" y1="248" y2="252"/>
+<text x="536.0" y="265" text-anchor="middle">1</text>
+<line class="ax" x1="64" x2="536" y1="248" y2="248"/>
+<text x="300.0" y="290" text-anchor="middle">Bytes read ÷ baseline  (sim_rtl; lower is better)</text>
+<text transform="translate(14 133.0) rotate(-90)" text-anchor="middle">Perplexity (eval; lower is better)</text>
+<path class="ln" d="M123.0,36.7 L152.5,137.8 L182.0,173.7"/>
+<g><title>K = 704: Perplexity 26.28, Bytes read ×0.125</title>
+<circle class="hit" cx="123.0" cy="36.7" r="12"/>
+<circle class="pt" cx="123.0" cy="36.7" r="5"/>
+<text class="lab" x="132.0" y="28.7" text-anchor="start">K = 704</text></g>
+<g><title>K = 1056: Perplexity 19.69, Bytes read ×0.188</title>
+<circle class="hit" cx="152.5" cy="137.8" r="12"/>
+<circle class="pt" cx="152.5" cy="137.8" r="5"/>
+<text class="lab" x="161.5" y="129.8" text-anchor="start">K = 1056</text></g>
+<g><title>K = 1408: Perplexity 17.35, Bytes read ×0.25</title>
+<circle class="hit" cx="182.0" cy="173.7" r="12"/>
+<circle class="pt" cx="182.0" cy="173.7" r="5"/>
+<text class="lab" x="191.0" y="165.7" text-anchor="start">K = 1408</text></g>
+<g><title>Baseline: dense: Perplexity 14.79, Bytes read ×1</title>
+<circle class="hit" cx="536.0" cy="212.9" r="12"/>
+<rect class="bp" x="531.0" y="207.9" width="10" height="10" rx="1"/>
+<text class="lab" x="527.0" y="204.9" text-anchor="end">Baseline: dense</text></g>
+</svg>
+<figcaption>Perplexity against bytes read ÷ baseline over K; the baseline is the square. From the table above: <a class="rec" href="audit.html#r-20261202T191045-c5938b"><code>c5938b</code></a> <a class="rec" href="audit.html#r-20261202T161100-aa12aa"><code>aa12aa</code></a> <a class="rec" href="audit.html#r-20261202T185632-b781d4"><code>b781d4</code></a> <a class="rec" href="audit.html#r-20261202T161100-ba15ae"><code>ba15ae</code></a> <a class="rec" href="audit.html#r-20261202T185953-c01482"><code>c01482</code></a> <a class="rec" href="audit.html#r-20261202T161100-32b7aa"><code>32b7aa</code></a> <a class="rec" href="audit.html#r-20261202T190320-212fd6"><code>212fd6</code></a> <a class="rec" href="audit.html#r-20261202T161100-3cb8a2"><code>3cb8a2</code></a>.</figcaption></figure>
+<h2 id="questions">Questions</h2>
+<div class="tw"><table class="questions"><thead><tr><th></th><th>Question</th><th>Status</th><th>From the records</th><th>Author's statement</th></tr></thead><tbody><tr><td>Q1</td><td>Accuracy against K, in float and in the int8 arithmetic the unit implements. An earlier float run found perplexity 14.81 baseline, 17.35 at K=1408, 26.03 at K=704 (8 …</td><td>answered at <code>eval</code> as planned</td><td>Perplexity K = 704: 26.28, K = 1056: 19.69, K = 1408: 17.35 against 14.79 for the baseline (+17.3 % to +77.7 %); density K = 704: 0.125, K = 1056: 0.1875, K = 1408: 0.25 (<code>eval</code>, the table's points) <a href="audit.html#q1">→</a></td><td>Accuracy is set by the sparsity, not by the int8 arithmetic.</td></tr><tr><td>Q2</td><td>Is there a selection architecture that makes K=704 to 1408 practical (a threshold or bucket select, for example), and what does it cost in LUT at 300 MHz and in ASAP7 …</td><td>answered at <code>route_fpga</code> as planned</td><td>LUT K = 704: 2,249, K = 1056: 2,264, K = 1408: 2,263 against 1,511 for the baseline (×1.49 to ×1.50); FF K = 704: 2,504, K = 1056: 2,520, K = 1408: 2,520 against 808 for the baseline (×3.10 to ×3.12) (<code>route_fpga</code>) <a href="audit.html#q2">→</a></td><td>Yes, at a cost flat in K: a magnitude histogram with a threshold scan selects exactly the policy's set, costed here on a 16-output slice of the 2,048-output layer without the 5,632 B activation buffer it reads twice. <strong>(warning: it states 2,264 LUT beside <code>152d77</code>, which records 2,249)</strong></td></tr><tr><td>Q3</td><td>Cycles per input vector against the dense baseline, and the fraction of weight bytes read.</td><td>answered at <code>sim_rtl</code> as planned</td><td>Latency 11,389–11,392 cycles over 4 points against 5,636 cycles for the baseline (×2.02); Cycles / elem 2.013–2.015 over 4 points against 1.001 for the baseline (×2.01) (<code>sim_rtl</code>) <a href="audit.html#q3">→</a></td><td>About 2x slower than dense per vector, because the unit reads the 5,632 B activation buffer twice (selection pass, then filter pass) and column reads were never the bottleneck in the brief's harness.</td></tr><tr><td>Q4</td><td>Projection: if weight fetch dominates the layer, what layer-level speedup does the measured column fraction imply, and what does the selector's latency take back?</td><td>answered at <code>projection</code> (estimated) as planned</td><td>End-to-end speedup, projected 1.24×–1.29× over 3 points (<code>projection</code>, stated inputs "down_proj share of a decoder layer's weight bytes &lt;- fixed_from=preamble_cycles") <a href="audit.html#q4">→</a></td><td>If weight fetch dominates, the column fraction gives the unit an 8x / 5.33x / 4x speedup at K = 704 / 1056 / 1408, and the selector's non-overlapped first pass and scan take that back to 7.12x at K = 704 …</td></tr></tbody></table></div>
+<h2 id="not-shown">What was not shown</h2>
+<ul><li>Estimated, not measured: Unit speedup, projected ↑, End-to-end speedup, projected ↑.</li><li>5 contract assumption(s) still marked provisional (<a href="audit.html#assumptions">audit</a>).</li></ul>
+</main>
+<script>(function(){var h=location.hash;if(/^#r-/.test(h)&&!document.getElementById(h.slice(1)))location.replace('audit.html'+h);})();</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+[
+ {"unit": "mp_passthrough", "point": {"beats": 8192}, "slot_cfg": 4, "port": "u280"},
+ {"unit": "mp_passthrough", "point": {"beats": 8192}, "slot_cfg": 4},
+ {"unit": "mp_index_gather", "point": {"pattern": "scattered", "n": 1024, "block_beats": 4, "seed": 1}, "slot_cfg": 4, "port": "u280"}
+]

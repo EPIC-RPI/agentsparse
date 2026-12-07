@@ -1,0 +1,111 @@
+# Guided tour of the top-K matrix-vector unit (asp doc; docs/hwdoc.md, "Tours").
+# Every name, number and claim below is checked by `asp doc --check --waves`.
+
+[tour]
+title   = "Exact top-K column selection without sorting"
+summary = "A 129-bin magnitude histogram, a serial threshold scan and an in-order filter pick the exact top-K activations in two passes over the activation RAM: 2,249 LUT routed against 1,511 for the dense unit, projected 7.12x faster on an HBM weight port."
+point   = { K = 704, N_IN = 5632, N_OUT = 16 }
+
+[[step]]
+id      = "top-split"
+title   = "Top level: a selector in front of 16 MAC lanes"
+module  = "topk_matvec"
+view    = "blocks"
+signals = ["act_rd_en", "act_rd_addr", "act_rd_data", "g_topk.u_select.sel_en", "col_req", "col_addr", "x_q", "out_acc"]
+records = ["152d77", "ceb8ef", "20fb53"]
+notice  = """`u_select` reads the activation RAM and passes on only the `K = 704` kept columns, each one weight-column read (`col_req`); `x_q` lines the activation up with the column RAM's one-cycle latency. Routed: 2,249 LUT (`152d77`) against 1,511 dense (`ceb8ef`), projected 7.12x faster on an HBM weight port (`20fb53`)."""
+claims  = [
+  { kind = "record_metric", record = "152d77", metric = "lut", value = 2249 },
+  { kind = "record_metric", record = "ceb8ef", metric = "lut", value = 1511 },
+  { kind = "record_metric", record = "20fb53", metric = "speedup", op = ">=", value = 7.1 },
+]
+
+[[step]]
+id      = "two-pass-fsm"
+title   = "Sequencer: two RAM passes instead of an on-chip copy"
+module  = "topk_select"
+view    = "fsm"
+fsm_reg = "state_q"
+signals = ["S_HIST", "S_HLAST", "S_SCAN", "S_EMIT"]
+at      = { test = "test_seeded_vectors", event = "start == 1", occurrence = 1, offset = 1 }
+records = ["43ea30"]
+notice  = """`state_q` goes `S_HIST`, `S_HLAST`, `S_SCAN`, `S_EMIT`: the activation RAM is read twice, so the 5,632-entry vector is never buffered on chip. `count_q` is a valid bit one cycle behind `addr_q`, like an IF/ID valid bit beside a synchronous RAM."""
+claims  = [
+  { kind = "fsm_transition", reg = "state_q", from = "S_HIST",  to = "S_HLAST", when_mentions = ["last_addr"] },
+  { kind = "fsm_transition", reg = "state_q", from = "S_HLAST", to = "S_SCAN" },
+  { kind = "fsm_transition", reg = "state_q", from = "S_SCAN",  to = "S_EMIT",  when_mentions = ["scan_done"] },
+  { kind = "signal_at", signal = "state_q", value = "S_HIST" },
+  { kind = "signal_at", signal = "count_q", value = 0 },
+  { kind = "signal_at", signal = "count_q", value = 1, offset = 1 },
+]
+
+[[step]]
+id      = "histogram-counters"
+title   = "Pass 1 (`mag_histogram`): 129 counters side by side, flat in K"
+module  = "mag_histogram"
+view    = "operators"
+signals = ["in_valid", "in_mag", "count_q", "rd_bin", "rd_count"]
+at      = { test = "test_random_streams", event = "in_valid == 1", occurrence = 1 }
+records = ["d22151"]
+notice  = """An int8 magnitude spans only `0..MAX_MAG`, so each of the 129 bins gets its own 13-bit counter in `count_q` and its own comparator on `in_mag`: one activation per cycle, no read-modify-write hazard. These 1,677 flip-flops hold the whole distribution whatever `K` is, which is why the selector does not grow with `K`."""
+claims  = [
+  { kind = "reg_bits", reg = "count_q", count = "N_BINS", width = "CNT_W", total_bits = "N_BINS * CNT_W" },
+  { kind = "op_fold", cell_type = "$eq", min_count = "N_BINS", forbid_cell_types = ["$mem_v2"] },
+  { kind = "signal_at", signal = "in_valid", value = 1 },
+]
+
+[[step]]
+id      = "threshold-walk"
+title   = "Threshold scan: one adder finds `thr` and the tie budget `take`"
+module  = "threshold_scan"
+view    = "operators"
+signals = ["bin_q", "rd_count", "above_q", "total", "thr", "take", "done"]
+at      = { test = "test_histograms", event = "done == 1", occurrence = 4, offset = -1 }
+records = ["60eab5"]
+notice  = """`bin_q` steps down from `MAX_MAG` one bin per cycle, a single adder adding each count to `above_q` until the total reaches `K`: here at `bin_q = 15`, with 605 values above it, so `thr = 15` and `take = 99` ties. The walk takes at most `N_BINS` cycles, next to two RAM passes of `N_IN` cycles."""
+claims  = [
+  { kind = "signal_at", signal = "bin_q",   value = 15 },
+  { kind = "signal_at", signal = "above_q", value = 605 },
+  { kind = "signal_at", signal = "done",    value = 1, offset = 1 },
+  { kind = "signal_at", signal = "thr",     value = 15, offset = 1 },
+  { kind = "signal_at", signal = "take",    value = 99, offset = 1 },
+  { kind = "op_fold", cell_type = "$add", count = 1 },
+]
+
+[[step]]
+id      = "tie-filter-wave"
+title   = "Pass 2 (`select_filter`): ties kept lowest index first"
+module  = "select_filter"
+view    = "waveform"
+signals = ["clear", "thr", "take", "in_valid", "in_mag", "ties_q", "keep"]
+at      = { test = "test_streams", event = "clear == 1", occurrence = 1, offset = 1, window = [2, 7] }
+records = ["498144", "ba15ae"]
+notice  = """Fed 4, 7, 4, 4, 9 with `thr = 4, take = 2`, `keep` stays high for three values and drops on the third 4 once `ties_q` is 2, yet keeps the 9. Pass 2 walks the indices in order, so keeping the first `take` ties is the model's low-index tie rule, the one evaluated for accuracy (`ba15ae`)."""
+claims  = [
+  { kind = "signal_at",   signal = "in_mag", value = 4 },
+  { kind = "signal_at",   signal = "in_mag", value = 7, offset = 1 },
+  { kind = "signal_at",   signal = "in_mag", value = 9, offset = 4 },
+  { kind = "signal_at",   signal = "thr",    value = 4 },
+  { kind = "signal_at",   signal = "take",   value = 2 },
+  { kind = "signal_hold", signal = "keep",   value = 1, cycles = 3, exact = true },
+  { kind = "signal_at",   signal = "ties_q", value = 2, offset = 3 },
+  { kind = "signal_at",   signal = "keep",   value = 0, offset = 3 },
+  { kind = "signal_at",   signal = "keep",   value = 1, offset = 4 },
+]
+
+[[step]]
+id      = "emit-stream"
+title   = "In-order emission: `sel_en` drives the weight reads directly"
+module  = "topk_select"
+view    = "waveform"
+signals = ["state_q", "sel_en", "sel_idx", "sel_x", "done"]
+at      = { test = "test_seeded_vectors", event = "sel_en == 1", occurrence = 1, window = [8, 16] }
+records = ["43ea30", "f8f7b6"]
+notice  = """In `S_EMIT` each kept activation pulses `sel_en` (the first at `sel_idx = 11`) in ascending index order, with no output FIFO or sort network: exactly `K = 704` pulses before `done`, the 704 columns the whole unit reads (`f8f7b6`)."""
+claims  = [
+  { kind = "signal_at", signal = "state_q", value = "S_EMIT" },
+  { kind = "signal_at", signal = "sel_en",  value = 1 },
+  { kind = "signal_at", signal = "sel_idx", value = 11 },
+  { kind = "count_in_span", when = "sel_en == 1", until = "done == 1", count = "K" },
+  { kind = "record_metric", record = "f8f7b6", metric = "columns_read", value = 704 },
+]

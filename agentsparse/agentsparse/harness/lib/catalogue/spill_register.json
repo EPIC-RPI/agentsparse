@@ -1,0 +1,380 @@
+{
+  "name": "spill_register",
+  "kind": "vendored",
+  "category": "stream",
+  "function": "Two-entry register slice: cuts the valid, ready and data paths of a stream at full throughput",
+  "keywords": [
+    "skid",
+    "skid buffer",
+    "register slice",
+    "pipeline",
+    "cut ready path",
+    "timing",
+    "stream register"
+  ],
+  "source": {
+    "repo": "https://github.com/pulp-platform/common_cells",
+    "tag": "v1.40.0",
+    "commit": "1281545696eb3fcba50ec5b4275993476a3c710e",
+    "file": "third_party/common_cells/src/spill_register.sv",
+    "license": "SHL-0.51",
+    "credit": "PULP platform (ETH Zurich, University of Bologna)"
+  },
+  "origin": {
+    "by": "vendored",
+    "repo": "https://github.com/pulp-platform/common_cells",
+    "tag": "v1.40.0",
+    "commit": "1281545696eb3fcba50ec5b4275993476a3c710e",
+    "license": "SHL-0.51",
+    "credit": "PULP platform (ETH Zurich, University of Bologna)",
+    "modified": false
+  },
+  "handshake": "valid/ready in and out; ready_o is registered (no combinational path from ready_i)",
+  "latency": "1 cycle (Bypass = 0); 0 (Bypass = 1, wires only)",
+  "throughput": "1 item per cycle",
+  "reset": "asynchronous active-low rst_ni (drive it from a register, the rst_ni of the unit top's asp_rst_bridge; never from rst_n or logic: lint S15)",
+  "parameters": [
+    {
+      "name": "T",
+      "type": "type",
+      "default": "logic",
+      "note": "payload type, e.g. logic [W-1:0]"
+    },
+    {
+      "name": "Bypass",
+      "type": "bit",
+      "default": "1'b0",
+      "note": "1: no registers"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "rst_ni",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "valid_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "ready_o",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "data_i",
+      "dir": "input",
+      "type": "T"
+    },
+    {
+      "name": "valid_o",
+      "dir": "output",
+      "type": "logic"
+    },
+    {
+      "name": "ready_i",
+      "dir": "input",
+      "type": "logic"
+    },
+    {
+      "name": "data_o",
+      "dir": "output",
+      "type": "T"
+    }
+  ],
+  "fixture": "tb/third_party/rtl/tbw_spill_register.sv",
+  "bench": "tb/third_party/test_spill_register.py",
+  "tested": [
+    {
+      "point": {
+        "W": 8
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_third_party.py"
+    },
+    {
+      "point": {
+        "W": 64
+      },
+      "tier": "sim_rtl",
+      "test": "tests/test_lib_third_party.py"
+    }
+  ],
+  "replaces": [
+    "the identical skid stages in stream/rtl/st_passthrough.sv and stream/example/hw/rtl/st_starter.sv (asp_skid)"
+  ],
+  "notes": [],
+  "measured": [
+    {
+      "point": {
+        "W": 64
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 37,
+      "lut_as_logic": 37,
+      "lut_as_memory": 0,
+      "ff": 130,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 0,
+      "wns_ns": 2.679,
+      "logic_levels": 1,
+      "fmax_est_mhz": 1528.3,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "04c2dc3942b9c4e23900a2e123852a9ee77e92c0517a6207987dbb0c02687f69",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_spill_register.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv"
+        ],
+        "params": {
+          "W": 64,
+          "BYPASS": 0
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 1ea03a6cea, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "9b0f62cc617ed32c05ee28f409e48d828254320c0e1f1317995b408639f0f4bb",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 1ea03a6cea, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "1ea03a6cea",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure spill_register --set W=64 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "W": 8
+      },
+      "tool": "vivado",
+      "ok": true,
+      "clk_mhz": 300.0,
+      "timing": "met",
+      "lut": 9,
+      "lut_as_logic": 9,
+      "lut_as_memory": 0,
+      "ff": 18,
+      "bram_tiles": 0,
+      "uram": 0,
+      "dsp": 0,
+      "carry8": 0,
+      "wns_ns": 2.762,
+      "logic_levels": 1,
+      "fmax_est_mhz": 1750.3,
+      "part": "xcu280-fsvh2892-2L-e",
+      "vivado": "Vivado v2023.2.2 (64-bit)",
+      "errors": null,
+      "design": {
+        "sources_sha256": "04c2dc3942b9c4e23900a2e123852a9ee77e92c0517a6207987dbb0c02687f69",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_spill_register.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv"
+        ],
+        "params": {
+          "W": 8,
+          "BYPASS": 0
+        },
+        "tool": "vivado",
+        "tool_version": "Vivado v2023.2.2 (64-bit)",
+        "recorded": "backfilled 2026-11-25 from the files at commit 1ea03a6cea, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "9b0f62cc617ed32c05ee28f409e48d828254320c0e1f1317995b408639f0f4bb",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 1ea03a6cea, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "1ea03a6cea",
+        "changed": [
+          "vivado.py (ooc, find_fmax)",
+          "vivado_ooc.tcl",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure spill_register --set W=8 --steps vivado --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "W": 64
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 112.35348,
+      "cells": 852,
+      "worst_slack_ps": 3101.98,
+      "tns_ps": 0.0,
+      "async_flops": 130,
+      "recovery_ps": 3226.11,
+      "removal_ps": 53.53,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "04c2dc3942b9c4e23900a2e123852a9ee77e92c0517a6207987dbb0c02687f69",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_spill_register.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv"
+        ],
+        "params": {
+          "W": 64,
+          "BYPASS": 0
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 58c5ea03c7, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 58c5ea03c7, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "58c5ea03c7",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure spill_register --set W=64 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "W": 8
+      },
+      "tool": "asap7",
+      "ok": true,
+      "area_um2": 15.4548,
+      "cells": 118,
+      "worst_slack_ps": 3098.75,
+      "tns_ps": 0.0,
+      "async_flops": 18,
+      "recovery_ps": 3227.18,
+      "removal_ps": 29.68,
+      "corner": "tt",
+      "pdk": "ASAP7 RVT TT",
+      "clk_mhz": 300.0,
+      "design": {
+        "sources_sha256": "04c2dc3942b9c4e23900a2e123852a9ee77e92c0517a6207987dbb0c02687f69",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_spill_register.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv"
+        ],
+        "params": {
+          "W": 8,
+          "BYPASS": 0
+        },
+        "tool": "asap7",
+        "tool_version": null,
+        "recorded": "backfilled 2026-11-25 from the files at commit 58c5ea03c7, the commit that wrote this entry's numbers: sources with tool directive comments kept, and the code that measured it",
+        "method_sha256": "f14d6c74cdb5762aff5a936b0efca2f08775a3461a64cc509c6189c3ceae1fe7",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 58c5ea03c7, the commit that wrote its numbers, hashed by the stable dump, the ASAP7 library setup included"
+      },
+      "method_changed": {
+        "since": "58c5ea03c7",
+        "changed": [
+          "synth.py (asap7_sta, asap7_dont_use, ASAP7_DONT_USE, mark_dont_use)",
+          "measure.py (point_copy)"
+        ],
+        "judged": "judged unable to move its numbers: the changes since are refactors (the launch layer, a shared reader), option plumbing (timeouts, slot kinds, an I/O-delay file measure never writes) and added reports; none changes what a metric means (2026-11-25)",
+        "remeasure": "python -m agentsparse.harness.lib.measure spill_register --set W=8 --steps asap7 --clk-mhz 300 --write"
+      }
+    },
+    {
+      "point": {
+        "W": 64
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 70,
+      "ff": 130,
+      "carry": 0,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "04c2dc3942b9c4e23900a2e123852a9ee77e92c0517a6207987dbb0c02687f69",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_spill_register.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv"
+        ],
+        "params": {
+          "W": 64,
+          "BYPASS": 0
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    },
+    {
+      "point": {
+        "W": 8
+      },
+      "tool": "yosys",
+      "ok": true,
+      "lut": 14,
+      "ff": 18,
+      "carry": 0,
+      "dsp": 0,
+      "bram_tiles": 0,
+      "uram": 0,
+      "lut_as_memory": 0,
+      "tools": {
+        "yosys": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]"
+      },
+      "design": {
+        "sources_sha256": "04c2dc3942b9c4e23900a2e123852a9ee77e92c0517a6207987dbb0c02687f69",
+        "digest_of": "the files with comments and white space removed, tool directive comments kept",
+        "files": [
+          "tb/third_party/rtl/tbw_spill_register.sv",
+          "third_party/common_cells/include/common_cells/assertions.svh",
+          "third_party/common_cells/src/spill_register.sv",
+          "third_party/common_cells/src/spill_register_flushable.sv"
+        ],
+        "params": {
+          "W": 8,
+          "BYPASS": 0
+        },
+        "tool": "yosys",
+        "tool_version": "Yosys 0.68+ (git sha1 9feba1960-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_1788304315/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+        "method_sha256": "a858aae19a99727a265a5bf58b61cce5caed22f0ba4a63a534650f33226b806c",
+        "method_recorded": "re-recorded 2026-11-25: the code at commit 0e19f8c, which measured it, hashed by the stable dump"
+      }
+    }
+  ]
+}

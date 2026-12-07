@@ -1,0 +1,20 @@
+[
+ {
+  "unit": "mp_passthrough",
+  "point": {
+   "beats": 4096
+  },
+  "mode": "sink"
+ },
+ {
+  "unit": "mp_index_gather",
+  "point": {
+   "pattern": "scattered",
+   "n": 512,
+   "block_beats": 4,
+   "seed": 1
+  },
+  "mode": "drain",
+  "with_baseline": true
+ }
+]

@@ -1,0 +1,19 @@
+{
+ "system": {
+  "host": {
+   "xrt": {
+    "version": "2.16.204",
+    "branch": "2023.2"
+   },
+   "devices": [
+    {
+     "bdf": "0000:41:00.1",
+     "vbnv": "xilinx_u280_gen3x16_xdma_base_1",
+     "id": "283BAB8F-654D-8674-968F-4DA57F7FA5D7",
+     "instance": "user(inst=128)",
+     "is_ready": "true"
+    }
+   ]
+  }
+ }
+}

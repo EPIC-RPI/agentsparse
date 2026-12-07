@@ -1,0 +1,73 @@
+"""cocotb test of hw/rtl/fdot_acc.sv: one output beat per job with the sums of
+model/fdot.py::acc_sums (G from 0 to G_MAX, no page, the extreme values), under random
+response gaps and output back-pressure; job_done with the output beat; the stream rules on
+the response and output ports."""
+
+import random
+
+import cocotb
+import numpy as np
+from config import PARAMS
+
+from agentsparse.harness.operator.tb.common import P, OperatorUnitEnv, start
+from fdot import PAGE_BYTES, acc_sums
+
+BB = P["BEAT_BYTES"]
+G, D = PARAMS["G_MAX"], PARAMS["HEAD_D"]
+
+
+class Responses:
+    """Key beats on rsp_*, offered with probability 0.6, rsp_last every MAX_BURST beats;
+    counts job_done and cpl pulses."""
+
+    def __init__(self, beats: list[bytes], seed: int) -> None:
+        self.beats, self.rng, self.offered = list(beats), random.Random(seed), False
+        self.sent, self.done, self.cpl = 0, 0, 0
+
+    def drive(self, env):
+        d = env.dut
+        if not self.offered and self.beats and self.rng.random() < 0.6:
+            self.offered = True
+        d.rsp_valid.value = int(self.offered)
+        if self.offered:
+            d.rsp_data.value = int.from_bytes(self.beats[0], "little")
+            d.rsp_last.value = int((self.sent + 1) % P["MAX_BURST"] == 0)
+
+    def sample(self, env):
+        d = env.dut
+        if self.offered and int(d.rsp_ready.value):
+            self.beats.pop(0)
+            self.sent += 1
+            self.offered = False
+        self.done += int(d.job_done.value)
+        self.cpl += int(d.cpl.value)
+
+
+@cocotb.test()
+async def sums_match_golden(dut):
+    idle = {"job_start": 0, "job_n": 0, "job_g": 0, "job_query": 0, "rsp_valid": 0,
+            "rsp_data": 0, "rsp_tag": 0, "rsp_last": 0, "out_ready": 0}
+    await start(dut, idle)
+    rng = np.random.default_rng(5)
+    jobs = [(3, G), (0, G), (1, 1), (2, 0), (4, 3)]
+    for i, (n, g) in enumerate(jobs):
+        q = rng.integers(-128, 128, (G, D), dtype=np.int8)
+        k = rng.integers(-128, 128, (n, PAGE_BYTES), dtype=np.int8)
+        if i == 0:
+            q[:], k[:] = -128, -128  # the largest sums
+        raw = k.tobytes()
+        resp = Responses([raw[j:j + BB] for j in range(0, len(raw), BB)], i)
+        env = OperatorUnitEnv(dut, i, p_out=0.5, out_bytes=BB, hooks=[resp])
+        mon = env.attach_monitors(streams=("rsp", "out"), reqrsp=False)
+        dut.job_n.value, dut.job_g.value = n, g
+        dut.job_query.value = int.from_bytes(q.tobytes(), "little")
+        dut.job_start.value = 1
+        await env.run(1)
+        dut.job_start.value = 0
+        await env.run(20_000, until=lambda e, r=resp: r.done == 1)
+        assert not resp.beats and len(env.out) == 1
+        want = acc_sums(q, k.reshape(-1, D), g)
+        got = np.frombuffer(env.out[0], dtype="<i8")
+        assert np.array_equal(got, want), (got.tolist(), want.tolist())
+        assert resp.cpl == n * PAGE_BYTES // BB // P["MAX_BURST"]
+        mon.check()

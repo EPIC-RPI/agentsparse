@@ -1,0 +1,19 @@
+Copyright (c) synthetic report for the asp floorplan tests
+
+1. Utilization by Hierarchy
+---------------------------
+
++----------------------------------------+
+| Instance | Module | PR Attribute | Total PPLOCs | Total LUTs | Logic LUTs | LUTRAMs | SRLs | FFs | RAMB36 | RAMB18 | URAM | DSP Blocks |
++----------------------------------------+
+| inst | ulp_toy_kernel |  | - | 27000 | 26990 | 5 | 5 | 25200 | 8 | 0 | 1 | 20 |
+|   inst | ulp_toy_kernel | Reconfigurable | - | 27000 | 26990 | 5 | 5 | 25200 | 8 | 0 | 1 | 20 |
+|     (inst) | ulp_toy_kernel | Reconfigurable | - | 5 | -5 | 5 | 5 | 3 | 0 | 0 | 0 | 0 |
+|     load_0 | ulp_toy_kernel_load | Reconfigurable | - | 4000 | 3990 | 5 | 5 | 5000 | 2 | 0 | 0 | 0 |
+|     scale_0 | ulp_toy_kernel_scale | Reconfigurable | - | 7000 | 6990 | 5 | 5 | 6000 | 1 | 0 | 0 | 8 |
+|     scale_1 | ulp_toy_kernel_scale | Reconfigurable | - | 7000 | 6990 | 5 | 5 | 6000 | 1 | 0 | 0 | 8 |
+|     mix_0 | ulp_toy_kernel_mix | Reconfigurable | - | 5000 | 4990 | 5 | 5 | 4000 | 3 | 0 | 1 | 4 |
+|     x_store_0 | ulp_toy_kernel_x_store | Reconfigurable | - | 1000 | 990 | 5 | 5 | 1200 | 0 | 0 | 0 | 0 |
+|     store_0 | ulp_toy_kernel_store | Reconfigurable | - | 3000 | 2990 | 5 | 5 | 3000 | 1 | 0 | 0 | 0 |
+|     a | ulp_toy_kernel_fifo | Reconfigurable | - | 30 | 20 | 5 | 5 | 20 | 0 | 0 | 0 | 0 |
++----------------------------------------+

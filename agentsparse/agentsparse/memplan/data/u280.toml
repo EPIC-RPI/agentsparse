@@ -1,0 +1,139 @@
+# Alveo U280 memories: the framework's one model of them, read by `asp memplan`, the operator
+# kernel's memory plan and the simulators (docs/memplan.md). Every number carries its kind:
+#   measured  - on our card, with the file or record that holds it
+#   published - a document or paper (cited)
+#   config    - read from a vendor-generated file of the platform
+#   assumed   - nobody measured it; the planner lists it under "assumptions" when used
+# Rates are bytes per second of sequential reads unless the entry says otherwise.
+
+name = "u280"
+platform = "xilinx_u280_gen3x16_xdma_1_202211_1"
+clocks_mhz = [300, 500]
+clocks_src = "config: platforminfo of the platform, kernel clock 0 300 MHz (default), clock 1 500 MHz"
+
+[[memory]]
+kind = "HBM"            # the sp= tag: HBM[0] .. HBM[31]
+count = 32
+capacity = 268435456    # 256 MiB per pseudo-channel
+capacity_src = "config: 32 x 0x10000000 in an xclbin's MEM_TOPOLOGY for this platform; PG276"
+slr = ["SLR0"]
+slr_src = "config: platforminfo, every HBM segment in SLR0"
+max_masters = 32
+max_masters_src = "config: platforminfo, Max Masters 32 per HBM segment"
+kernel_ports = 32
+kernel_ports_src = "measured: the HBM subsystem has 33 ports, port 0 the platform's own; a kernel's HBM masters map to ports 1..32, and two links with more were refused by v++ (2026-11-27)"
+masters_per_memory = 1
+masters_per_memory_src = "rule: one master per pseudo-channel, its data in its own PC, so nothing crosses the lateral switch (PG276: lateral traffic loses up to half the bandwidth); two masters on one PC were never measured"
+raw = 14.4e9
+raw_src = "published: PG276, 32 B x 450 MHz per pseudo-channel"
+rate = 13.27e9
+rate_kind = "published"
+rate_src = "Shuhai (FCCM 2020) Table V: one pseudo-channel, RTL master at 450 MHz, sequential; the memory-side bound (one 256- or 512-bit master per PC at 300 MHz binds first)"
+bank_period = 16384
+bank_page = 1024
+bank_src = "measured: harness/memory_path/CALIBRATION.md sec. 3-5 (16 banks of 1 KiB pages; concurrent regions a multiple of 16 KiB apart lose 1-14 %; 1 KiB modulo 16 KiB apart for 16-beat requests, 4 KiB for 4-beat)"
+concurrency_src = "measured 2026-11-24: 1, 2, 4, 8, 16, 24 and 28 concurrent 256-bit masters at 300 MHz, one per pseudo-channel (HBM[4..31]), each reading 64 MiB of its own channel, sequential and 512 B scattered: every master 1.000 beats per active cycle, 268.8 GB/s for 28 (bitstream probe32, op_rd_probe engine array; results not published): no contention between pseudo-channels at this width and clock"
+
+[[memory]]
+kind = "DDR"            # DDR[0] (bank0), DDR[1] (bank1)
+count = 2
+capacity = 17179869184  # 16 GiB per bank
+capacity_src = "config: platforminfo and MEM_TOPOLOGY, 0x400000000 per bank"
+slr = ["SLR0", "SLR1"]
+slr_src = "config: platforminfo, bank0 SLR0, bank1 SLR1"
+topology = ["bank0", "bank1"]
+topology_src = "config: MEM_TOPOLOGY of the platform's xclbins, memories 32 and 33 (after the 32 HBM pseudo-channels)"
+max_masters = 15
+max_masters_src = "config: platforminfo, Max Masters 15 per bank"
+masters_per_memory = 15
+masters_per_memory_src = "config: the platform's limit; several masters share the bank's rate"
+raw = 19.2e9
+raw_src = "published: DS963, DDR4-2400 x 64 bit per bank"
+rate = 18.0e9
+rate_kind = "measured"
+rate_src = "measured 2026-11-24: two 256-bit masters at 300 MHz on DDR[0] reading 64 MiB each, sequential 16-beat bursts: 18.0 GB/s together (0.938 and 0.882 beats per active cycle); 512 B scattered: 16.8 GB/s; with both banks loaded by two masters each, DDR[1]'s pair fell to 11.4 GB/s and the four to 21.9 GB/s (probe32; Shuhai-TC: 18.0 GB/s per channel)"
+default_efficiency = 0.85
+default_efficiency_src = "assumed: a DDR master's sequential rate at a width or clock not measured is 85 % of its width x clock, at most the bank's rate"
+
+[[memory]]
+kind = "PLRAM"          # PLRAM[0] .. PLRAM[5]
+count = 6
+capacity = 131072       # 128 KiB each
+capacity_src = "config: platforminfo and MEM_TOPOLOGY"
+slr = ["SLR0", "SLR0", "SLR1", "SLR1", "SLR2", "SLR2"]
+slr_src = "config: platforminfo, two per SLR"
+max_masters = 15
+max_masters_src = "config: platforminfo, Max Masters 15 per segment"
+masters_per_memory = 15
+masters_per_memory_src = "config: the platform's limit"
+default_efficiency = 1.0
+default_efficiency_src = "assumed: on-chip RAM behind the interconnect, one beat a cycle of the master; never measured"
+
+# One kernel master's sequential read rate, by memory, width (bits) and kernel clock (MHz).
+# A (memory, width, clock) not listed takes the efficiency of a listed entry of the same
+# memory and width (rate / (width / 8 x clock)), else the memory's default_efficiency: the
+# planner names that as an assumption.
+
+[[master]]
+memory = "HBM"
+width = 256
+clock_mhz = 300
+rate = 9.3024e9
+kind = "measured"
+src = "0.969 beats a cycle, plain read through the operator shell's resident port (op_dense_small, an engine bitstream, 300 MHz): a paged-attention study's verdict, 'Model on the card' (a run summary, not a record); a dense matvec streaming weights moved 0.999 (harness/operator/CALIBRATION.md sec. 2)"
+
+[[master]]
+memory = "DDR"
+width = 256
+clock_mhz = 300
+rate = 9.6e9
+kind = "measured"
+src = "one 256-bit master alone on DDR[0] or DDR[1] at 300 MHz, 64 MiB sequential (16-beat bursts) or 512 B scattered pages: 1.000 beats per active cycle, the port's peak (probe32, op_rd_probe, 2026-11-24); 19 bursts in flight at most"
+
+[[master]]
+memory = "HBM"
+width = 512
+clock_mhz = 300
+rate = 12.6e9
+kind = "measured"
+src = "512-bit Vitis m_axi on one PC, earlier HLS attention kernels on this card: 87 % of a PC (estimators/hbm_pricing.py profile vitis_maxi_512); 13.0 GB/s published (When HLS Meets FPGA HBM, Table 4)"
+
+[[master]]
+memory = "HBM"
+width = 512
+clock_mhz = 250
+rate = 13.1e9
+kind = "published"
+src = "When HLS Meets FPGA HBM (arXiv 2010.06075) Table 3: 393 GB/s over 30 PCs at 250 MHz"
+
+[[master]]
+memory = "HBM"
+width = 512
+clock_mhz = 200
+rate = 12.67e9
+kind = "published"
+src = "When HLS Meets FPGA HBM Table 3: 380 GB/s over 30 PCs at 200 MHz"
+
+[[master]]
+memory = "HBM"
+width = 128
+clock_mhz = 300
+rate = 4.7e9
+kind = "published"
+src = "When HLS Meets FPGA HBM Table 3: 141 GB/s over 30 PCs, 128-bit ports"
+
+# Scattered reads of `beats`-beat bursts, as a fraction of the same master's sequential
+# rate (a burst length between two entries takes the shorter one's).
+[[gather]]
+memory = "HBM"
+width = 256
+fractions = { 1 = 0.21, 4 = 0.69, 16 = 1.0 }
+kind = "measured"
+src = "harness/memory_path/CALIBRATION.md sec. 2: index gather, scattered 1 / 4 / 16-beat bursts, 0.207 / 0.689 / 0.998 against 0.986-0.999 pass-through (sink mode, 300 MHz); the plain reader on one pseudo-channel (probe32, 2026-11-24): 512 B scattered pages 1.000, sequential 1- and 4-beat bursts 0.266 and 0.923"
+
+[[gather]]
+memory = "DDR"
+width = 256
+fractions = { 1 = 0.226, 4 = 0.931, 16 = 1.0 }
+kind = "measured"
+src = "one 256-bit master alone on a DDR bank at 300 MHz (probe32, op_rd_probe, 2026-11-24): 512 B scattered pages (16 beats) 1.000; 1- and 4-beat bursts measured sequential, 0.226 and 0.931 (bound by 19 bursts in flight over an 84-cycle round trip, which a scattered short burst meets too). Two masters on one bank: 4-beat 0.309, 1-beat 0.135 each"

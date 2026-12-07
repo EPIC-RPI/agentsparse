@@ -1,0 +1,95 @@
+# Guided tour of the lower-OR approximate multiplier (asp doc; docs/hwdoc.md, "Tours").
+# Every name, number and claim below is checked by `asp doc --check`.
+
+[tour]
+title   = "Lower-OR multiplier: where the carries go, and why the sign format decides"
+summary = "OR-ing the `K` lowest partial-product columns removes their carries (12.4% less routed ASAP7 datapath area at `K = 6`); in two's complement the dropped carries bias every product the same way, in sign-magnitude they cancel."
+point   = { W = 8, K = 4, C_SM = 3, C_BW = 3 }
+
+[[step]]
+id       = "sm-datapath"
+title    = "Sign-magnitude datapath: exact high columns, OR low columns"
+module   = "mul_or_sm"
+view     = "operators"
+signals  = ["a", "b", "mag_a", "mag_b", "high_sum", "low_or", "mag", "y"]
+operands = { a = 93, b = -58 }
+records  = ["819de7", "16076b", "13fb91", "5a09c2"]
+notice   = """`a = 93, b = -58` splits into an exact `high_sum = 5376` and a carry-free `low_or = 10`; `mag = 5389` includes this view's `C = 3`, so `y = -5389`. Uncorrected (`CORR = 0`) the routed cell takes 97 LUT (`819de7`) against 64 exact (`16076b`); `C = 3` adds logic (131 against 112 LUT synthesised, `13fb91`, `5a09c2`)."""
+claims   = [
+  { kind = "eval_wire", net = "mag_a",    value = 93 },
+  { kind = "eval_wire", net = "mag_b",    value = 58 },
+  { kind = "eval_wire", net = "high_sum", value = 5376 },
+  { kind = "eval_wire", net = "low_or",   value = 10 },
+  { kind = "eval_wire", net = "mag",      value = 5389 },
+  { kind = "eval_wire", net = "y",        signed = true, value = -5389 },
+  { kind = "record_metric", record = "819de7", metric = "lut", value = 97 },
+  { kind = "record_metric", record = "16076b", metric = "lut", value = 64 },
+  { kind = "record_metric", record = "13fb91", metric = "lut", value = 131 },
+  { kind = "record_metric", record = "5a09c2", metric = "lut", value = 112 },
+]
+
+[[step]]
+id          = "column-split"
+title       = "Column profile of `mag`: no adder below column `K`"
+module      = "mul_or_sm"
+view        = "columns"
+profile_net = "mag"
+signals     = ["high_sum", "low_or", "mag"]
+records     = ["99c78c", "b4defe", "403382", "abf1a4"]
+notice      = """In the column profile of `mag`, the exact rows (`+ ×7 high_sum`) put no gate in columns `0..3`: only the OR rows work there, so no carry starts below column `K`. At `K = 6` the uncorrected cell (`CORR = 0`) saves 12.4% routed ASAP7 area over 16 lanes (`99c78c` vs `b4defe`) for +1.09% perplexity (`403382` vs `abf1a4`)."""
+claims      = [
+  { kind = "column_cone", net = "high_sum", bits = "0..K-1", gates = 0 },
+  { kind = "column_cone", net = "mag", bits = "0..K-1", operator_gates = { "+ ×7 high_sum" = 0 } },
+  { kind = "record_metric", record = "99c78c", metric = "area_um2", value = 781.43, tol = 1e-4 },
+  { kind = "record_metric", record = "b4defe", metric = "area_um2", value = 891.669, tol = 1e-4 },
+]
+
+[[step]]
+id       = "low-or-cone"
+title    = "Gates of `low_or`: one OR chain per low column, no XOR"
+module   = "mul_or_sm"
+view     = "gates"
+cone_net = "low_or"
+signals  = ["low_or"]
+notice   = """The cone of `low_or` is 7 gates at depth 3 (6 OR, 1 AND) and no XOR: column 1 holds a single OR gate. Two ones in column `c` give `2^c` where the exact sum gives `2 * 2^c`, so the low part never exceeds the exact one."""
+claims   = [
+  { kind = "gate_cone", net = "low_or", scope = "local", gates = 7, depth = 3, counts = { OR = 6, AND = 1 }, forbid_types = ["XOR", "XNOR"] },
+  { kind = "column_cone", net = "low_or", bits = "1", types = { OR = 1 } },
+]
+
+[[step]]
+id       = "bw-negative-trap"
+title    = "Two's complement (`mul_or_bw`): small negatives fill the low columns"
+module   = "mul_or_bw"
+view     = "operators"
+signals  = ["a", "b", "high_sum", "low_or", "y"]
+operands = { a = -1, b = -1 }
+records  = ["6868e1", "723036"]
+notice   = """As `-1` is all ones in two's complement, every low column fills: `low_or = 15` drops the carries `high_sum = 65488` needed, so `y = -30` (with `C = 3`) for a product of 1. Uncorrected the error leans one way (bias -3.34 at `K = 4`, `6868e1`); `C = 3` cuts it to -0.37 but raises the error rate to 0.992 (`723036`)."""
+claims   = [
+  { kind = "eval_wire", net = "low_or",   value = 15 },
+  { kind = "eval_wire", net = "high_sum", value = 65488 },
+  { kind = "eval_wire", net = "y",        signed = true, value = -30 },
+  { kind = "record_metric", record = "6868e1", metric = "bias", value = -3.34375 },
+  { kind = "record_metric", record = "723036", metric = "bias", value = -0.3671417236328125 },
+  { kind = "record_metric", record = "723036", metric = "error_rate", value = 0.9922027587890625 },
+]
+
+[[step]]
+id       = "sm-negative-clean"
+title    = "The same `-1 × -1` in sign-magnitude: one bit, no bias"
+module   = "mul_or_sm"
+view     = "operators"
+signals  = ["a", "b", "mag_a", "mag_b", "low_or", "high_sum", "mag", "y"]
+operands = { a = -1, b = -1 }
+records  = ["435271", "69c9bf", "abf1a4", "3059ed"]
+notice   = """Sign-magnitude makes the same operands `mag_a = 1, mag_b = 1` (`low_or = 1`, `high_sum = 0`): uncorrected, mean bias 0 (`435271`) and +0.26% perplexity at `K = 4` (`69c9bf` vs `abf1a4`). The correction costs small values: this view's `C = 3` makes this product `y = 4`, and the error rate 0.992 (`3059ed`)."""
+claims   = [
+  { kind = "eval_wire", net = "mag_a",    value = 1 },
+  { kind = "eval_wire", net = "mag_b",    value = 1 },
+  { kind = "eval_wire", net = "low_or",   value = 1 },
+  { kind = "eval_wire", net = "high_sum", value = 0 },
+  { kind = "eval_wire", net = "y",        signed = true, value = 4 },
+  { kind = "record_metric", record = "435271", metric = "bias", value = 0.0 },
+  { kind = "record_metric", record = "3059ed", metric = "error_rate", value = 0.9922027587890625 },
+]

@@ -1,0 +1,36 @@
+# The other end of the DDR5 band: Micron 16Gb DDR5 die Rev D, tAA = tRCD = tRP = 16.0 ns
+# [D, profile section 4b], with ddr5_4800_r21's other values. Provisional.
+name = "ddr5_4800_micron"
+status = "provisional"
+description = "DDR5-4800 subchannel with Micron's 16 ns tAA/tRCD/tRP (other end of the band)"
+tck_ps = 416
+dual_cmd = false
+
+[geometry]
+bankgroups = 8
+banks_per_group = 4
+rows = 65536
+columns = 64
+tx_bytes = 64
+
+[ns]
+CL = 16                  # Micron tAA 16.0 ns [D]
+RCD = 16                 # Micron tRCD 16.0 ns [D]
+RP = 16                  # Micron tRP 16.0 ns [D]
+RFC = 295
+REFI = 3900
+FAW = 20
+
+[ck]
+BL = 8
+RAS = 77
+RC = 116                 # nRAS + nRP [I]
+WR = 72
+RTP = 18
+CWL = 32
+CCD_S = 8
+CCD_L = 12
+RRD_S = 8
+RRD_L = 12
+WTR_S = 6
+WTR_L = 24

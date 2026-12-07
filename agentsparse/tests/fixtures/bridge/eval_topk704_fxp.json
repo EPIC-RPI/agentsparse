@@ -1,0 +1,54 @@
+{
+ "schema_version": 1,
+ "_note": "trimmed copy of a tmi eval result document (results, injector and _run_meta blocks removed): docs/results/topk-down-proj-tinyllama/fxp/topk_activation-k704-fxp-spec.json",
+ "record": {
+  "link": "accuracy",
+  "tier": "eval",
+  "estimated": false,
+  "ok": true,
+  "role": "candidate",
+  "variant": "topk_activation-k704-fxp-spec",
+  "params": {
+   "k": 704,
+   "N_IN": 5632
+  },
+  "workload": "TinyLlama/TinyLlama-1.1B-Chat-v1.0:wikitext:limit=8.0:max_length=2048",
+  "metrics": {
+   "wikitext_word_perplexity": {
+    "value": 26.308841833045275,
+    "unit": "1"
+   },
+   "ppl": {
+    "value": 26.308841833045275,
+    "unit": "ppl"
+   },
+   "wikitext_byte_perplexity": {
+    "value": 1.8809158174499627,
+    "unit": "1"
+   },
+   "wikitext_bits_per_byte": {
+    "value": 0.9114352808306779,
+    "unit": "1"
+   },
+   "density": {
+    "value": 0.12498494846897831,
+    "unit": "fraction"
+   },
+   "bytes_read": {
+    "value": 1542832783360.0,
+    "unit": "bytes"
+   }
+  },
+  "tools": {
+   "torch_model_injector": "0.2.0.dev0",
+   "torch": "2.14.0+cu130",
+   "transformers": "5.16.1",
+   "lm_eval": "0.4.13"
+  },
+  "artifacts": [
+   "/work/torch-model-injector/docs/results/topk-down-proj-tinyllama/spec.json",
+   "/work/torch-model-injector/docs/results/topk-down-proj-tinyllama/fxp/topk_activation-k704-fxp-spec.json"
+  ],
+  "note": "fixed point (input int8 per_row_absmax, weight int8 per_row_absmax, cell exact) on 22 of 22 targets"
+ }
+}

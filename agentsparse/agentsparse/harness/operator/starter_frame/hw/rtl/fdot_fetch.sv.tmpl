@@ -1,0 +1,111 @@
+// Module:     fdot_fetch
+// Function:   Reads the pages of one job from the key image: page by page (the
+//             descriptor's list, or pages 0..job_n-1 in dense mode), each page one
+//             command to the library's burst cutter (requests of at most MAX_BURST beats
+//             that never cross the slot's page, at most MAX_OUT outstanding).
+// Golden:     model/fdot.py::fetch_requests
+// Latency:    first request 2 cycles after job_start; then 1 per cycle while fewer than
+//             MAX_OUT are outstanding
+// Interfaces: job [pulse]: job_start (job_n, job_dense, job_pages held until the
+//             job is done);
+//             frame [static]: job_n, job_dense, job_pages, base (the key image);
+//             req [stream]: req_valid, req_ready, req_addr, req_beats, req_tag;
+//             cpl [pulse]: cpl (a request's last response beat taken);
+//             state [level]: idle (no page left to issue, nothing outstanding)
+// Parameters: HEAD_D, PAGE_T, P_MAX, PAGE_IDX_W, N_CAND_W, MAX_OUT, ADDR_W, BEATS_W,
+//             TAG_W, BEAT_BYTES, PAGE_BYTES, MAX_BURST
+`include "mp_params.svh"
+`include "params.svh"
+
+module fdot_fetch (
+    input logic                          clk,
+    input logic                          rst_n,
+    input logic                          job_start,
+    input logic [         `N_CAND_W-1:0] job_n,
+    input logic                          job_dense,
+    input logic [`P_MAX*`PAGE_IDX_W-1:0] job_pages,
+    input logic [        `MP_ADDR_W-1:0] base,
+
+    output logic                   req_valid,
+    input  logic                   req_ready,
+    output logic [ `MP_ADDR_W-1:0] req_addr,
+    output logic [`MP_BEATS_W-1:0] req_beats,
+    output logic [  `MP_TAG_W-1:0] req_tag,
+    input  logic                   cpl,
+    output logic                   idle
+);
+
+  localparam int unsigned KV_PAGE_BYTES = `PAGE_T * `HEAD_D;  // bytes of one key page
+  localparam int unsigned KV_PAGE_BEATS = KV_PAGE_BYTES / `MP_BEAT_BYTES;  // its beats
+  localparam int unsigned LEN_W = $clog2(KV_PAGE_BEATS + 1);  // bits of a command length
+
+  typedef enum logic {
+    WAIT,
+    ISSUE
+  } state_e;
+
+  state_e state_q, state_d;
+  logic [`N_CAND_W-1:0] idx_q, idx_d;  // pages issued in this job
+  logic [`PAGE_IDX_W-1:0] page;  // the page idx_q names
+  logic cmd_valid, cmd_ready, cut_idle;
+
+  always_comb begin
+    page = `PAGE_IDX_W'(idx_q);  // dense mode: pages in order
+    if (!job_dense) begin
+      page = '0;
+      for (int unsigned k = 0; k < `P_MAX; k++) begin
+        if (idx_q == `N_CAND_W'(k)) page = job_pages[k*`PAGE_IDX_W+:`PAGE_IDX_W];
+      end
+    end
+  end
+
+  assign cmd_valid = (state_q == ISSUE);
+
+  always_comb begin
+    state_d = state_q;
+    idx_d   = idx_q;
+    if (state_q == WAIT && job_start) begin
+      idx_d   = '0;
+      state_d = (job_n == '0) ? WAIT : ISSUE;
+    end else if (cmd_valid && cmd_ready) begin
+      idx_d = idx_q + `N_CAND_W'(1);
+      if (idx_q + `N_CAND_W'(1) == job_n) state_d = WAIT;
+    end
+  end
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) begin
+      state_q <= WAIT;
+      idx_q   <= '0;
+    end else begin
+      state_q <= state_d;
+      idx_q   <= idx_d;
+    end
+  end
+
+  asp_burst_cut #(
+      .ADDR_W    (`MP_ADDR_W),
+      .LEN_W     (LEN_W),
+      .BEAT_BYTES(`MP_BEAT_BYTES),
+      .PAGE_BYTES(`MP_PAGE_BYTES),
+      .MAX_BURST (`MP_MAX_BURST),
+      .MAX_OUT   (`MAX_OUT)
+  ) u_cut (
+      .clk,
+      .rst_n,
+      .cmd_valid,
+      .cmd_ready,
+      .cmd_addr (base + `MP_ADDR_W'(page) * `MP_ADDR_W'(KV_PAGE_BYTES)),
+      .cmd_beats(LEN_W'(KV_PAGE_BEATS)),
+      .req_valid,
+      .req_ready,
+      .req_addr,
+      .req_beats,
+      .cpl,
+      .idle     (cut_idle)
+  );
+
+  assign req_tag = '0;  // one operand: one tag, responses in order
+  assign idle    = cut_idle && (state_q == WAIT);
+
+endmodule : fdot_fetch

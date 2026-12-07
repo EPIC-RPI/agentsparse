@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "quant": {
+  "input": {
+   "dtype": "int8",
+   "scheme": "symmetric",
+   "scale": "per_row_absmax"
+  },
+  "weight": {
+   "dtype": "int8",
+   "scheme": "symmetric",
+   "scale": "per_row_absmax"
+  },
+  "law": "div"
+ },
+ "arithmetic": {
+  "cell": "or_kc:mul_or_bw_kc",
+  "params": {
+   "K": 4,
+   "CORR": 1
+  }
+ }
+}

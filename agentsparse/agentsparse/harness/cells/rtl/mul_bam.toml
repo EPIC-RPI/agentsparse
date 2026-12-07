@@ -1,0 +1,19 @@
+# Sidecar of mul_bam.sv (cell contract: docs/contracts/harness.md, section "replay").
+name = "mul_bam"
+op = "mul"
+class = "approximate"
+signed = true
+widths = { a = 8, b = 8, y = 16 }
+latency = 0
+twin = "agentsparse.harness.cells.model.mul_bam:numerical"
+description = """Sign-magnitude broken-array multiplier: of the unsigned magnitude array, the \
+partial-product bits in columns below V and in rows below H are left out, the rest summed \
+exactly. Never increases the magnitude (bias towards zero); V = H = 0 is exact."""
+source = "Written for this library from the published description of the broken-array multiplier (BAM) of Mahdiani et al.: partial-product bit (i, j) kept iff j >= HBL and i + j >= VBL. Signed operation by sign-magnitude conversion is an addition of this library. Not derived from the earlier same-author cells (they have no multipliers)."
+references = [
+  "H. R. Mahdiani, A. Ahmadi, S. M. Fakhraie and C. Lucas, 'Bio-inspired imprecise computational blocks for efficient VLSI implementation of soft-computing applications', IEEE Trans. Circuits and Systems I 57(4), 2010",
+]
+
+[params]
+V = 6
+H = 2
