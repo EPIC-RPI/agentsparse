@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 226" width="880" height="226" font-family="'Segoe UI', 'Yu Gothic UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif">
+  <defs>
+    <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#000000"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="880" height="226" rx="6" fill="#FFFFFF"/>
+
+  <!-- ==================== PHASE 1: SPEC PHASE ==================== -->
+  <rect x="14" y="14" width="260" height="198" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="264" y="34" font-size="13.5" font-weight="bold" text-anchor="end" fill="#000000">Spec Phase</text>
+
+  <rect x="26" y="46" width="108" height="32" fill="#E8E8E8" stroke="#000000" stroke-width="1"/>
+  <text x="80" y="66" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#000000">Brief (brief.md)</text>
+
+  <line x1="134" y1="62" x2="152" y2="62" stroke="#000000" stroke-width="1.8" marker-end="url(#arr1)"/>
+
+  <rect x="154" y="46" width="108" height="32" fill="#FEE090" stroke="#000000" stroke-width="1"/>
+  <text x="208" y="66" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#000000">Contract</text>
+
+  <rect x="26" y="90" width="236" height="26" fill="#4575B4" stroke="#000000" stroke-width="1"/>
+  <text x="144" y="107" font-size="11" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Human Gate: Contract Approved</text>
+
+  <rect x="26" y="128" width="236" height="32" fill="#E0F3F8" stroke="#000000" stroke-width="1"/>
+  <text x="144" y="148" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#000000">Single Param Source (config.py)</text>
+
+  <rect x="26" y="168" width="236" height="32" fill="#91BFDB" stroke="#000000" stroke-width="1"/>
+  <text x="144" y="188" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#000000">1:1 Python Golden Reference</text>
+
+  <!-- Arrow Phase 1 -> Phase 2 -->
+  <line x1="274" y1="113" x2="304" y2="113" stroke="#000000" stroke-width="2.2" marker-end="url(#arr1)"/>
+
+  <!-- ==================== PHASE 2: GENERATE PHASE ==================== -->
+  <rect x="306" y="14" width="268" height="198" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="564" y="34" font-size="13.5" font-weight="bold" text-anchor="end" fill="#000000">Generate Phase</text>
+
+  <rect x="318" y="46" width="116" height="32" fill="#E8E8E8" stroke="#000000" stroke-width="1"/>
+  <text x="376" y="66" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">Agent RTL Style</text>
+
+  <rect x="444" y="46" width="118" height="32" fill="#E8E8E8" stroke="#000000" stroke-width="1"/>
+  <text x="503" y="66" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">Vetted Cell Lib</text>
+
+  <rect x="318" y="88" width="244" height="58" fill="#FEE090" stroke="#000000" stroke-width="1"/>
+  <text x="440" y="105" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#000000">asp lint (20+ Structural Rules)</text>
+
+  <rect x="326" y="113" width="110" height="25" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+  <text x="381" y="129" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#000000">&lt;=120 AST Stmts</text>
+
+  <rect x="444" y="113" width="110" height="25" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+  <text x="499" y="129" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#000000">Single-Job Check</text>
+
+  <line x1="440" y1="146" x2="440" y2="165" stroke="#000000" stroke-width="1.8" marker-end="url(#arr1)"/>
+
+  <rect x="318" y="168" width="244" height="32" fill="#FC8D59" stroke="#000000" stroke-width="1.2"/>
+  <text x="440" y="188" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#000000">Readable Modular RTL (.sv)</text>
+
+  <!-- Arrow Phase 2 -> Phase 3 -->
+  <line x1="574" y1="113" x2="604" y2="113" stroke="#000000" stroke-width="2.2" marker-end="url(#arr1)"/>
+
+  <!-- ==================== PHASE 3: AUDIT PHASE ==================== -->
+  <rect x="606" y="14" width="260" height="198" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="856" y="34" font-size="13.5" font-weight="bold" text-anchor="end" fill="#000000">Audit Phase</text>
+
+  <rect x="618" y="46" width="236" height="32" fill="#FEE090" stroke="#000000" stroke-width="1"/>
+  <text x="736" y="66" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#000000">Interactive Docs (asp doc)</text>
+
+  <rect x="618" y="88" width="113" height="32" fill="#E0F3F8" stroke="#000000" stroke-width="1"/>
+  <text x="674.5" y="108" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">Netlist Diagrams</text>
+
+  <rect x="741" y="88" width="113" height="32" fill="#E0F3F8" stroke="#000000" stroke-width="1"/>
+  <text x="797.5" y="108" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">Waveforms &amp; FSM</text>
+
+  <rect x="618" y="128" width="236" height="32" fill="#E8E8E8" stroke="#000000" stroke-width="1"/>
+  <text x="736" y="148" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">Guided Tour &amp; Linked RTL Code</text>
+
+  <rect x="618" y="168" width="236" height="32" fill="#91BFDB" stroke="#000000" stroke-width="1"/>
+  <text x="736" y="188" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">asp doc --check (Verifies Claims)</text>
+</svg>

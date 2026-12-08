@@ -1,0 +1,16 @@
+# Citation metadata for AgentSparse (https://citation-cff.org).
+# This cites the software. A paper describing the work is to follow; its reference will
+# be added here as the preferred citation when it is available.
+cff-version: 1.2.0
+message: "If you use AgentSparse in your work, please cite it as below."
+title: "AgentSparse: agent-driven tooling from a hardware idea to tested RTL and recorded FPGA evidence"
+type: software
+authors:
+  - name: "The AgentSparse Authors"
+license: Apache-2.0
+repository-code: "https://github.com/EPIC-RPI/agentsparse"
+keywords:
+  - hardware design
+  - FPGA
+  - co-design
+  - AI coding agents
