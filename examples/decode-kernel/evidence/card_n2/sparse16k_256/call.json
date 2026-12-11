@@ -1,0 +1,46 @@
+{
+ "n_steps": 256,
+ "pos0": 16384,
+ "tok0": 574,
+ "mode": 1,
+ "probe": 2,
+ "eos": 0,
+ "attn_frames": 16384,
+ "attn_dense": 0,
+ "kv_bytes": 37814272,
+ "kv_cap": 16640,
+ "attn_opnd_base0": 0,
+ "attn_opnd_bytes0": 0,
+ "attn_opnd_base1": 0,
+ "attn_opnd_bytes1": 2147483648,
+ "attn_opnd_base2": 0,
+ "attn_opnd_bytes2": 0,
+ "attn_opnd_base3": 0,
+ "attn_opnd_bytes3": 0,
+ "rmux_eng0": 0,
+ "rmux_eng1": 1,
+ "dump_bytes": 103825408,
+ "hq_f0": 353700882,
+ "hq_f1": 353637397,
+ "hq_f2": 320017429,
+ "hq_f3": 235934483,
+ "tiers": [
+  [
+   8,
+   8,
+   16
+  ],
+  [
+   4,
+   4,
+   54
+  ]
+ ],
+ "boundary": 16320,
+ "sbb_bytes": 120606720,
+ "call": "sparse16k_256",
+ "n_steps_ref": 256,
+ "kvtab": "kvtab.bin",
+ "images": "<data>/dk-export/card_l1b_hadq_m2/images",
+ "manifest_kernel_commit": "f23f9b9c845f11d140c875b56e08a4ea4dd0bdbd"
+}

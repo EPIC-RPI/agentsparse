@@ -1,0 +1,25 @@
+stat: magic 0x444b535400000001, status 0x0, steps_done 8, progress 0x51000000007, trips 22658415, per phase kind [17872, 17966380, 242130, 2016121, 892123, 1523725]
+clock: 45327895 cycles = 151.093 ms at 300 MHz (sequencer trips 22658415: 2.000 cycles a trip)
+clock per phase kind: EMBED 35913 (0.120 ms), ATTN 35935226 (119.784 ms), OPROJ 486333 (1.621 ms), MLP 4034528 (13.448 ms), DOWN 1786108 (5.954 ms), HEAD 3047573 (10.159 ms); outside the phases (scalar checks, validation, END): 2214
+busy per done port: d_embed 35737, d_state 2580249, d_norm 413481, d_quant 39906795, lin4 45202255, d_rscale 9973089, d_rope 901716, d_qkv 18385898, kv_app 966148, d_anorm 35880027, d_swiglu 3765061, d_argmax 3046771, r_rd 19881, d_probe 43016839, e_rd 1772, g_rd 407350, t_rd 87001, attn_rmux 0, kv_mem 0
+dump: 8 records of 405568 bytes at 16781312; tokens [8272, 555, 279, 62193, 315, 279, 11002, 25572]
+token: equal (8 values, 8 steps)
+token_fed: equal (8 values, 8 steps)
+top2_ids: equal (16 values, 8 steps)
+top2_values: equal (16 values, 8 steps)
+block_in: equal (278528 values, 8 steps)
+q_codes: the reference has no such probe
+attn_in_codes: the reference has no such probe
+attn_in_z: the reference has no such probe
+o_in_codes: the reference has no such probe
+o_in_z: the reference has no such probe
+mlp_in_codes: the reference has no such probe
+mlp_in_z: the reference has no such probe
+down_in_codes: the reference has no such probe
+down_in_z: the reference has no such probe
+head_codes: the reference has no such probe
+head_z: the reference has no such probe
+k_new: equal (65536 values, 8 steps)
+v_new: equal (65536 values, 8 steps)
+sv_new: equal (1024 values, 8 steps)
+L1B PASS (dense16k, 8 of 8 steps, probe 2, reference <data>/dk-export/card_l1b_hadq_m2/runs/dense16k/emu)

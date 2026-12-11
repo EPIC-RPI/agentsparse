@@ -1,0 +1,4 @@
+# regenerated outputs (link/paths.sh DK_WORK default, study views, framework runs)
+build/
+__pycache__/
+*.pyc

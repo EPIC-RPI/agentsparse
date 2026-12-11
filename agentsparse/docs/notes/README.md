@@ -66,5 +66,6 @@ Every number carries what it was measured on and at which tier:
 - **Not repeated.** Links were each run once; Vivado's run-to-run variation was not
   measured. Most findings rest on one design family (a memory-side skeleton, a toy kernel
   and the 1B kernel), built by one project.
-- **The kernel's sources** live in separate study repositories and are to follow; until
-  then, numbers about the kernel cannot be re-run from this repository.
+- **The kernel's sources** are in `examples/decode-kernel/`, a frozen snapshot: its card
+  numbers can be recomputed from the committed card outputs, but re-running them needs the
+  vendor tools, the card and Meta's weights (its reproduction page says which).

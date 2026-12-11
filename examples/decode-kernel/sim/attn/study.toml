@@ -1,0 +1,62 @@
+# The one description of this study (contract docs/contracts/study.md in the agentsparse
+# package). `asp new` filled [study] and [harness]; the rest by hand (2026-11-27).
+
+[study]
+name       = "dk-attn"
+visibility = "open"            # or "private"
+flavor     = "rtl"             # or "hls"
+top        = "attn_k"
+package    = "0.2.0.dev0"      # package version the study was last run against
+
+[target]
+clk_mhz = 300
+part    = "site"               # FPGA part from the site config, or an explicit part
+asic    = "none"               # the kernel is an FPGA design; ASAP7 is not asked of this task
+
+[harness]
+name     = "operator"          # the stand-in for the kernel's request loop: the same port pair
+baseline = "op_passthrough"    # baseline unit in that harness
+unit     = "attn_k"
+
+[gen]                          # the attention study's own generated header (model/gen_exp_rom.py)
+depends = { "exp_rom.svh" = ["EXP_W", "EXP_F"] }
+
+[prove]                        # the attention study's budgets, kept with its property files
+timeout = 900
+depth   = 40
+
+[style]
+max_module_statements = 120    # S10 ceiling in statements (hardware-style 1.4; 200 structural)
+waivers = []                   # { file = "hw/rtl/x.sv", rule = ["S9"], reason = "why" }
+
+[baseline]                     # the same unit, every frame of the call in the dense mode
+params = { DENSE = 1 }
+
+# A planted fault each, which the checks must catch (docs/verification.md, "Declared
+# negative controls"). Their runs are recorded under these variants only.
+[[negative_control]]
+variant = "nc-signmag-tail"
+why     = "the K/V tail as the kernel wrote it before K1 (values sign-magnitude, dk_kv.sm_byte) served to the unit: tb/attn_k emulator_tail_frames, golden over the emulator's values, must fail"
+params  = { NC_TAIL_SM = 1 }
+
+[[negative_control]]
+variant = "nc-no-fill"
+why     = "ak_fill never writes the filler word (AK_FILL = 0): a g = 0 frame leaves no output frame; tb/ak_fill (frames against fill_stream) and tb/attn_k (frame count) must fail"
+params  = { AK_FILL = 0 }
+
+[[depends]]                    # the kernel emulator's files this study's frames come from
+name   = "kernel"
+path   = "../decode-kernel"
+commit = "51cf96cf87a09f1b079bd522a47aa2a6f7124d63"
+files  = [
+  { path = "model/dk_emu.py", sha256 = "8d46284107effa17132807547262285e850b1fa01dbc173f38b8977c588f7caa", copy = "kernel/model/dk_emu.py" },
+  { path = "model/dk_fp.py", sha256 = "5577697dcadf14747efb2920ed09b140dbf84f4824ff733db43ad770684e1ee2", copy = "kernel/model/dk_fp.py" },
+  { path = "model/dk_config.py", sha256 = "a670f6fa54912df13ae564812135d07cc98a7e95e0c8459b935353c7b5e51228", copy = "kernel/model/dk_config.py" },
+  { path = "model/dk_kv.py", sha256 = "b240333b0ae07148403dc3fddbaec4a0111c1e50a3fa1c0d05760f10a323aade", copy = "kernel/model/dk_kv.py" },
+  { path = "model/dk_pack.py", sha256 = "2eb473149ff0652536b04164257d15208842157e9ce2e0bf32d475c5770891bc", copy = "kernel/model/dk_pack.py" },
+  { path = "model/dk_graph.py", sha256 = "59c632f33dfa3e0804ae827156a01624f660536db14afe9db548c1f0a8573289", copy = "kernel/model/dk_graph.py" },
+  { path = "system_toyD.toml", sha256 = "ba14772c35c33e6b2ee98faf5744a9aa7c127da328894c6096b6488aad1c1eee", copy = "kernel/system_toyD.toml" },
+  { path = "system_toyD_unit.toml", sha256 = "937ac3e32bab3a49001dad6ea0796b7240495e640b2b7fcd0377767ec917acb7", copy = "kernel/system_toyD_unit.toml" },
+  { path = "hw/layout/dk.layout.toml", sha256 = "1816f6c619713a0cda1da4683360540b93bd0b8ae6656c4bbcb549ade36c088c", copy = "kernel/hw/layout/dk.layout.toml" },
+]
+

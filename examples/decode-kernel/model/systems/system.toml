@@ -1,0 +1,156 @@
+# decode-kernel: the system-check manifest at toy-A (contract.md sections 3.8 and 6.2).
+#
+# R1 (2026-11-26), not approved (the contract is a draft). Format 1 of the
+# system check (agentsparse docs/system-check.md; keys from bridge/system/manifest.py).
+#
+# toy-A is the framework fixture tinydec's arithmetic (K0: int8 per-row weights, int8
+# per-token activations, fp-library norm and softmax, fixed-shift K/V codes). Its purpose
+# is to tie dk_emu to the harness's reference: dk_emu at toy-A (DkToyA) equals K0 on every
+# probe (model/test_dk_toya.py; `asp bridge system check system.toml <K0 run> --against
+# <dk_emu run>`), and K1's run directories are checked against dk_emu under this manifest.
+# The probe, op and quantiser names are the fixture's (contract C19); the regions are the
+# kernel's (`dump`, `kv_port`), not the fixture's.
+#
+# The tolerance declarations below are the fixture's, measured there on K1 against K0
+# (docs/system-check.md, "Its declarations are measured"), head_tie and head_tie_rate
+# included; they hold here because DkToyA is bit-equal to K0, and for K1's run directories
+# only. toy-B has its own manifests (system_toyB.toml, system_toyB_a4.toml).
+
+[system]
+format = 1
+name = "decode-kernel-toyA"
+emulator = "../dk_emu.py:DkToyA"
+layout = "../../hw/layout/dk.layout.toml"    # named and digested only; format 1 does not read it
+dims = {layers = 2, d_model = 64, kv_heads = 2, head_dim = 16, d_ff = 128, vocab = 512}
+
+[[probe]]                               # contract 3.8: hidden state entering layer l
+name = "block_in"
+index = ["step", "layer"]
+dtype = "float32"
+shape = ["d_model"]
+class = "fp-library"
+region = "dump"
+teacher = "layer"
+
+[[probe]]                               # K/V codes appended at (step, layer)
+name = "kv_new"
+index = ["step", "layer"]
+dtype = "int8"
+shape = [2, "kv_heads", "head_dim"]
+class = "quantiser"
+quantiser = "kv_quant"
+region = "kv_port"
+history = true
+
+[[probe]]
+name = "token"
+index = ["step"]
+dtype = "int32"
+shape = []
+class = "exact"
+region = "dump"
+teacher = "head"
+
+[[probe]]
+name = "attn_in_codes"
+index = ["step", "layer"]
+dtype = "int8"
+shape = ["d_model"]
+class = "quantiser"
+quantiser = "attn_in_quant"
+region = "dump"
+optional = true
+
+[[probe]]
+name = "o_in_codes"
+index = ["step", "layer"]
+dtype = "int8"
+shape = ["d_model"]
+class = "quantiser"
+quantiser = "o_in_quant"
+region = "dump"
+optional = true
+
+[[probe]]
+name = "mlp_in_codes"
+index = ["step", "layer"]
+dtype = "int8"
+shape = ["d_model"]
+class = "quantiser"
+quantiser = "mlp_in_quant"
+region = "dump"
+optional = true
+
+[[probe]]
+name = "down_in_codes"
+index = ["step", "layer"]
+dtype = "int8"
+shape = ["d_ff"]
+class = "quantiser"
+quantiser = "down_in_quant"
+region = "dump"
+optional = true
+
+[[quantiser]]
+name = "attn_in_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 5e-5
+tie_rate = 5e-6
+upstream = "fp-library"
+
+[[quantiser]]
+name = "o_in_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 6e-3
+tie_rate = 2e-4
+upstream = "fp-library"
+
+[[quantiser]]
+name = "mlp_in_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 2e-3
+tie_rate = 5e-5
+upstream = "fp-library"
+
+[[quantiser]]
+name = "down_in_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 2.5e-3
+tie_rate = 3e-5
+upstream = "fp-library"
+
+[[quantiser]]
+name = "head_in_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 5e-3
+tie_rate = 1e-4
+upstream = "fp-library"
+
+[[quantiser]]
+name = "kv_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 1.2e-3
+tie_rate = 1e-4
+upstream = "fp-library"
+
+[[region_guard]]
+region = "kv_port"
+range = "prompt"
+
+[tolerance]
+fp-basic = {ulp = 0}
+fp-library = {block_rel = 1e-4, max_tie_flips = 4}
+tie_budget = {confidence = 0.999}
+logit_tie = 4e-2
+head_tie = 2e-4
+head_tie_rate = 1e-4
+tie_k = 1.5
+
+[controls]
+default = ["swap_rows:layer=1,op=q_proj,rows=0,1", "scale_lsb:op=o_proj", "drop_append:layer=0", "shift_pos:delta=1"]

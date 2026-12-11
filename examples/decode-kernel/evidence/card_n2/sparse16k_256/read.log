@@ -1,0 +1,25 @@
+stat: magic 0x444b535400000001, status 0x0, steps_done 256, progress 0x510000000ff, trips 252704228, per phase kind [572620, 102561683, 7746246, 64518088, 28546205, 48759322]
+clock: 505698522 cycles = 1685.662 ms at 300 MHz (sequencer trips 252704228: 2.001 cycles a trip)
+clock per phase kind: EMBED 1151117 (3.837 ms), ATTN 205198782 (683.996 ms), OPROJ 15558893 (51.863 ms), MLP 129109689 (430.366 ms), DOWN 57155135 (190.517 ms), HEAD 97522695 (325.076 ms); outside the phases (scalar checks, validation, END): 2211
+busy per done port: d_embed 1146402, d_state 82556591, d_norm 13234590, d_quant 332297977, lin4 501748060, d_rscale 319136163, d_rope 28855135, d_qkv 120833150, kv_app 30914772, d_anorm 203441536, d_swiglu 120487791, d_argmax 97496943, r_rd 604667, d_probe 431815730, e_rd 59547, g_rd 13033393, t_rd 2788941, attn_rmux 0, kv_mem 0
+dump: 256 records of 405568 bytes at 16781312; tokens [8308, 304, 220, 6393, 16, 662, 128009, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284, 284]
+token: equal (256 values, 256 steps)
+token_fed: equal (256 values, 256 steps)
+top2_ids: equal (512 values, 256 steps)
+top2_values: equal (512 values, 256 steps)
+block_in: equal (8912896 values, 256 steps)
+q_codes: the reference has no such probe
+attn_in_codes: the reference has no such probe
+attn_in_z: the reference has no such probe
+o_in_codes: the reference has no such probe
+o_in_z: the reference has no such probe
+mlp_in_codes: the reference has no such probe
+mlp_in_z: the reference has no such probe
+down_in_codes: the reference has no such probe
+down_in_z: the reference has no such probe
+head_codes: the reference has no such probe
+head_z: the reference has no such probe
+k_new: equal (2097152 values, 256 steps)
+v_new: equal (2097152 values, 256 steps)
+sv_new: equal (32768 values, 256 steps)
+L1B PASS (sparse16k_256, 256 of 256 steps, probe 2, reference <data>/dk-export/card_l1b_hadq_m2/runs/sparse16k_256/emu)

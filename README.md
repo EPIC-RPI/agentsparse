@@ -134,7 +134,7 @@ Two finished agent-built studies — with briefs, approved contracts, RTL, testb
 
 *(Tip: GitHub's web viewer displays `.html` files as source — download `design.html` or open it locally in a browser to click through the interactive guided tour, schematics, and waveforms.)*
 
-*(Beyond single units, these tools were stress-tested end-to-end on a multi-SLR `W4A8` Llama-3.2-1B sparse-attention decode accelerator on an Alveo U280 closing at `294.9 MHz` across `16` to `64k` token contexts; scope and status are documented in [`agentsparse/docs/ROADMAP.md`](agentsparse/docs/ROADMAP.md#the-decode-kernel).)*
+*(Beyond single units, these tools were stress-tested end-to-end on a multi-SLR `W4A8` Llama-3.2-1B sparse-attention decode accelerator on an Alveo U280 measured at about `295 MHz` on the card across `16` to `64k` token contexts; its sources and card evidence are a frozen snapshot in [`examples/decode-kernel/`](examples/decode-kernel/README.md) (with design browsers for its [linear engine](examples/decode-kernel/hw/lin4/design.html) and [attention unit](examples/decode-kernel/hw/attn/design.html)), and scope and status are documented in [`agentsparse/docs/ROADMAP.md`](agentsparse/docs/ROADMAP.md#the-decode-kernel).)*
 
 ---
 
@@ -147,7 +147,7 @@ Keep the top-level directories side by side (`agentsparse` locates the template 
 | **[`agentsparse/`](agentsparse/README.md)** | Core `asp` CLI, lint/verification engines, 5 subsystem harnesses, ASAP7 flow, TAPA export, multi-SLR floorplanner, ledger & dossier builder. | [Doc Index](agentsparse/docs/README.md) · [Install](agentsparse/docs/INSTALL.md) · [Getting Started](agentsparse/docs/getting-started.md) · [All Commands](agentsparse/docs/commands.md) · [Contracts](agentsparse/docs/contracts/README.md) |
 | **[`agentsparse-hw-template/`](agentsparse-hw-template/README.md)** | Thin study skeleton copied by `asp new` (worked RTL and experimental HLS streaming sparsifier starters). | [Instantiate](agentsparse-hw-template/INSTANTIATE.md) · [Synthesis Notes](agentsparse-hw-template/docs/synthesis.md) |
 | **[`torch-model-injector/`](torch-model-injector/README.md)** | `tmi`: restorable PyTorch/HuggingFace module & attention surgery, `INT8` residual-table & bit-sliced gate-netlist CUDA emulation, `lm-eval` runner, and tensor capture. | [CLI Guide](torch-model-injector/docs/CLI.md) · [Netlist Emulation](torch-model-injector/docs/NETLIST_EMULATION.md) · [Streaming & Unit-in-Loop](torch-model-injector/docs/STREAMING.md) |
-| **[`examples/`](examples/README.md)** | Two complete, auditable studies (`topk-matvec` and `approx-mul`) with full record trails, dossiers, and captured TinyLlama tensors. | [`topk-matvec`](examples/topk-matvec/README.md) · [`approx-mul`](examples/approx-mul/README.md) |
+| **[`examples/`](examples/README.md)** | Two complete, auditable studies (`topk-matvec` and `approx-mul`) with full record trails, dossiers, and captured TinyLlama tensors, and a frozen snapshot of the Llama-3.2-1B decode kernel with its card evidence. | [`topk-matvec`](examples/topk-matvec/README.md) · [`approx-mul`](examples/approx-mul/README.md) · [`decode-kernel`](examples/decode-kernel/README.md) |
 
 ---
 
@@ -155,7 +155,7 @@ Keep the top-level directories side by side (`agentsparse` locates the template 
 
 The code, tests, baselines, and documentation in this repository were **written by AI coding agents, directed and reviewed by human researchers** (EPIC Lab, Rensselaer Polytechnic Institute). This is **experimental research tooling** built around our group's hardware setup (Alveo U280, Vivado/Vitis 2023.2, ASAP7/OpenROAD), not a commercial EDA product:
 
-- **What is independently checked:** Changes to hardware, runtime, and evidence code undergo blind review in a clean agent session; fresh agents walked the clean-clone onboarding and end-to-end studies; studies enforce declared negative controls (planted faults that must fail a check passing on the unmodified design); and U280 HBM simulation (`4.3%` mean error) and decode-kernel card runs were checked directly against silicon/emulator references.
+- **What is independently checked:** Changes to hardware, runtime, and evidence code undergo blind review in a clean agent session; fresh agents walked the clean-clone onboarding and end-to-end studies; studies enforce declared negative controls (planted faults that must fail a check passing on the unmodified design); and the U280 HBM simulation (`4.3%` mean error) was checked directly against silicon. The decode-kernel card runs matched their references bit for bit on the compared fields; that evidence is not yet independently audited ([limits](examples/decode-kernel/docs/limits.md)).
 - **Known limits:** Interfaces will evolve; analytical landing-spot projections outside `u280_hbm_port` use provisional literature coefficients; and composed multi-study TAPA kernels currently rely on study-level build scripts outside `asp regress`. Read every claim alongside its record ID and evidence tier — full status and known weak spots are tracked in **[`agentsparse/docs/ROADMAP.md`](agentsparse/docs/ROADMAP.md)**.
 
 ---

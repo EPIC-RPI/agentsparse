@@ -1,0 +1,14 @@
+# link_1b_n2: v++ link.log, the clock lines (verbatim, lines 184-196)
+WARNING: [AUTO-FREQ-SCALING-04] One or more timing paths failed timing requirements. The kernel clock ulp_ucs/aclk_kernel_00 has an original frequency equal to 300.000000 MHz. The frequency has been automatically changed to 299.8 MHz to enable proper functionality. The clock Id is 0.
+ADVISORY: [AUTO-FREQ-SCALING-08] For clock hbm_aclk, the auto scaled frequency 451.6 MHz exceeds the original specified frequency. The compiler will select the original specified frequency of 450.0 MHz.
+[07:07:28] Run vpl: Step impl: Completed
+[07:07:29] Run vpl: FINISHED. Run Status: impl Complete!
+INFO: [v++ 60-1441] [07:07:30] Run run_link: Step vpl: Completed
+Time (s): cpu = 00:01:57 ; elapsed = 06:08:36 . Memory (MB): peak = 709.062 ; gain = 0.000 ; free physical = 55800 ; free virtual = 78384
+INFO: [v++ 60-1443] [07:07:30] Run run_link: Step rtdgen: Started
+INFO: [v++ 60-1453] Command Line: rtdgen
+INFO: [v++ 60-1454] Run Directory: <data>/dk-seq/link_1b_n2/_x/link/run_link
+INFO: [v++ 60-991] clock name 'ulp_ucs/aclk_kernel_01' (clock ID '1') is being mapped to clock name 'KERNEL_CLK' in the xclbin
+INFO: [v++ 60-991] clock name 'ulp_ucs/aclk_kernel_00' (clock ID '0') is being mapped to clock name 'DATA_CLK' in the xclbin
+INFO: [v++ 60-991] clock name 'hbm_aclk' (clock ID '') is being mapped to clock name 'hbm_aclk' in the xclbin
+INFO: [v++ 60-1230] The compiler selected the following frequencies for the runtime controllable kernel clock(s) and scalable system clock(s): System (SYSTEM) clock: hbm_aclk = 450, Kernel (KERNEL) clock: ulp_ucs/aclk_kernel_01 = 500, Kernel (DATA) clock: ulp_ucs/aclk_kernel_00 = 299

@@ -1,0 +1,18 @@
+# link_1b_n2, routed (before the post-route phys_opt): whole-device utilisation rows, verbatim from
+# full_util_routed.rpt (lines 40, 45, 114, 119, 130: Used | Fixed | Prohibited | Available | Util%) and
+# slr_util_routed.rpt (section 3, per SLR: SLR0 | SLR1 | SLR2 | SLR0 % | SLR1 % | SLR2 %); Vivado 2023.2.2.
+| CLB LUTs                   | 588064 | 107629 |          0 |   1303680 | 45.11 |
+| CLB Registers              | 695261 | 136086 |          0 |   2607360 | 26.67 |
+| Block RAM Tile    | 552.5 |     0 |          0 |      2016 | 27.41 |
+| URAM              |     0 |     0 |          0 |       960 |  0.00 |
+| DSPs           |  874 |     4 |          0 |      9024 |  9.69 |
+## per SLR
+| CLB LUTs                   | 161512 | 220323 | 206229 |  36.73 |  51.00 |  47.74 |
+| CLB Registers              | 228157 | 227244 | 239860 |  25.95 |  26.30 |  27.76 |
+| Block RAM Tile             |  127.5 |    265 |    160 |  18.97 |  39.43 |  23.81 |
+| URAM                       |      0 |      0 |      0 |   0.00 |   0.00 |   0.00 |
+| DSPs                       |      0 |    368 |    506 |   0.00 |  11.98 |  16.47 |
+## SLR crossings (section 1, Used / Available)
+| SLR2 <-> SLR1                    |  9500 |       |     23040 | 41.23 |
+| SLR1 <-> SLR0                    | 16556 |       |     23040 | 71.86 |
+| Total SLLs Used                  | 26056 |       |           |       |

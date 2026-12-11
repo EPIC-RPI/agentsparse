@@ -1,0 +1,19 @@
+# attn_task: HAND-ENTERED, not a synthesis report. The N2 link took this row as the area of
+# each of the two attention-unit task instances (dk-attn at 2ddc49d: the page selection with
+# two tier boundaries a radix pass and 8-bit digits). It is a table row plus a delta:
+#   - the table row: link/areas_l1b.py, table("q")["attn_task"] = 44,796 LUT, 38,046 FF,
+#     7 BRAM tiles, 324 DSP (the attention task as placed in an earlier link);
+#   - the delta: dk-attn's own out-of-context route of attn_k before and after the selection
+#     change, 43,351 -> 45,792 LUT (+2,441) and 38,694 -> 44,016 FF (+5,322); BRAM and DSP
+#     unchanged (the dk-attn builder's report of 2026-11-29 22:54).
+#   44,796 + 2,441 = 47,237 LUT; 38,046 + 5,322 = 43,368 FF.
+# The real report would come from an out-of-context synthesis of attn_task from the attention
+# export at the pin: asp export rtl ... --wrap tapa of dk-attn at 2ddc49d, then
+# link/ooc_rtl.tcl on that export (link/RELINK.md, "What is regenerated"). A real report
+# will not match this row exactly; the floorplan solved from it may differ (RELINK.md says how
+# much that matters).
+| CLB LUTs | 47237 |
+| CLB Registers | 43368 |
+| Block RAM Tile | 7 |
+| URAM | 0 |
+| DSPs | 324 |

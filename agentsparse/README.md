@@ -28,7 +28,8 @@ hardware, runtime and evidence code were reviewed by a separate agent session be
 were merged (earlier changes were not, and an outside review found weak tests that later
 rounds repaired); a fresh agent with only this tree walked the first hour from a clean
 clone, and two fresh agents ran studies end to end; the decode kernel's card runs matched
-their emulator references bit for bit. Studies declare negative controls (planted faults):
+their references bit for bit on the compared fields (which fields were compared is in
+`examples/decode-kernel/docs/evidence.md`). Studies declare negative controls (planted faults):
 a control counts as caught only when a check that compared something fails on it, and the
 catch is confirmed only when the same check passes on the unmodified design at the same
 point; known gaps are listed in [`docs/ROADMAP.md`](docs/ROADMAP.md). Not yet checked: most

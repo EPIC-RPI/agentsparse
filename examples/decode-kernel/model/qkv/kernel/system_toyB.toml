@@ -1,0 +1,414 @@
+# decode-kernel: the system-check manifest at toy-B, 8-bit activation mode (contract.md
+# sections 3.8, 6.1, 6.2 and PROPOSED). The contract is a draft.
+#
+# R1c (2026-11-27): declared directly with format 1's additions (framework dddc5a5,
+# docs/system-check.md, "Optional keys added to format 1"):
+# - the five activation quantisers are asymmetric: qmin 0, qmax 2^b - 1 and a per-vector
+#   zero point read from its probe (`<site>_z`, the tap's header word, contract 3.8); the
+#   codes probes hold the real codes. One manifest per activation width remains (format 1
+#   has no run-time code width: the kernel study's question log, F4).
+# - three histories, each with its own quantiser and region: key codes (`k_new`), value
+#   codes (`v_new`) and value-scale codes (`sv_new`, qmin 1, qmax 65535).
+# - the head's codes and zero point, the token fed and the top-2 logits are probes.
+# - every quantiser has a tie limit of 0 (exact path), so the rounding rule must be
+#   exercised: the stand-in kernel's runs carry rule vectors driven through its own
+#   quantiser datapath (`rule_vectors_source = "datapath"` in run.json).
+# - values probes (`<q>_values`, optional) hold the kernel's values before rounding, for
+#   `asp bridge system measure` only.
+#
+# Not checked (the study's design log, "NOT checked"): the attention unit's own arithmetic
+# (attention is the study's dense definition, contract PROPOSED P5) and the K/V image's
+# compressed pages, sink and page order; anything the format still lacks (the kernel study's question log part B).
+#
+# Tolerances: every path is declared exact (fp-basic at ulp 0, delta_code and tie_rate 0,
+# head_tie, head_tie_rate and logit_tie 0); the declarations sit at the class ceilings
+# (docs/system-check.md, "Self-calibrated tolerances") and cite no measurement.
+#
+# Not reached at toy-B (toy-D, system_toyD.toml, reaches them): accumulators above about
+# 2^29, padding rows, HEAD_DIM 64, the append as image bytes.
+#
+# A2 (2026-11-27; dk-export recipe.md D1): the emulator's layer applies op `had` (the
+# online Walsh-Hadamard transform of length d_ff) between swiglu and down_in_quant; the
+# down_in probes are its quantised output. No probe of its own: the down_in codes, zero
+# point and values before rounding observe it.
+
+[system]
+format = 1
+name = "decode-kernel-toyB"
+emulator = "model/dk_emu.py:DkEmulator"
+layout = "hw/layout/dk.layout.toml"    # named and digested only; format 1 does not read it
+dims = {layers = 2, d_model = 64, kv_heads = 2, head_dim = 16, d_ff = 128, vocab = 512, n_heads = 4, g_q = 2}
+
+[[probe]]                               # contract 3.8: hidden state entering layer l
+name = "block_in"
+index = ["step", "layer"]
+dtype = "float32"
+shape = ["d_model"]
+class = "fp-basic"
+region = "dump"
+teacher = "layer"
+
+[[probe]]                               # key codes appended (read back from the tails)
+name = "k_new"
+index = ["step", "layer"]
+dtype = "int8"
+shape = ["kv_heads", "head_dim"]
+class = "quantiser"
+quantiser = "k_quant"
+region = "kv_keys"
+history = true
+
+[[probe]]                               # value codes appended (raw page, two's complement)
+name = "v_new"
+index = ["step", "layer"]
+dtype = "int8"
+shape = ["kv_heads", "head_dim"]
+class = "quantiser"
+quantiser = "v_quant"
+region = "kv_values"
+history = true
+
+[[probe]]                               # value-scale codes appended (the raw pages' sv)
+name = "sv_new"
+index = ["step", "layer"]
+dtype = "uint16"
+shape = ["kv_heads"]
+class = "quantiser"
+quantiser = "sv_quant"
+region = "kv_scales"
+history = true
+
+[[probe]]
+name = "token"
+index = ["step"]
+dtype = "int32"
+shape = []
+class = "exact"
+region = "dump"
+teacher = "head"
+
+[[probe]]                               # record word 0: the token fed at the step
+name = "token_fed"
+index = ["step"]
+dtype = "int32"
+shape = []
+class = "exact"
+region = "dump"
+role = "token_fed"
+
+[[probe]]                               # the head tap (3.8), codes with their zero point
+name = "head_codes"
+index = ["step"]
+dtype = "uint8"
+shape = ["d_model"]
+class = "quantiser"
+quantiser = "head_in_quant"
+region = "dump"
+role = "head_codes"
+optional = true
+
+[[probe]]
+name = "head_z"
+index = ["step"]
+dtype = "uint8"
+shape = []
+class = "exact"
+region = "dump"
+optional = true
+
+[[probe]]                               # record word 0: top1, top2 and their ids
+name = "top2_values"
+index = ["step"]
+dtype = "float32"
+shape = [2]
+class = "fp-basic"
+region = "dump"
+role = "top2_values"
+
+[[probe]]
+name = "top2_ids"
+index = ["step"]
+dtype = "int32"
+shape = [2]
+class = "exact"
+region = "dump"
+role = "top2_ids"
+
+[[probe]]
+name = "q_codes"
+index = ["step", "layer"]
+dtype = "int8"
+shape = ["kv_heads", "g_q", "head_dim"]
+class = "quantiser"
+quantiser = "q_quant"
+region = "dump"
+optional = true
+
+[[probe]]
+name = "attn_in_codes"
+index = ["step", "layer"]
+dtype = "uint8"
+shape = ["d_model"]
+class = "quantiser"
+quantiser = "attn_in_quant"
+region = "dump"
+optional = true
+
+[[probe]]                               # the tap's header word: z
+name = "attn_in_z"
+index = ["step", "layer"]
+dtype = "uint8"
+shape = []
+class = "exact"
+region = "dump"
+optional = true
+
+[[probe]]
+name = "o_in_codes"
+index = ["step", "layer"]
+dtype = "uint8"
+shape = ["n_heads", "head_dim"]
+class = "quantiser"
+quantiser = "o_in_quant"
+region = "dump"
+optional = true
+
+[[probe]]                               # the tap's header word: z
+name = "o_in_z"
+index = ["step", "layer"]
+dtype = "uint8"
+shape = []
+class = "exact"
+region = "dump"
+optional = true
+
+[[probe]]
+name = "mlp_in_codes"
+index = ["step", "layer"]
+dtype = "uint8"
+shape = ["d_model"]
+class = "quantiser"
+quantiser = "mlp_in_quant"
+region = "dump"
+optional = true
+
+[[probe]]                               # the tap's header word: z
+name = "mlp_in_z"
+index = ["step", "layer"]
+dtype = "uint8"
+shape = []
+class = "exact"
+region = "dump"
+optional = true
+
+[[probe]]
+name = "down_in_codes"
+index = ["step", "layer"]
+dtype = "uint8"
+shape = ["d_ff"]
+class = "quantiser"
+quantiser = "down_in_quant"
+region = "dump"
+optional = true
+
+[[probe]]                               # the tap's header word: z
+name = "down_in_z"
+index = ["step", "layer"]
+dtype = "uint8"
+shape = []
+class = "exact"
+region = "dump"
+optional = true
+
+[[probe]]                               # values before rounding (read by measure only)
+name = "attn_in_quant_values"
+index = ["step", "layer"]
+dtype = "float64"
+shape = ["d_model"]
+class = "fp-basic"
+region = "values"
+role = "values"
+quantiser = "attn_in_quant"
+optional = true
+
+[[probe]]                               # values before rounding (read by measure only)
+name = "o_in_quant_values"
+index = ["step", "layer"]
+dtype = "float64"
+shape = ["n_heads", "head_dim"]
+class = "fp-basic"
+region = "values"
+role = "values"
+quantiser = "o_in_quant"
+optional = true
+
+[[probe]]                               # values before rounding (read by measure only)
+name = "mlp_in_quant_values"
+index = ["step", "layer"]
+dtype = "float64"
+shape = ["d_model"]
+class = "fp-basic"
+region = "values"
+role = "values"
+quantiser = "mlp_in_quant"
+optional = true
+
+[[probe]]                               # values before rounding (read by measure only)
+name = "down_in_quant_values"
+index = ["step", "layer"]
+dtype = "float64"
+shape = ["d_ff"]
+class = "fp-basic"
+region = "values"
+role = "values"
+quantiser = "down_in_quant"
+optional = true
+
+[[probe]]                               # values before rounding (read by measure only)
+name = "head_in_quant_values"
+index = ["step"]
+dtype = "float64"
+shape = ["d_model"]
+class = "fp-basic"
+region = "values"
+role = "values"
+quantiser = "head_in_quant"
+optional = true
+
+[[probe]]                               # values before rounding (read by measure only)
+name = "q_quant_values"
+index = ["step", "layer"]
+dtype = "float64"
+shape = ["kv_heads", "g_q", "head_dim"]
+class = "fp-basic"
+region = "values"
+role = "values"
+quantiser = "q_quant"
+optional = true
+
+[[probe]]                               # values before rounding (read by measure only)
+name = "k_quant_values"
+index = ["step", "layer"]
+dtype = "float64"
+shape = ["kv_heads", "head_dim"]
+class = "fp-basic"
+region = "values"
+role = "values"
+quantiser = "k_quant"
+optional = true
+
+[[probe]]                               # values before rounding (read by measure only)
+name = "v_quant_values"
+index = ["step", "layer"]
+dtype = "float64"
+shape = ["kv_heads", "head_dim"]
+class = "fp-basic"
+region = "values"
+role = "values"
+quantiser = "v_quant"
+optional = true
+
+[[probe]]                               # values before rounding (read by measure only)
+name = "sv_quant_values"
+index = ["step", "layer"]
+dtype = "float64"
+shape = ["kv_heads"]
+class = "fp-basic"
+region = "values"
+role = "values"
+quantiser = "sv_quant"
+optional = true
+
+[[quantiser]]
+name = "attn_in_quant"
+rule = {rounding = "half_even", qmin = 0, qmax = 255, zero_point = "attn_in_z"}
+eps_code = 1e-2
+delta_code = 0
+tie_rate = 0
+upstream = "fp-basic"
+
+[[quantiser]]
+name = "o_in_quant"
+rule = {rounding = "half_even", qmin = 0, qmax = 255, zero_point = "o_in_z"}
+eps_code = 1e-2
+delta_code = 0
+tie_rate = 0
+upstream = "fp-basic"
+
+[[quantiser]]
+name = "mlp_in_quant"
+rule = {rounding = "half_even", qmin = 0, qmax = 255, zero_point = "mlp_in_z"}
+eps_code = 1e-2
+delta_code = 0
+tie_rate = 0
+upstream = "fp-basic"
+
+[[quantiser]]
+name = "down_in_quant"
+rule = {rounding = "half_even", qmin = 0, qmax = 255, zero_point = "down_in_z"}
+eps_code = 1e-2
+delta_code = 0
+tie_rate = 0
+upstream = "fp-basic"
+
+[[quantiser]]
+name = "head_in_quant"
+rule = {rounding = "half_even", qmin = 0, qmax = 255, zero_point = "head_z"}
+eps_code = 1e-2
+delta_code = 0
+tie_rate = 0
+upstream = "fp-basic"
+
+[[quantiser]]
+name = "q_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 0
+tie_rate = 0
+upstream = "fp-basic"
+
+[[quantiser]]
+name = "k_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 0
+tie_rate = 0
+upstream = "fp-basic"
+
+[[quantiser]]
+name = "v_quant"
+rule = {rounding = "half_even", qmax = 127}
+eps_code = 1e-2
+delta_code = 0
+tie_rate = 0
+upstream = "fp-basic"
+
+[[quantiser]]
+name = "sv_quant"
+rule = {rounding = "half_even", qmin = 1, qmax = 65535}
+eps_code = 1e-2
+delta_code = 0
+tie_rate = 0
+upstream = "fp-basic"
+
+[[region_guard]]
+region = "kv_keys"
+range = "prompt"
+
+[[region_guard]]
+region = "kv_values"
+range = "prompt"
+
+[[region_guard]]
+region = "kv_scales"
+range = "prompt"
+
+[tolerance]
+fp-basic = {ulp = 0}
+tie_budget = {confidence = 0.999}
+logit_tie = 0
+head_tie = 0
+head_tie_rate = 0
+
+[controls]
+default = ["swap_rows:layer=1,op=qkv_proj,rows=0,1", "scale_lsb:op=o_proj", "drop_append:layer=0", "shift_pos:delta=1", "f64:op=swiglu"]

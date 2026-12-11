@@ -1,0 +1,57 @@
+// AXI monitor bound into TAPA fast co-simulation's testbench `test` (method of the TAPA
+// probe, a project note, bin/axi_mon.sv, extended): on the master of port @P@ it counts bursts
+// and beats, the AR/AW burst-length histograms, bursts that cross a 4 KiB boundary,
+// partial write strobes, the most read and write bursts outstanding (address accepted,
+// last data beat or write response not yet seen), and R beats over the cycles from the
+// first AR to the last R beat. tapa/cosim_mon.sh writes axi_mon.sv from this file with
+// @P@ replaced. Test scaffolding; the memory is TAPA's AXI RAM model, not HBM.
+module axi_mon_@P@;
+  int ar_n = 0, ar_beats = 0, r_n = 0, aw_n = 0, aw_beats = 0, w_n = 0, w_partial = 0, b_n = 0;
+  int ar_x4k = 0, aw_x4k = 0, rd_out = 0, rd_out_max = 0, wr_out = 0, wr_out_max = 0;
+  int ar_hist[256], aw_hist[256];
+  // the task's side of async_mmap: beat addresses accepted, beats taken
+  int ta_n = 0, td_n = 0, t_out = 0, t_out_max = 0;
+  wire ta = test.dut.@P@__m_axi.read_addr_write && test.dut.@P@__m_axi.read_addr_full_n;
+  wire td = test.dut.@P@__m_axi.read_data_read && test.dut.@P@__m_axi.read_data_empty_n;
+  longint cyc = 0, ar_first = -1, r_last = -1;
+  initial for (int i = 0; i < 256; i++) begin ar_hist[i] = 0; aw_hist[i] = 0; end
+  wire ar = test.axi_@P@_arvalid && test.axi_@P@_arready;
+  wire rl = test.axi_@P@_rvalid && test.axi_@P@_rready && test.axi_@P@_rlast;
+  wire aw = test.axi_@P@_awvalid && test.axi_@P@_awready;
+  wire bb = test.axi_@P@_bvalid && test.axi_@P@_bready;
+  always @(posedge test.ap_clk) begin
+    cyc++;
+    if (ar) begin
+      ar_n++; ar_beats += test.axi_@P@_arlen + 1; ar_hist[test.axi_@P@_arlen]++;
+      if ((test.axi_@P@_araddr >> 12) != ((test.axi_@P@_araddr + 32 * (test.axi_@P@_arlen + 1) - 1) >> 12)) ar_x4k++;
+      if (ar_first < 0) ar_first = cyc;
+    end
+    if (test.axi_@P@_rvalid && test.axi_@P@_rready) begin r_n++; r_last = cyc; end
+    rd_out = rd_out + (ar ? 1 : 0) - (rl ? 1 : 0);
+    if (rd_out > rd_out_max) rd_out_max = rd_out;
+    if (aw) begin
+      aw_n++; aw_beats += test.axi_@P@_awlen + 1; aw_hist[test.axi_@P@_awlen]++;
+      if ((test.axi_@P@_awaddr >> 12) != ((test.axi_@P@_awaddr + 32 * (test.axi_@P@_awlen + 1) - 1) >> 12)) aw_x4k++;
+    end
+    if (bb) b_n++;
+    if (ta) ta_n++;
+    if (td) td_n++;
+    t_out = t_out + (ta ? 1 : 0) - (td ? 1 : 0);
+    if (t_out > t_out_max) t_out_max = t_out;
+    wr_out = wr_out + (aw ? 1 : 0) - (bb ? 1 : 0);
+    if (wr_out > wr_out_max) wr_out_max = wr_out;
+    if (test.axi_@P@_wvalid && test.axi_@P@_wready) begin
+      w_n++; if (test.axi_@P@_wstrb != '1) w_partial++;
+    end
+  end
+  final begin
+    $display("AXIMON @P@ AR %0d bursts %0d beats; R %0d beats; first AR %0d, last R %0d: %0d cycles", ar_n, ar_beats, r_n, ar_first, r_last, r_last - ar_first + 1);
+    $display("AXIMON @P@ R beats per cycle (first AR to last R) %0.4f", (r_last >= ar_first && ar_first >= 0) ? r_n * 1.0 / (r_last - ar_first + 1) : 0.0);
+    $display("AXIMON @P@ reads outstanding max %0d (AXI bursts); AR across 4 KiB %0d", rd_out_max, ar_x4k);
+    $display("AXIMON @P@ task side: %0d beat addresses, %0d beats taken, most beats outstanding %0d", ta_n, td_n, t_out_max);
+    for (int i = 0; i < 256; i++) if (ar_hist[i]) $display("AXIMON @P@ ARLEN+1 %0d: %0d", i + 1, ar_hist[i]);
+    $display("AXIMON @P@ AW %0d bursts %0d beats; W %0d beats, partial strobes %0d; B %0d; writes outstanding max %0d; AW across 4 KiB %0d", aw_n, aw_beats, w_n, w_partial, b_n, wr_out_max, aw_x4k);
+    for (int i = 0; i < 256; i++) if (aw_hist[i]) $display("AXIMON @P@ AWLEN+1 %0d: %0d", i + 1, aw_hist[i]);
+  end
+endmodule
+bind test axi_mon_@P@ u_axi_mon_@P@ ();

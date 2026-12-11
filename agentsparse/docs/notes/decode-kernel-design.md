@@ -4,8 +4,9 @@ The framework's second end-to-end design is a decode kernel for a small LLM on t
 U280, written by coding agents with this framework's tools. This page gives its
 architecture and the reasons behind each choice. It is not a results page.
 
-**Status.** The kernel runs bit-exact against its emulator on the card at about 295 MHz.
-Its sources are in separate study repositories and are to follow; the framework's
+**Status.** The kernel's card runs equal their references bit for bit on the compared fields, at about 295 MHz.
+Its sources are in [`examples/decode-kernel/`](../../../examples/decode-kernel/README.md),
+a frozen snapshot; the framework's
 [roadmap](../ROADMAP.md) carries the current state.
 
 **What it is not.** The architecture follows published prior work in outline: a streamed
@@ -120,16 +121,18 @@ mode in the same bitstream reads every page.
   summaries and selected pages makes the per-token cost grow with the number of pages and
   the budget rather than with every token of context.
 - **Limits by design.** 4,096 candidate pages of 16 tokens make 65,536 tokens the context
-  limit of this build. The dense mode refuses its very last position, and does so safely
-  (the inferred cause, untested, is a 16-bit tail counter).
+  limit of this build. In dense mode the last position must be at most 65,534 (a frame's
+  tail length is a 16-bit field); the kernel does not check this itself, the host script
+  refuses such a call.
 - **Revision.** Cycle counters showed that attention was bound by the engine's page
   selection, not by memory. The selection was rewritten (two tier boundaries per radix pass,
   8-bit digits); the same pages are read, so the change is bit-neutral.
 
 ## What the evidence covers
 
-The card evidence set covers contexts of 16 to 65,536 tokens at two page budgets, each call
-equal to the emulator on every output. Not covered on the card: budget tables with more
+The card evidence set covers contexts of 16 to 65,535 positions at two page budgets, each call
+equal to its reference on every compared field (each step's token and top two, block
+inputs where probed, the appended K/V; the quantisers' codes were not compared on the card). Not covered on the card: budget tables with more
 tiers than lanes, other budgets and deliberate ties at a selection boundary (unit
 simulation only), and the fault cases (run on earlier bitstreams and in simulation, not on
 this one). Accuracy figures for the model come from GPU emulators of the same integer

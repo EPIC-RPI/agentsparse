@@ -1,0 +1,198 @@
+# decode-kernel: the image layout as data (contract.md section 3; a project note).
+#
+# DRAFT (R0, 2026-11-26), not approved. Written against the layout language
+# of a project note, which is designed and not built: no reader
+# of this file exists. Its primitives are a project note's (cast, pad, split, merge, transpose,
+# tile, interleave, word_order, align) plus one proposed primitive, `stripe` (framework
+# gap G4 of a project note): a tensor's rows dealt over the instances of a region. Symbols are
+# the names of contract.md section 4 (model/config.py once R1 writes it); `k` is the
+# instance index of a region with `instances`. Every region's bytes are segments or
+# declared padding; the packer validates no overlap, no hole, unpack(pack(x)) == x.
+#
+# Logical tensors (the export's .npz, contract.md section 3.1), per layer l:
+#   w_qkv[l]  int4 [QKV_ROWS, D_MODEL]  rows grouped per KV head j: q of heads G_Q*j ..
+#             G_Q*j + G_Q - 1 (G_Q * HEAD_DIM rows), then k of j, then v of j (HEAD_DIM each)
+#   m_qkv[l]  uint16 [QKV_ROWS, D_MODEL / GROUP]   group mantissas
+#   e_qkv[l]  int8 [QKV_ROWS]                       row exponents
+#   w_o[l], m_o[l], e_o[l]       [D_MODEL, N_HEADS * HEAD_DIM]
+#   w_gu[l], m_gu[l], e_gu[l]    [2 * D_FF, D_MODEL]   row 2i = gate i, row 2i + 1 = up i
+#   w_down[l], m_down[l], e_down[l]  [D_MODEL, D_FF]
+#   w_head_hi, w_head_lo  int4 / uint4 [VOCAB, D_MODEL]  (w = 16 hi + lo); m_head uint16
+#             [VOCAB]; e_head int8 [VOCAB]
+#   emb int8 [VOCAB, D_MODEL]; m_emb uint16 [VOCAB]; e_emb int8 [VOCAB]
+#   gain f32 [2 L + 1, D_MODEL]  rows 2l (attention norm), 2l + 1 (MLP norm), 2L (final)
+#   rope f32 [n_steps, HEAD_DIM]  per step: cos[0 .. HEAD_DIM/2 - 1], sin[0 .. HEAD_DIM/2 - 1]
+#   kv_desc uint8 [L, N_KV, 64]   descriptor templates (spa_frame.pack_frame layout, first decode row)
+#   sigma f32 [L, N_KV]; inv_sigma f32 [L, N_KV]; s_k f32 [L, N_KV, HEAD_DIM]; inv_s_k (same)
+#   forced int32 [n_steps]
+#   kv_image[l, j]  bytes, spa_frame.write_kv_image of KV head j, layer l (prompt state)
+
+[layout]
+format = "draft-1"            # proposal; a project note
+name = "decode-kernel"
+word_order = "little"
+
+# ---------------------------------------------------------------- weights, HBM[0 .. P-1]
+[[region]]
+name = "w_port"
+instances = "P"               # region k is buffer w_k on HBM[k]
+memory = "HBM[k]"
+word_bits = "BEAT_W"          # 256
+# One token reads the region front to back: for l in 0 .. L-1 the four matrices in
+# execution order (qkv, o, gu, down), then the head. Each matrix segment holds the rows
+# r = k, k + P, k + 2P, ... of the matrix padded to a multiple of P (zero rows, header
+# flag pad = 1), each row as ROW_BEATS(d_in) words: header, mantissas, codes.
+order = ["for l in 0..L-1: qkv[l], o[l], gu[l], down[l]", "head"]
+
+[[region.segment]]
+name = "qkv[l]"
+rows = "QKV_ROWS"
+d_in = "D_MODEL"
+steps = [
+  "stripe rows over P: row r -> instance r % P, local row r // P; pad rows to_multiple P (pad rows: codes 0, mantissas 0, header pad = 1)",
+  "per row: 1 word header (contract 3.3: row, e, matrix id, layer, pad, head, m_row, magic)",
+  "per row: interleave ceil(d_in / GROUP * 16 / BEAT_W) words of m[r, g] (uint16, group g at bits 16 (g % 16) of word g // 16, zero padded)",
+  "per row: cast w int4 signed, low nibble first: column c at bits 4 (c % 64) .. 4 (c % 64) + 3 of word c // 64",
+]
+tensors = ["w_qkv[l]", "m_qkv[l]", "e_qkv[l]"]
+
+[[region.segment]]
+name = "o[l]"
+rows = "D_MODEL"
+d_in = "N_HEADS * HEAD_DIM"
+steps = "as qkv[l]"
+tensors = ["w_o[l]", "m_o[l]", "e_o[l]"]
+
+[[region.segment]]
+name = "gu[l]"
+rows = "2 * D_FF"
+d_in = "D_MODEL"
+steps = "as qkv[l]"
+tensors = ["w_gu[l]", "m_gu[l]", "e_gu[l]"]
+
+[[region.segment]]
+name = "down[l]"
+rows = "D_MODEL"
+d_in = "D_FF"
+steps = "as qkv[l]"
+tensors = ["w_down[l]", "m_down[l]", "e_down[l]"]
+
+[[region.segment]]
+name = "head"
+rows = "VOCAB"
+d_in = "D_MODEL"
+steps = [
+  "stripe rows over P as qkv[l]",
+  "per row: 1 word header with head = 1 and m_row = m_head[r] (no mantissa words)",
+  "per row: cast w_head_hi int4 signed, D_MODEL / 64 words (layout as qkv)",
+  "per row: cast w_head_lo uint4, D_MODEL / 64 words (same layout, unsigned nibbles)",
+]
+tensors = ["w_head_hi", "w_head_lo", "m_head", "e_head"]
+
+# ---------------------------------------------------------------- K/V, HBM[P+2 .. P+N_KV+1]
+[[region]]
+name = "kv_port"
+instances = "N_KV"            # region j is buffer kv_j on HBM[P + 2 + j]: KV head j
+memory = "HBM[P + 2 + k]"
+word_bits = "BEAT_W"
+# L images at a fixed stride; inside each image the attention unit's own layout
+# (spa_frame.write_kv_image: regions CENT, HDR, KEY, VAL, POS, each 4 KiB aligned; raw
+# pages of the sink and the tail in POS, the tail growing by one token a decode step).
+[[region.segment]]
+name = "image[l]"
+repeat = "l in 0..L-1"
+base = "l * KV_IMG_STRIDE"    # KV_IMG_STRIDE: a multiple of 4 KiB, not of 16 KiB (bank windows, docs/memplan.md section 3)
+tensor = "kv_image[l, k]"
+steps = [
+  "bytes as written by spa_frame.write_kv_image (FrameParams(t = T, d = HEAD_DIM)), values repr signmag in compressed planes only, raw pages two's complement (contract 3.5, K1), key levels on, sink on",
+  "pad POS to (TAIL_PAGES_CAP) raw pages after the prompt's last tail page: tail capacity for n_steps appended tokens",
+  "pad to KV_IMG_STRIDE",
+]
+guard = "every byte of POS below the prompt's first free tail slot, and every byte of CENT, HDR, KEY, VAL"
+
+# ---------------------------------------------------------------- HBM: the small buffers
+# (2026-11-28: at most 32 HBM masters, contract 2.1 and C9 as revised; dk_pack.hbm_map is the
+# map, dk_pack.small_regions the regions.) Two buffers, one master each, each alone on its
+# channel: sba on HBM[P] (sb_rd: emb, tokin, gains, kvtab, in that order, each at a 4 KiB-
+# aligned base) and sbb on HBM[P + 1] (sb_rw: rope, stat, dump). The regions below are
+# regions of those two buffers.
+[[region]]
+name = "emb"
+memory = "sba (HBM[P]) at base 0"
+word_bits = "BEAT_W"
+[[region.segment]]
+name = "embedding"
+tensors = ["emb", "m_emb", "e_emb"]
+steps = [
+  "per row r: 1 word header (bits 15:0 m_emb[r], bits 23:16 e_emb[r] as int8, rest 0)",
+  "per row r: cast emb int8, D_MODEL / 32 words, column c at bits 8 (c % 32) of word c // 32",
+]
+
+[[region]]
+name = "tokin"
+memory = "sba (HBM[P]), dk_pack.small_regions"
+word_bits = 32
+[[region.segment]]
+name = "forced"
+tensors = ["forced"]
+steps = ["cast int32; token of step s at word s"]
+
+[[region]]
+name = "rope"
+memory = "sbb (HBM[P + 1]) at base 0"
+word_bits = "BEAT_W"
+[[region.segment]]
+name = "rope_rows"
+tensors = ["rope"]
+steps = ["cast fp32; row s (position pos0 + s) at byte s * HEAD_DIM * 4: cos then sin, HEAD_DIM / 2 each"]
+
+[[region]]
+name = "gains"
+memory = "sba (HBM[P]), dk_pack.small_regions"
+word_bits = "BEAT_W"
+[[region.segment]]
+name = "gain_rows"
+tensors = ["gain"]
+steps = ["cast fp32; row i at byte i * D_MODEL * 4"]
+
+[[region]]
+name = "kvtab"
+memory = "sba (HBM[P]), dk_pack.small_regions"
+word_bits = "BEAT_W"
+[[region.segment]]
+name = "kv_entry"
+repeat = "(l, j) in L x N_KV, l major"
+stride = "KVTAB_STRIDE"       # 640 bytes at HEAD_DIM = 64
+tensors = ["kv_desc", "sigma", "inv_sigma", "s_k", "inv_s_k"]
+steps = [
+  "bytes 0..63: kv_desc[l, j] (absolute bases: port tag j in bits 30:28, contract 3.5)",
+  "bytes 64..67 sigma f32, 68..71 inv_sigma f32, 72..95 zero",
+  "bytes 96 .. 96 + 4 HEAD_DIM - 1: s_k f32 by channel; then inv_s_k f32 by channel",
+  "pad to KVTAB_STRIDE",
+]
+
+# ---------------------------------------------------------------- HBM: written by the kernel
+[[region]]
+name = "dump"
+memory = "sbb, after stat"
+word_bits = "BEAT_W"
+direction = "out"
+[[region.segment]]
+name = "step_record"
+repeat = "s in 0..n_steps-1"
+stride = "REC_BYTES(probe)"   # 32, 139,296 or 403,488 bytes at l1b (contract 3.8)
+steps = [
+  "word 0: token u32, token_in u32, top1 f32, id1 u32, top2 f32, id2 u32, step u32, magic u32",
+  "probe >= 1: block_in[s, l] fp32 [D_MODEL] for l = 0 .. L",
+  "probe = 2, per layer l: attn_in_codes u8 [D_MODEL], q_codes i8 [N_KV, G_Q, HEAD_DIM], o_in_codes u8 [N_HEADS * HEAD_DIM], mlp_in_codes u8 [D_MODEL], down_in_codes u8 [D_FF]",
+  "probe = 2: head_in_codes u8 [D_MODEL]",
+]
+
+[[region]]
+name = "stat"
+memory = "sbb, after rope"
+word_bits = 64
+direction = "out"
+[[region.segment]]
+name = "status_block"
+steps = ["4096 bytes of u64 words, contract 3.9"]

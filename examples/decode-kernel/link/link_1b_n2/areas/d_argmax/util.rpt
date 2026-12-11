@@ -1,0 +1,8 @@
+# d_argmax: the five rows link/areas_json.py reads, copied verbatim from the out-of-context
+# synthesis report of the N2 link's area input (ooc_n1/d_argmax/util.rpt; Vivado v.2023.2.2, synthesized Sun Nov 29 17:12:01 2026).
+# Regenerate: link/ooc_tasks.tcl on the TAPA work directory (see link/RELINK.md).
+| CLB LUTs*               | 4191 |     0 |          0 |   1303680 |  0.32 |
+| CLB Registers           | 3819 |     0 |          0 |   2607360 |  0.15 |
+| Block RAM Tile |    0 |     0 |          0 |      2016 |  0.00 |
+| URAM           |    0 |     0 |          0 |       960 |  0.00 |
+| DSPs      |    0 |     0 |          0 |      9024 |  0.00 |

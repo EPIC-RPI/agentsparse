@@ -1,0 +1,25 @@
+[
+ {
+  "unit": "attn_k",
+  "params": {"G": 4},
+  "frames": 6,
+  "n_pages": 12,
+  "tail": 20,
+  "seed": 1,
+  "with_baseline": true,
+  "per_frame": true
+ },
+ {
+  "unit": "attn_k",
+  "params": {"G": 2},
+  "frames": 6,
+  "n_pages": 9,
+  "tail": 37,
+  "seed": 2,
+  "levels": false,
+  "repr": "twos",
+  "sink": false,
+  "with_baseline": true,
+  "per_frame": true
+ }
+]

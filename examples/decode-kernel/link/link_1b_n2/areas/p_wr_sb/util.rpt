@@ -1,0 +1,8 @@
+# p_wr_sb: the five rows link/areas_json.py reads, copied verbatim from the out-of-context
+# synthesis report of the N2 link's area input (ooc_l1b/p_wr_sb/util.rpt; Vivado v.2023.2.2, synthesized Sat Nov 28 13:52:13 2026).
+# Regenerate: link/ooc_tasks.tcl on the TAPA work directory (see link/RELINK.md).
+| CLB LUTs*               | 1142 |     0 |          0 |   1303680 |  0.09 |
+| CLB Registers           |  984 |     0 |          0 |   2607360 |  0.04 |
+| Block RAM Tile    |  7.5 |     0 |          0 |      2016 |  0.37 |
+| URAM              |    0 |     0 |          0 |       960 |  0.00 |
+| DSPs           |    2 |     0 |          0 |      9024 |  0.02 |

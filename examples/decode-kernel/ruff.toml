@@ -1,0 +1,9 @@
+line-length = 100
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+# model/config.py ends with the two closing lines of the study contract (study.md): an
+# import below PARAMS and derive(), so it is exempt from "import not at top" (E402).
+[lint.per-file-ignores]
+"model/config.py" = ["E402"]

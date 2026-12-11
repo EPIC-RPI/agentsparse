@@ -1,0 +1,15 @@
+# Waivers of `asp lint --hls-build` on tapa/compile.sh's work directory. Both are the
+# one-task graph's forwarders (tapa/qkv_top.cpp), which the kernel's graph does not have:
+# each moves the two elements of one stream array to the top's single streams, so its
+# write and its read in one state are two different heads' (or engines') words, never a
+# request and its answer.
+
+[[waiver]]
+rule   = "HS2b"
+module = "QkvFwdAck"
+reason = "forwarder of the one-task graph only: out_0 (head 0's ack to d_qkv) and i1_s (head 1's ack from the top) are two independent heads' streams, not a request and its answer"
+
+[[waiver]]
+rule   = "HS2b"
+module = "QkvFwdOut"
+reason = "forwarder of the one-task graph only: o0_s and in_1 are two independent heads' (engines') streams of d_qkv's output arrays, not a request and its answer"

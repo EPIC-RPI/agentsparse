@@ -1,0 +1,8 @@
+# kv_app: the five rows link/areas_json.py reads, copied verbatim from the out-of-context
+# synthesis report of the N2 link's area input (ooc_l1b/kv_app/util.rpt; Vivado v.2023.2.2, synthesized Sat Nov 28 13:51:24 2026).
+# Regenerate: link/ooc_tasks.tcl on the TAPA work directory (see link/RELINK.md).
+| CLB LUTs*                  | 1647 |     0 |          0 |   1303680 |  0.13 |
+| CLB Registers              | 1554 |     0 |          0 |   2607360 |  0.06 |
+| Block RAM Tile    |  7.5 |     0 |          0 |      2016 |  0.37 |
+| URAM              |    0 |     0 |          0 |       960 |  0.00 |
+| DSPs      |    0 |     0 |          0 |      9024 |  0.00 |

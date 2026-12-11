@@ -1,0 +1,283 @@
+# The one description of this study (contract docs/contracts/study.md in the agentsparse
+# package). `asp new` fills [study] and [harness]; edit the rest by hand.
+
+[study]
+name       = "dk-seq"
+visibility = "open"            # or "private"
+flavor     = "hls"             # or "rtl"
+top        = "dk_seq"
+package    = "0.2.0.dev0"      # package version the study was last run against
+# framework     = "<commit>"   # optional: pins the records to one framework commit
+# framework_pin = "warn"       # with framework: keep records off the pin, marked
+
+[target]
+clk_mhz = 300
+part    = "site"               # FPGA part from the site config, or an explicit part
+asic    = "asap7"              # or "none"
+
+[harness]
+name     = "none"              # "memory-path", "stream", "operator", "mem-ctrl", "replay", "none"
+baseline = "none"              # baseline unit in that harness
+
+[style]
+max_module_statements = 120    # S10 ceiling in statements (hardware-style 1.4; 200 structural)
+waivers = [
+  { file = "hw/hls/dk_seq_loop.h", rule = ["H2"], reason = "the stages are templates over their stream types (one core for the Vitis top and the TAPA task of the kernel program, sim/tapa/dk_kernel.cpp); lint reads a stage's `template <...>` head as part of its return type, asks for a `return` port a void stage does not have and does not see a template parameter as a stream (a framework limitation noted by the study); the header passed H2 before the change" },
+]
+
+# [seam]                       # optional; absent means standalone. Only for a unit that
+# manifest = "model/arch.json" # must fit a slot of an existing design (kernel-slot).
+# slot     = "cu"
+
+[build]                        # build outputs off the root disk
+dir = "build"
+# (was: optional: where build outputs go)
+# dir = "/data/$USER/builds/my-study"   # ~ and $VAR expanded; or set ASP_BUILD_DIR
+# A host whose site.json sets build_root needs no [build] dir: each study builds under it.
+
+# [baseline]                   # optional: the baseline is a point of this same unit
+# params = {DENSE = 1}         # the values that make it the baseline
+
+# [prove]                      # optional: asp prove budgets (a file's `// prove:` line wins)
+# timeout = 300                # seconds per task; also depth, cover_depth, engine, jobs
+# depth   = 20
+
+# [dossier]                    # optional: what the dossier's trade-off table shows
+# axes = ["N"]                 # its row parameters
+
+# The package's docs/contracts/study.md lists every section and key.
+
+# Planted faults the checks must catch (model/config.py DEFECT; hw/hls/dk_seq_loop.h).
+[[negative_control]]
+variant = "defect-last-refusal"
+why     = "the last refusal of a phase kept instead of the first written: the two-refusal case must fail"
+params  = { DEFECT = 1 }
+
+[[negative_control]]
+variant = "defect-no-feedback"
+why     = "the argmax never fed back to EMBED: every free-running case with more than one step must fail"
+params  = { DEFECT = 2 }
+
+[[negative_control]]
+variant = "defect-stop-rule"
+why     = "the contract's literal rule, no phase after a refusal: every planted-status case must fail (on the card the engines would hang)"
+params  = { DEFECT = 3 }
+
+# The kernel study's files this study runs, vendored whole under kernel/ (each 'copy')
+# from its commit c9c7eee (git archive; never its working tree). Re-pinned when its HEAD moves (c9c7eee, then
+# da113ec, the online Hadamard A2; ba7f0fa, the same files; 455e468, dk_graph.py, the
+# executable frame-count model of the error path; 227ac84, the contract text of it;
+# afca140, the error path final, t_rd in beats, END counters five and three, and
+# DkEmulatorUnit with system_toyD_unit.toml, the reference for the real attention unit;
+# edc092d, the packer's K/V port buffers, kv_bytes and kv_desc templates, the first-issued
+# record rule, lin4's one END token).
+[[depends]]
+name   = "kernel"
+path   = "../decode-kernel"
+commit = "d17c0b602d322b7257f682d293934cbfcb46015c"
+files  = [
+  { path = "model/dk_emu.py", sha256 = "f8e707b449eda7d6b6f9e7fcbbc16a6e264fff3f75b3786c1b2f3a8432691526", copy = "kernel/model/dk_emu.py" },
+  { path = "model/dk_fp.py", sha256 = "5577697dcadf14747efb2920ed09b140dbf84f4824ff733db43ad770684e1ee2", copy = "kernel/model/dk_fp.py" },
+  { path = "model/dk_config.py", sha256 = "7f1db1132e3606219194b63e085fb1eb28d7e729da5bd11d8412f94a3c949d6b", copy = "kernel/model/dk_config.py" },
+  { path = "model/dk_run.py", sha256 = "4ef0f3ca649218385ae4d93639f2bc4d15f2b18f21a6f914f5e99f82d3a4bd98", copy = "kernel/model/dk_run.py" },
+  { path = "model/dk_pack.py", sha256 = "1219a6be6d658c295772033ba72476b22c5540e25a90a1f8bf9b462244d85ff3", copy = "kernel/model/dk_pack.py" },
+  { path = "model/dk_kv.py", sha256 = "b240333b0ae07148403dc3fddbaec4a0111c1e50a3fa1c0d05760f10a323aade", copy = "kernel/model/dk_kv.py" },
+  { path = "model/dk_standin.py", sha256 = "3ebb5765da7a539f8f16869d14a240db740777acbecb6b5d92c1eb283c4b686f", copy = "kernel/model/dk_standin.py" },
+  { path = "model/dk_graph.py", sha256 = "8aafc9237632e52bc0c4a9a729f3229c482dacf49e721ce5432a65cdb8fe2fcf", copy = "kernel/model/dk_graph.py" },
+  { path = "system.toml", sha256 = "9519b0becfc2a2f6dd47538d36c10ea39f6ef45abb3ae1327997289ca81989b4", copy = "kernel/system.toml" },
+  { path = "system_toyB.toml", sha256 = "8b8ebbf0fbba1e7a85bdfc517c2ca5a8070b363daba3016067a60fc4b66de65d", copy = "kernel/system_toyB.toml" },
+  { path = "system_toyB_a4.toml", sha256 = "62a75a3dc1fc88353a77a81712f5ba2d58f984b87728f9fdcb2f3f37b0b480c1", copy = "kernel/system_toyB_a4.toml" },
+  { path = "system_toyD.toml", sha256 = "ba14772c35c33e6b2ee98faf5744a9aa7c127da328894c6096b6488aad1c1eee", copy = "kernel/system_toyD.toml" },
+  { path = "system_toyD_unit.toml", sha256 = "937ac3e32bab3a49001dad6ea0796b7240495e640b2b7fcd0377767ec917acb7", copy = "kernel/system_toyD_unit.toml" },
+  { path = "hw/layout/dk.layout.toml", sha256 = "0890ff40e7f1d7c1cd0cbc2128fd2433f2f7fd095d66fc9121e0d156423cfdcd", copy = "kernel/hw/layout/dk.layout.toml" },
+  { path = "system_toyD_sparse.toml", sha256 = "27b8faee7c639cecb3ef269f06703de340b11f37c8dc3c74083953ef62efe45d", copy = "kernel/system_toyD_sparse.toml" },
+  { path = "system_toyB_edge.toml", sha256 = "410cadd3b5f410612864b3445e9ad38f58926d6eb410d8a8b03c0e019f198ff8", copy = "kernel/system_toyB_edge.toml" },
+  { path = "system_toyD_unit_edge.toml", sha256 = "11e1c07f85012444a89378ecc547cca602384b09fa53196b5a77fd03b82701e2", copy = "kernel/system_toyD_unit_edge.toml" },
+]
+
+# The element tasks of dk-elem, vendored whole (git archive of 811aa31: template cores, tapa/ wrappers, final error rules
+# with the stub mark) for the
+# software-simulated kernel (sim/): read-only, compiled unchanged.
+[[depends]]
+name   = "elem"
+path   = "../dk-elem"
+commit = "5ad792e5f7f85f13f8d2acd3d7d1e3dd34403489"
+files  = [
+  { path = "hw/hls/d_argmax.h", sha256 = "8056e32ff9866cc3e2a0771eb529e0847c0ff6ef45cfdd93a25331512efc63ab", copy = "sim/vendor/dk-elem/hw/hls/d_argmax.h" },
+  { path = "hw/hls/d_had.h", sha256 = "436a81751d2eb792b4bb2c1ad9b6694871a85962f95f396ddba32db4c3d674fd", copy = "sim/vendor/dk-elem/hw/hls/d_had.h" },
+  { path = "hw/hls/dk_elem.h", sha256 = "88014b2abb1c6ae57ea6406c2855af15a791a2b0a9ff97700b982a929e5aa97e", copy = "sim/vendor/dk-elem/hw/hls/dk_elem.h" },
+  { path = "hw/hls/dk_fp.h", sha256 = "b590294a953e2096024246c2ab37190e58c91e36994a7950516b35a88e4369f3", copy = "sim/vendor/dk-elem/hw/hls/dk_fp.h" },
+  { path = "hw/hls/dk_own.h", sha256 = "f4741208a1a1bcf78465ed91e7b9e4109c6a561bdb953740892c93689c696e35", copy = "sim/vendor/dk-elem/hw/hls/dk_own.h" },
+  { path = "hw/hls/dk_words.h", sha256 = "1042a4146af7800041bf6d1c2d9205009c39374b7ca411f144b233cf6aad24d1", copy = "sim/vendor/dk-elem/hw/hls/dk_words.h" },
+  { path = "hw/hls/d_norm.h", sha256 = "179529da6ccf849703c1f0c64876425f48896bb07c74d5c839a80b901533764e", copy = "sim/vendor/dk-elem/hw/hls/d_norm.h" },
+  { path = "hw/hls/d_quant.h", sha256 = "13227dcadb103d1a67954f4de76e4c2d3f1d2dfd910ea176cb72e832c31b46a9", copy = "sim/vendor/dk-elem/hw/hls/d_quant.h" },
+  { path = "hw/hls/d_rope.h", sha256 = "eb95c94c6341676d6a797f5b146d70096133f1134f126db662f6aa17e6fe7690", copy = "sim/vendor/dk-elem/hw/hls/d_rope.h" },
+  { path = "hw/hls/d_rscale.h", sha256 = "49a3755f255236e2ab0ba334d2ad7e4593b79f343a56341e10d11adb77919779", copy = "sim/vendor/dk-elem/hw/hls/d_rscale.h" },
+  { path = "hw/hls/d_state.h", sha256 = "780768d3e2bab2f9099712c64ec740bc0ce0c3d6432b00f9413d5988e6fc6ffc", copy = "sim/vendor/dk-elem/hw/hls/d_state.h" },
+  { path = "hw/hls/d_swiglu.h", sha256 = "0d4a3c5d7e3a0460d65084ca491ee0d858cdea4f79f2d720dafe030757e99ae2", copy = "sim/vendor/dk-elem/hw/hls/d_swiglu.h" },
+  { path = "hw/hls/gen/had_table.h", sha256 = "bdc2c091d170f4a7d0cf30c658017f5da860599804d3b77ad1522bdeec224975", copy = "sim/vendor/dk-elem/hw/hls/gen/had_table.h" },
+  { path = "hw/hls/gen/sig_table.h", sha256 = "21a85b484fd0beab0bdd47d7f6af5d35a88836b9d4df0c732838fadb37d6d37c", copy = "sim/vendor/dk-elem/hw/hls/gen/sig_table.h" },
+  { path = "tapa/dk_elem_tasks.h", sha256 = "830f977eba823fb051ec1f99614f96dbff5c58ef9c99545c2f8f04c58c8c69b3", copy = "sim/vendor/dk-elem/tapa/dk_elem_tasks.h" },
+  { path = "tapa/README.md", sha256 = "048ac5ee42f3ba677dee5e8d6f1406ca96ca2c60046db9a45c32f751ee5f1449", copy = "sim/vendor/dk-elem/tapa/README.md" },
+  { path = "hw/hls/d_hadq.h", sha256 = "92614dd46458e0957e61efe51a19d4b03ecad31ca8b9be7ac2b0207dd497cd63", copy = "sim/vendor/dk-elem/hw/hls/d_hadq.h" },
+  { path = "hw/hls/d_hadq_io.h", sha256 = "b0c19fe4d85a20e131be637a265e55c4c27a8f3bc5787ed0a34a0570bdc1deba", copy = "sim/vendor/dk-elem/hw/hls/d_hadq_io.h" },
+]
+
+[[depends]]
+name   = "mem"
+path   = "../dk-mem"
+commit = "808d739e89ba4ae55c89a126d7a27b8a304728f3"
+files  = [
+  { path = "hw/hls/attn_rmux.h", sha256 = "21fa3484854558d04b98c84ed7b30edab090629ab018f90e3f464256b47d740d", copy = "sim/vendor/dk-mem/hw/hls/attn_rmux.h" },
+  { path = "hw/hls/e_rd.h", sha256 = "5d57f7ca74b530cd11efdc910ab93810b9a0804b75fee99294ea68cc3ff4cd81", copy = "sim/vendor/dk-mem/hw/hls/e_rd.h" },
+  { path = "hw/hls/kv_app.h", sha256 = "3e250516cda461aa99a611faa4dd983e48043882c5ca00e0460181122c689741", copy = "sim/vendor/dk-mem/hw/hls/kv_app.h" },
+  { path = "hw/hls/kv_mem.h", sha256 = "a4c8872ab03af937f4bb28dc15d7c83e2752b53db30d10009c5e2417dfb365e6", copy = "sim/vendor/dk-mem/hw/hls/kv_mem.h" },
+  { path = "hw/hls/mem_words.h", sha256 = "dacf7b87938a544a4aabff4b4497ad143c39bfc4d0767c3b440099385d81ba99", copy = "sim/vendor/dk-mem/hw/hls/mem_words.h" },
+  { path = "hw/hls/p_wr.h", sha256 = "23e9a5247021d9e4390424fb36aff78be8d461893617acc43caf314df63ec2fa", copy = "sim/vendor/dk-mem/hw/hls/p_wr.h" },
+  { path = "hw/hls/row_rd.h", sha256 = "5c05b37f6c337f2457ddd9e91cff55d4f1067a1f263e56d35270b73ad62bc20c", copy = "sim/vendor/dk-mem/hw/hls/row_rd.h" },
+  { path = "hw/hls/t_rd.h", sha256 = "605bbfde21eff8a12e6cf29c11897fad9f0cb4c26a2ec637e562ad9c87d839a7", copy = "sim/vendor/dk-mem/hw/hls/t_rd.h" },
+  { path = "hw/hls/w_rd.h", sha256 = "c42cb70674620b9ebeff361a8b81d12f630f039b9ac8cde81cda148fa7c11077", copy = "sim/vendor/dk-mem/hw/hls/w_rd.h" },
+  { path = "tapa/dk_mem_tasks.h", sha256 = "0381b2bc081799f1e99aed4af1ab5b4e874613f90ce306dd478b92ddcb7c8007", copy = "sim/vendor/dk-mem/tapa/dk_mem_tasks.h" },
+  { path = "tapa/README.md", sha256 = "50faf89a03bb036af08d1c66d07e1b3295dbdd73dc58b94cd3662404485f9dbb", copy = "sim/vendor/dk-mem/tapa/README.md" },
+  { path = "hw/hls/sb_client.h", sha256 = "cf76c3c865b18f9ed430fa50d4659166d16b150d971e958769f90bd038a7f04b", copy = "sim/vendor/dk-mem/hw/hls/sb_client.h" },
+  { path = "hw/hls/sb_mux.h", sha256 = "e54964936007bbfb242b9e9b30a303ceed938595e503493e63420c3871b14652", copy = "sim/vendor/dk-mem/hw/hls/sb_mux.h" },
+]
+
+[[depends]]
+name   = "lin4"
+path   = "../lin4"
+commit = "e6bb183f40527e1640291bffe02ca7ecc24567b1"
+files  = [
+  { path = "hw/rtl/gen/params.svh", sha256 = "3f9b54a28ad64c0e6e233b5cb9a5b5c0c67d9251840e660d7408ed3fef1461fe" },
+  { path = "hw/rtl/gen/st_params.svh", sha256 = "af11aeeaf9eb947a651dc990894bed8466caeece5f73c8a742df09b94d73ec40" },
+  { path = "hw/rtl/l4_acc.sv", sha256 = "d7798231c48c0ca8ca4d1769f00eccb4f928af0bb84c8131eb6e96eed8017c4a" },
+  { path = "hw/rtl/l4_calls.sv", sha256 = "33baa3c4cf14acce0c8fbbb91964391767f63bb7e223b80036a69053985ae68c" },
+  { path = "hw/rtl/l4_cmd.sv", sha256 = "6f508e858d5e97a0f5768d152b8b55314f89a858695e91a11aa2d5ce2771bb21" },
+  { path = "hw/rtl/l4_cmerge.sv", sha256 = "1b780b401b317700287445b5e17974ce661106fd3ba474c21860ce9832159b2d" },
+  { path = "hw/rtl/l4_coll.sv", sha256 = "e0c39fb08bc0a852955fe3efb19acb5e22142138ed606a52585c11a63cf679fc" },
+  { path = "hw/rtl/l4_cout.sv", sha256 = "53f10bff5c8bd93e8bf8b63050f455bf244565814ff99a843bf4063bfb2c55f4" },
+  { path = "hw/rtl/l4_credit.sv", sha256 = "ec6284bdd7fe49009541653b61f0ffc62c5a7eb7043412c5820a9582269ce962" },
+  { path = "hw/rtl/l4_delay.sv", sha256 = "fea4f1c97136f1091d970ac282f4f62fea4e8be51cda31fd20b97ec15412467c" },
+  { path = "hw/rtl/l4_demux.sv", sha256 = "80074104580c81d6dd06beab588c320752ae2dd502d2c89f7ddd03133d9b7a06" },
+  { path = "hw/rtl/l4_emit.sv", sha256 = "a7dd2866c9b7648ca2cdee1702e93312ed0a9176720cacd2139574337d6b1496" },
+  { path = "hw/rtl/l4_eng.sv", sha256 = "df05a41ccebc1cdf15443ebfca8bed5f3e4e8ed059cff8f5dff17bcba6336b2e" },
+  { path = "hw/rtl/l4_gscale.sv", sha256 = "7f7e92b1a2cc2d5dcf12aa9a82b85f2f0d845011218631cc076fc19e0a889f0d" },
+  { path = "hw/rtl/l4_hcheck.sv", sha256 = "4d110db24da0b1e521c970e957993838109531a28a058b8811d00f8336118871" },
+  { path = "hw/rtl/l4_lane.sv", sha256 = "b96e02022c11ae76827bd195daa7417ce678f4655f67e96dfaf81656a6a5a61c" },
+  { path = "hw/rtl/l4_lin.sv", sha256 = "4a2b0b25d6af88f53f8c8efcaa84b136989290ae0813deed9b5b6b8821545925" },
+  { path = "hw/rtl/l4_mpick.sv", sha256 = "d72516cada457d02dbced61a148ae848c9b47398fb34942d34c56cc3d9cce395" },
+  { path = "hw/rtl/l4_rowctl.sv", sha256 = "b98eed241e601f22da72893ed2b5fc58fabc3f7bfa9557e08ba1ebfa5278fc09" },
+  { path = "hw/rtl/l4_rslice.sv", sha256 = "e2b082670afad405e124546be2b8b6b7e37080c6cc3dc99552ea895f06480310" },
+  { path = "hw/rtl/l4_runctl.sv", sha256 = "0156cce122fc9e5787e11984ddd329b0d55f4899729dc2cea9851b7015dc64eb" },
+  { path = "hw/rtl/l4_slice.sv", sha256 = "5b33f101fce222cac2f2bde581a84759ee8155bd7a60b043da00a9078381a4bc" },
+  { path = "hw/rtl/l4_split.sv", sha256 = "7ecaa852fab7585870fe8fffdd9c4d365c57fcc7001ff75188483ddaf592cb64" },
+  { path = "hw/rtl/l4_tdec.sv", sha256 = "d5ba6fad0fa186fef38d01e307a2acc6dbf39d4dc0aeea4351b9050e22147e34" },
+  { path = "hw/rtl/l4_tfork.sv", sha256 = "7bac0648d2590689f4d2f9b8353c448c53a356a76a967f409a33e453ed6fce4a" },
+  { path = "hw/rtl/l4_tlane.sv", sha256 = "77b54daee3309d611a59da2c9660702d56c837a3784b3a46c1e3ae2abaf277a9" },
+  { path = "hw/rtl/l4_unit.sv", sha256 = "dd142d0d9c89352c6bd753caeca827a379cb765c24635c3756f3bc208a62b035" },
+  { path = "hw/rtl/l4_wdrain.sv", sha256 = "9d8b21c75cc2d7bc549fc8594d901a7333f753448a6541f559f6b1c70ab15c64" },
+  { path = "hw/rtl/l4_xchk.sv", sha256 = "5a2258a852d4efd0275ddcccf9b3c99d5d5280284d7ed0aa0d630fc7bcfb86e3" },
+  { path = "hw/rtl/l4_xgate.sv", sha256 = "13bb2592bc8d513735b0ddfbfc671a759028086cc3436259f6526568c67b7839" },
+  { path = "hw/rtl/l4_xload.sv", sha256 = "a3577aa0dfbeb389bfe2800f44c6c8a6999388f3ea1d2f38d824cd35335635a1" },
+  { path = "model/config.py", sha256 = "84badb5483dbb4c6ddd1a64ab854480dca3691cc317bf97d2cf51ffdbe74aafa" },
+]
+
+# The attention unit attn_k of dk-attn (2ddc49d), not vendored: sim/tapa/run.sh exports it
+# (asp export cmodel --wrap tapa, task attn_task) into the build directory; in the study it refused
+# an export whose study_commit was not this pin (this snapshot holds the pin's files in hw/attn/).
+[[depends]]
+name   = "attn"
+path   = "../dk-attn"
+commit = "2ddc49dae819ba49752d33ba2531a2f38b5310cf"
+files  = [
+  { path = "hw/rtl/ak_fill.sv", sha256 = "5ebc5aa7125e36a29e02f1ed94152e26f2f4e41db712172ac9973cabebc515c6" },
+  { path = "hw/rtl/ak_gtap.sv", sha256 = "05cf924180fd05ad0b7d8f7d92a96abd7b4b43e97995ff735549702ae7f48ca5" },
+  { path = "hw/rtl/spa_cent.sv", sha256 = "d1bb25f758bd4fecd2e8bed41ef93528966f8c906faeef59a7d39fb1ea9da85e" },
+  { path = "hw/rtl/spa_cfetch.sv", sha256 = "4cee5168d500d16948c638dae59e5f67a0abcda3e66f7f7ab70b93f75b684cde" },
+  { path = "hw/rtl/spa_deq.sv", sha256 = "0e55b86250887eb710679beaf05a198c35813949ebf6b1e7528c17a1b7f3bf5b" },
+  { path = "hw/rtl/spa_rl.sv", sha256 = "936c19c710e033ba92c412eb7edeb3e8ef824009d6f378f649edb120cb5f1694" },
+  { path = "hw/rtl/spa_dot.sv", sha256 = "a63140704083c650ad738a65abf0bfa1656d32f7c9553d96724669efb635eb40" },
+  { path = "hw/rtl/spa_frames.sv", sha256 = "42bc1626c73ce748597f6c41546cadb2c4670eec0a40da02d74f4dd266b56ed3" },
+  { path = "hw/rtl/spa_check.sv", sha256 = "f8e3e0f8441ef118dbcf2ad11e9e18dbfd3e4f19427c5b3c8b8aea2972d960e6" },
+  { path = "hw/rtl/spa_front.sv", sha256 = "96e5f7fcebbaebcb6b66c74113bb1e0aa4318018785f97f44d73cd57349da27a" },
+  { path = "hw/rtl/spa_out.sv", sha256 = "d459311755a83190496dbb6074188373b72d23c63561f7e81ce5061b1753e77a" },
+  { path = "hw/rtl/spa_pfetch.sv", sha256 = "409e411c89c87b17696c676e7e355dd1d8457fae510b7efc5c4b72885a32ed69" },
+  { path = "hw/rtl/spa_planes.sv", sha256 = "c5ca26326215a133934492459a3a2f403632cc7dd9f9d9bb54e107660918df07" },
+  { path = "hw/rtl/spa_psplit.sv", sha256 = "052f7345ee230e19ea9a153b9173a0846caf8ba01e671c270903eeb9e0ab4b08" },
+  { path = "hw/rtl/spa_qbuf.sv", sha256 = "174f7e9e1784c1e06dce92d619a3b33f8221b09ca6611e1d709b08463943ebe2" },
+  { path = "hw/rtl/spa_rank.sv", sha256 = "8c9271e5e9f55c3ce81bd32d2ef4d1014ee0c76cb13b56348f78a3896390c85d" },
+  { path = "hw/rtl/spa_route.sv", sha256 = "e784ee10c6d5bde4a6da71206dcab15c44e8ddd634519ef00f440ffd83cef358" },
+  { path = "hw/rtl/spa_sched.sv", sha256 = "6e49c499332e118562d680bb482778ba7734fad4ac789adcfbdb4ab51f383595" },
+  { path = "hw/rtl/spa_select.sv", sha256 = "898ead47d5452eedc3fef85763ca762ff8cf6d65889b2e7cfb3478613fef415e" },
+  { path = "hw/rtl/spa_bounds.sv", sha256 = "2d76c1a8148c805aad16f4b0dc3f34755687c3a6f013e0b15b0fa854ce509183" },
+  { path = "hw/rtl/spa_scores.sv", sha256 = "ded406bedd206bd9bb1a2450587dc3cf2d9b9b7b178f8295c6556ad0c1340648" },
+  { path = "hw/rtl/spa_smax_ref.sv", sha256 = "ba5730beefd2c82d2b349b16b785576c5c10456df0cff93891597947058083c8" },
+  { path = "hw/rtl/spa_exp_rom.sv", sha256 = "22931c07bbd1c5aed8d3e854c485b8ae17fb13edf52709e526edc7e3c0a63d03" },
+  { path = "hw/rtl/spa_smax_wpipe.sv", sha256 = "dba8287a7a4c1ef46d6a954cdad2b2262da67dc5f5fe9aaeddd861ac54f7255c" },
+  { path = "hw/rtl/spa_smax_ybuf.sv", sha256 = "737a5a4a9dec79f2349f1d7293005680787864cecfbd81175ae28942ca34b53b" },
+  { path = "hw/rtl/spa_smax.sv", sha256 = "6ee3c6b3c936a7ccc78890b91d68dea609fc1e3abb436f31bff42017e6a81319" },
+  { path = "hw/rtl/spa_vmul.sv", sha256 = "283f43cfcad929367969ec99c1b4c9d029bb9197c1c8ee1e51795a4852d38935" },
+  { path = "hw/rtl/spa_vrf.sv", sha256 = "c5db02ced87c87544e52362c02df69d836de13fe821795a7b6e3d217d5300111" },
+  { path = "hw/rtl/spa_vseq.sv", sha256 = "2969461549d8ac656b0a15c7c51e68cf59fe4f3a6d01145e6acc6f844567bd1e" },
+  { path = "hw/rtl/spa_vacc.sv", sha256 = "c0af7989eaacee263b099212e8787238db4b478f24b63515a054f93cba54acfc" },
+  { path = "hw/rtl/op_spa.sv", sha256 = "6cdfb3cc6f53d8ca3f875bd752716ee90dd8d6f59546b7838fb1c88057ff3a8f" },
+  { path = "hw/rtl/attn_k.sv", sha256 = "b41ec131fe705c1c1aa6ad78736b51e4e26516e94c969ade7d86d62957e4547f" },
+  { path = "hw/rtl/gen/exp_rom.svh", sha256 = "fdca11a197d71675f66f818b6762db3d07352e3be4889fc40c88d7f3ac0102dc" },
+  { path = "hw/rtl/gen/mp_params.svh", sha256 = "b3e3efc38d7de66a236957d40d4b62a5842489c64b9307bd30496b3fe17e4fec" },
+  { path = "hw/rtl/gen/op_params.svh", sha256 = "6412e6f8b9c9878ab5682be0bf2db05ff57e890e7934f7f700dd9e6252e007d9" },
+  { path = "hw/rtl/gen/params.svh", sha256 = "2b29cc87b3b528bfcc49f14bf4406ef64661e77024bf4fca25a75a40025219f2" },
+]
+
+# The key/value quantiser d_qkv of dk-qkv, vendored (git archive of 7ae77ad): its
+# own TAPA task, compiled unchanged in sim/tapa/qkv_tasks.cpp.
+[[depends]]
+name   = "qkv"
+path   = "../dk-qkv"
+commit = "cfc807f217deff81e3fda5c4a956375b8c26cbf7"
+files  = [
+  { path = "hw/hls/d_qkv.h", sha256 = "1ef3137a8f786d7da1463a17e49cf71526c9053b483c2c74b3d6b022fbc752e2", copy = "sim/vendor/dk-qkv/hw/hls/d_qkv.h" },
+  { path = "hw/hls/dk_qkv.h", sha256 = "b761d3e621abad98071d1fa14557a21a269fa12ea630e8282e391e5d0e474898", copy = "sim/vendor/dk-qkv/hw/hls/dk_qkv.h" },
+  { path = "hw/hls/dk_words.h", sha256 = "a390b4975b9e74409f22d18a4ed593744e5696c91629b8d7e0952eb1178b2fd7", copy = "sim/vendor/dk-qkv/hw/hls/dk_words.h" },
+  { path = "hw/hls/dk_fp.h", sha256 = "8958f9f25180f26d7233f6c4a151f79e6d181e1ca6803aaffed779a4d85852ca", copy = "sim/vendor/dk-qkv/hw/hls/dk_fp.h" },
+  { path = "hw/hls/dk_own.h", sha256 = "f4741208a1a1bcf78465ed91e7b9e4109c6a561bdb953740892c93689c696e35", copy = "sim/vendor/dk-qkv/hw/hls/dk_own.h" },
+  { path = "hw/hls/gen/params.h", sha256 = "5940ca958f93faeb35dc42ccad5d0d377024f450cbafb8bdd33a437f381de31a", copy = "sim/vendor/dk-qkv/hw/hls/gen/params.h" },
+  { path = "hw/hls/gen/sig_table.h", sha256 = "21a85b484fd0beab0bdd47d7f6af5d35a88836b9d4df0c732838fadb37d6d37c", copy = "sim/vendor/dk-qkv/hw/hls/gen/sig_table.h" },
+  { path = "tapa/dk_qkv_task.h", sha256 = "624e6e3adae1bb2d90c528355400ba861f4d0924c18029b62a28988e9dfc8a0f", copy = "sim/vendor/dk-qkv/tapa/dk_qkv_task.h" },
+  { path = "tapa/README.md", sha256 = "eb21afd1b9bb7b849f877e314ba8e1e3cc05e2125883d9af14b3904a40b9a7b2", copy = "sim/vendor/dk-qkv/tapa/README.md" },
+]
+
+# lin4 again, at the head with its split engine (kernel_tasks.md): the four called tasks
+# of the l1b graph and of toy-Ds. The joined l4_eng of the toys stays at the pin above.
+[[depends]]
+name   = "lin4s"
+path   = "../lin4"
+commit = "7f72cca0f769b50ce4e1b9ded9c5eedfbe91c141"
+files  = [
+  { path = "hw/rtl/l4_acc.sv", sha256 = "d7798231c48c0ca8ca4d1769f00eccb4f928af0bb84c8131eb6e96eed8017c4a" },
+  { path = "hw/rtl/l4_calls.sv", sha256 = "33baa3c4cf14acce0c8fbbb91964391767f63bb7e223b80036a69053985ae68c" },
+  { path = "hw/rtl/l4_cmd.sv", sha256 = "6f508e858d5e97a0f5768d152b8b55314f89a858695e91a11aa2d5ce2771bb21" },
+  { path = "hw/rtl/l4_cmerge.sv", sha256 = "1b780b401b317700287445b5e17974ce661106fd3ba474c21860ce9832159b2d" },
+  { path = "hw/rtl/l4_coll.sv", sha256 = "e0c39fb08bc0a852955fe3efb19acb5e22142138ed606a52585c11a63cf679fc" },
+  { path = "hw/rtl/l4_cout.sv", sha256 = "53f10bff5c8bd93e8bf8b63050f455bf244565814ff99a843bf4063bfb2c55f4" },
+  { path = "hw/rtl/l4_credit.sv", sha256 = "ec6284bdd7fe49009541653b61f0ffc62c5a7eb7043412c5820a9582269ce962" },
+  { path = "hw/rtl/l4_delay.sv", sha256 = "fea4f1c97136f1091d970ac282f4f62fea4e8be51cda31fd20b97ec15412467c" },
+  { path = "hw/rtl/l4_emit.sv", sha256 = "a7dd2866c9b7648ca2cdee1702e93312ed0a9176720cacd2139574337d6b1496" },
+  { path = "hw/rtl/l4_gscale.sv", sha256 = "7f7e92b1a2cc2d5dcf12aa9a82b85f2f0d845011218631cc076fc19e0a889f0d" },
+  { path = "hw/rtl/l4_hcheck.sv", sha256 = "4d110db24da0b1e521c970e957993838109531a28a058b8811d00f8336118871" },
+  { path = "hw/rtl/l4_lane.sv", sha256 = "b96e02022c11ae76827bd195daa7417ce678f4655f67e96dfaf81656a6a5a61c" },
+  { path = "hw/rtl/l4_mpick.sv", sha256 = "d72516cada457d02dbced61a148ae848c9b47398fb34942d34c56cc3d9cce395" },
+  { path = "hw/rtl/l4_owed.sv", sha256 = "16641bdac6880d0d1b4da5049d60eeb8956b9ebfa3eb88f0c820704af1b2f455" },
+  { path = "hw/rtl/l4_rowctl.sv", sha256 = "b98eed241e601f22da72893ed2b5fc58fabc3f7bfa9557e08ba1ebfa5278fc09" },
+  { path = "hw/rtl/l4_rslice.sv", sha256 = "e2b082670afad405e124546be2b8b6b7e37080c6cc3dc99552ea895f06480310" },
+  { path = "hw/rtl/l4_runctl.sv", sha256 = "0156cce122fc9e5787e11984ddd329b0d55f4899729dc2cea9851b7015dc64eb" },
+  { path = "hw/rtl/l4_slice.sv", sha256 = "5b33f101fce222cac2f2bde581a84759ee8155bd7a60b043da00a9078381a4bc" },
+  { path = "hw/rtl/l4_tcoll.sv", sha256 = "7f441dbb80256480ccf65927a7e390c31d570734095537d4d619940f406e8e96" },
+  { path = "hw/rtl/l4_tdec.sv", sha256 = "82dc18998c1c8e9f3a136808ba4901b66bcd8e67055d3c378e08d45fcc7cd36c" },
+  { path = "hw/rtl/l4_tfork.sv", sha256 = "e76b2010e42346b9c7ee684122ead3909d100216e43045558a02363a4cbd8c88" },
+  { path = "hw/rtl/l4_tlane.sv", sha256 = "2e75431d8159e8a3496fe593b1cb831d04aa27b15381517d9c04ed8b700e1b5c" },
+  { path = "hw/rtl/l4_wdrain.sv", sha256 = "9d8b21c75cc2d7bc549fc8594d901a7333f753448a6541f559f6b1c70ab15c64" },
+  { path = "hw/rtl/l4_xchk.sv", sha256 = "5a2258a852d4efd0275ddcccf9b3c99d5d5280284d7ed0aa0d630fc7bcfb86e3" },
+  { path = "hw/rtl/l4_xgate.sv", sha256 = "13bb2592bc8d513735b0ddfbfc671a759028086cc3436259f6526568c67b7839" },
+  { path = "hw/rtl/l4_xload.sv", sha256 = "a3577aa0dfbeb389bfe2800f44c6c8a6999388f3ea1d2f38d824cd35335635a1" },
+  { path = "kernel_tasks.md", sha256 = "36d3efc17dc72025f7d078a3aab526b7b577a311f76275b1f622206bec55d4d6" },
+]

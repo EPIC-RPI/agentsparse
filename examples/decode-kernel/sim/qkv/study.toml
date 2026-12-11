@@ -1,0 +1,106 @@
+# The one description of this study (contract docs/contracts/study.md in the agentsparse
+# package). `asp new` fills [study] and [harness]; edit the rest by hand.
+
+[study]
+name       = "dk-qkv"
+visibility = "open"            # or "private"
+flavor     = "hls"             # or "rtl"
+top        = "d_qkv"
+package    = "0.2.0.dev0"      # package version the study was last run against
+# framework     = "<commit>"   # optional: pins the records to one framework commit
+# framework_pin = "warn"       # with framework: keep records off the pin, marked
+
+[target]
+clk_mhz = 300
+part    = "site"               # FPGA part from the site config, or an explicit part
+asic    = "none"               # the stop tier is synth_fpga (brief)
+
+[harness]
+name     = "none"              # "memory-path", "stream", "operator", "mem-ctrl", "replay", "none"
+baseline = "none"              # baseline unit in that harness
+
+[style]
+max_module_statements = 120    # S10 ceiling in statements (hardware-style 1.4; 200 structural)
+waivers = [
+  { file = "hw/hls/dk_*.h", rule = ["G2", "G4", "H2"], reason = "vendored unchanged from dk-elem at 27dc7b2 ([[depends]] elem): their goldens (model/dk_elem.py, model/dkv_fp.py), tests and walkthrough sections are that study's, where they pass" },
+  { file = "hw/hls/d_qkv.h", rule = ["H2"], reason = "the stages are templates over their stream types (one core for the Vitis top and the TAPA task, as dk-elem): lint reads a template's stream parameter as no valid/ready pair and asks a void template stage for a return port (a framework limitation noted by the study)" },
+]
+
+# [seam]                       # optional; absent means standalone. Only for a unit that
+# manifest = "model/arch.json" # must fit a slot of an existing design (kernel-slot).
+# slot     = "cu"
+
+# [build]                      # optional: where build outputs go (default build/ here)
+# dir = "/data/$USER/builds/my-study"   # ~ and $VAR expanded; or set ASP_BUILD_DIR
+# A host whose site.json sets build_root needs no [build] dir: each study builds under it.
+
+# [baseline]                   # optional: the baseline is a point of this same unit
+# params = {DENSE = 1}         # the values that make it the baseline
+
+# [prove]                      # optional: asp prove budgets (a file's `// prove:` line wins)
+# timeout = 300                # seconds per task; also depth, cover_depth, engine, jobs
+# depth   = 20
+
+# [dossier]                    # optional: what the dossier's trade-off table shows
+# axes = ["N"]                 # its row parameters
+
+# The package's docs/contracts/study.md lists every section and key.
+
+[[negative_control]]
+variant = "defect-1"
+why     = "raw-page value bytes in sign-magnitude, not two's complement: the trace's S17 value words must differ"
+params  = { DEFECT = 1 }
+
+[[negative_control]]
+variant = "defect-2"
+why     = "the held sv beat not seeded from kvtab at step 0: the prompt's partial page loses its sv values (trace S17)"
+params  = { DEFECT = 2 }
+
+[[negative_control]]
+variant = "defect-3"
+why     = "an acknowledgement's status ignored: the ack_status case's frames must be stubs"
+params  = { DEFECT = 3 }
+
+[[negative_control]]
+variant = "defect-4"
+why     = "the frame's n_tail not advanced by the step: the trace's S22 descriptors at steps after 0"
+params  = { DEFECT = 4 }
+
+[[negative_control]]
+variant = "defect-5"
+why     = "keys scaled by s_k, not inv_s_k: the trace's key codes"
+params  = { DEFECT = 5 }
+
+# The kernel's definitions (decode-kernel at its HEAD): the emulator, its float ops,
+# the appender, the configurations, the frame model (contract 3.9: the model wins), and the
+# toy manifests the emulator is built from; vendored under model/kernel/
+[[depends]]
+name   = "kernel"
+path   = "../decode-kernel"
+commit = "a9f2949207bb19fe91f2f0a3248a5ccdd0ce538b"
+files  = [
+  { path = "model/dk_emu.py", sha256 = "2d93680b2a90eacda78fb5dea6185fa89c3531d914530630f44b30321ccf90b1", copy = "model/kernel/model/dk_emu.py" },
+  { path = "model/dk_fp.py", sha256 = "5577697dcadf14747efb2920ed09b140dbf84f4824ff733db43ad770684e1ee2", copy = "model/kernel/model/dk_fp.py" },
+  { path = "model/dk_kv.py", sha256 = "b240333b0ae07148403dc3fddbaec4a0111c1e50a3fa1c0d05760f10a323aade", copy = "model/kernel/model/dk_kv.py" },
+  { path = "model/dk_config.py", sha256 = "d72ad2a2a8efa0510e449ad40e2773365b6f53c3b1eadc48e57df4d1ff3c7644", copy = "model/kernel/model/dk_config.py" },
+  { path = "model/dk_graph.py", sha256 = "eb387a8018e35bb2b27eaa79b7aa27ba4aeccb0a9945875f64c8651d03181ad2", copy = "model/kernel/model/dk_graph.py" },
+  { path = "model/dk_pack.py", sha256 = "6d76bc3ab4dc62d8846dafcf683d744196f9a86f7a7cc33ec882056f9adc8b99", copy = "model/kernel/model/dk_pack.py" },
+  { path = "system_toyB.toml", sha256 = "8b8ebbf0fbba1e7a85bdfc517c2ca5a8070b363daba3016067a60fc4b66de65d", copy = "model/kernel/system_toyB.toml" },
+  { path = "system_toyD.toml", sha256 = "ba14772c35c33e6b2ee98faf5744a9aa7c127da328894c6096b6488aad1c1eee", copy = "model/kernel/system_toyD.toml" },
+  { path = "system_toyD_sparse.toml", sha256 = "27b8faee7c639cecb3ef269f06703de340b11f37c8dc3c74083953ef62efe45d", copy = "model/kernel/system_toyD_sparse.toml" },
+  { path = "hw/layout/dk.layout.toml", sha256 = "0890ff40e7f1d7c1cd0cbc2128fd2433f2f7fd095d66fc9121e0d156423cfdcd", copy = "model/kernel/hw/layout/dk.layout.toml" },
+]
+
+# The element tasks' shared headers (words, float ops, own functions, the sigmoid table the
+# own functions' header includes) and their C testbench helper, from dk-elem
+[[depends]]
+name   = "elem"
+path   = "../dk-elem"
+commit = "f6b300f58b29f8755b58eb583bc4329e48a2f7c4"
+files  = [
+  { path = "hw/hls/dk_words.h", sha256 = "a390b4975b9e74409f22d18a4ed593744e5696c91629b8d7e0952eb1178b2fd7", copy = "hw/hls/dk_words.h" },
+  { path = "hw/hls/dk_fp.h", sha256 = "8958f9f25180f26d7233f6c4a151f79e6d181e1ca6803aaffed779a4d85852ca", copy = "hw/hls/dk_fp.h" },
+  { path = "hw/hls/dk_own.h", sha256 = "f4741208a1a1bcf78465ed91e7b9e4109c6a561bdb953740892c93689c696e35", copy = "hw/hls/dk_own.h" },
+  { path = "hw/hls/gen/sig_table.h", sha256 = "21a85b484fd0beab0bdd47d7f6af5d35a88836b9d4df0c732838fadb37d6d37c", copy = "hw/hls/gen/sig_table.h" },
+  { path = "tb/hls/dk_tb.h", sha256 = "d22266a697469ad05ef72abeda8810ef038adf09560d1b13691974255e6e6b76", copy = "tb/hls/dk_tb.h" },
+]

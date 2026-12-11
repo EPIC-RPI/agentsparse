@@ -1,0 +1,4 @@
+RAN job: kernel 0.005375807 s, load 0.114286934 s, h2d 0.092098824 s, d2h 0.00266279496 s
+card lock taken: the workspace card lock
+record 20261130T084419-68d5d4 -> <data>/card-sessions/card_short/sparse512_n1/buf/records.jsonl
+outputs and run.json in <data>/card-sessions/card_short/sparse512_n1/buf

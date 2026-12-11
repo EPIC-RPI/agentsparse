@@ -1,0 +1,67 @@
+# The one description of this study (contract docs/contracts/study.md in the agentsparse
+# package). `asp new` fills [study] and [harness]; edit the rest by hand.
+
+[study]
+name       = "dk-elem"
+visibility = "open"            # or "private"
+flavor     = "hls"             # or "rtl"
+top        = "d_norm"
+package    = "0.2.0.dev0"      # package version the study was last run against
+framework     = "6112be74f3e54230194f148a0732ae092d97fdd5"  # moved 2026-11-27 before d_had (the study's design log; a framework limitation noted by the study)
+# framework_pin = "warn"       # with framework: keep records off the pin, marked
+
+[target]
+clk_mhz = 300
+part    = "site"               # FPGA part from the site config, or an explicit part
+asic    = "none"               # ASAP7 is above the brief's stop tier (synth_fpga)
+
+[harness]
+name     = "none"              # "memory-path", "stream", "operator", "mem-ctrl", "replay", "none"
+baseline = "none"              # baseline unit in that harness
+
+[style]
+max_module_statements = 120    # S10 ceiling in statements (hardware-style 1.4; 200 structural)
+waivers = [
+  { file = "hw/hls/d_*.cpp", rule = ["H1"], reason = "eight Vitis tops, one per element task; the hls flow and lint take one [study] top, so the seven others read as functions outside the core (a framework limitation noted by the study)" },
+  { file = "hw/hls/*.h", rule = ["H2"], reason = "the stages are templates over their stream types (one core for the Vitis tops and the TAPA tasks, tapa/); lint reads a stage's `template <...>` head as part of its return type and asks for a `return` port a void stage does not have (a framework limitation noted by the study); the headers passed H2 before the change" },
+]
+
+# [seam]                       # optional; absent means standalone. Only for a unit that
+# manifest = "model/arch.json" # must fit a slot of an existing design (kernel-slot).
+# slot     = "cu"
+
+# [build]                      # optional: where build outputs go (default build/ here)
+# dir = "/data/$USER/builds/my-study"   # ~ and $VAR expanded; or set ASP_BUILD_DIR
+
+[baseline]                     # the same task with the tool's float operators (Q2)
+params = {FMUL_OWN = 0, FADD_OWN = 0}
+
+# [prove]                      # optional: asp prove budgets (a file's `// prove:` line wins)
+# timeout = 300                # seconds per task; also depth, cover_depth, engine, jobs
+# depth   = 20
+
+# [dossier]                    # optional: what the dossier's trade-off table shows
+# axes = ["N"]                 # its row parameters
+
+# The kernel emulator's online Hadamard transform (contract 6.1 `had`, A2), d_had's golden:
+# the file vendored whole as model/vendor/dk_emu.py, its had and had_inv run by
+# model/dkv_had.py (the other kernel definitions are vendored at ba32df0: dkv_*.py)
+[[depends]]
+name   = "kernel"
+path   = "../decode-kernel"
+commit = "dc8bcf105fe03baeb70f47c2965645ab655534f5"
+files  = [
+  { path = "model/dk_emu.py", sha256 = "b224a61b87698039bc0f5d1b3888c5d9e4f43551f70044e574b2168a16fbc308", copy = "model/vendor/dk_emu.py" },
+]
+
+# The kernel's executable frame model (contract 3.9: "the model wins"), vendored whole as
+# model/vendor/dk_graph.py; model/test_dk_elem.py checks every task's frames against its plan
+[[depends]]
+name   = "graph"
+path   = "../decode-kernel"
+commit = "dc8bcf105fe03baeb70f47c2965645ab655534f5"
+files  = [
+  { path = "model/dk_graph.py", sha256 = "45cd210c2d784c6b2900c67349205ea75d46a59c2cf637334986df71941a9cd4", copy = "model/vendor/dk_graph.py" },
+]
+
+# The package's docs/contracts/study.md lists every section and key.

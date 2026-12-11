@@ -1,0 +1,111 @@
+== 0: the bitstream: 2026-12-02 19:13:54
+2f398a647f1752803bae115d98dc54d3c0a6b3f9e145a9a8dd5ebd072ca3484e  <relink>/work/link_1b_n2/dk_top.xclbin
+xclbin   <relink>/work/link_1b_n2/dk_top.xclbin
+uuid     01c90405762641843cbcb43298110320
+card     LOADABLE on 0000:41:00.1: interface UUID fb2b2c5a19ed63593fea95f51fbc8eb9 is the card's
+clocks
+kernel dk_top
+LOADABLE: interface UUID fb2b2c5a19ed63593fea95f51fbc8eb9 is the card's
+  xclbin platform xilinx_u280_gen3x16_xdma_1_202211_1, card shell xilinx_u280_gen3x16_xdma_base_1 (names are not compared)
+check rc 0
+map: w_0:HBM[0], w_13:HBM[13], w_14:HBM[16], w_21:HBM[23], sba:HBM[14], sbb:HBM[15], kv_0:HBM[24], kv_7:HBM[31]
+JOB OK: every argument once, every buffer bound as the images were packed
+== 1: refused, dense16, sparse2k (8 steps, probe 2): 2026-12-02 19:13:56
+job refused: as the original's as-run job.toml but for the xclbin line
+refused: RAN job: kernel 0.000107276021 s, load 10.872763 s, h2d 0.09240184 s, d2h 0.00177140604 s status 0x1 steps 0 trips 72 phases (0, 0, 0, 0, 0, 0)
+job dense16: as the original's as-run job.toml but for the xclbin line
+dense16 card: RAN job: kernel 0.0369299069 s, load 0.117270126 s, h2d 0.09241763 s, d2h 0.00174233003 s
+L1B PASS (dense16, 8 of 8 steps, probe 2, reference <data>/dk-export/card_l1b_hadq_m2/runs/dense16/emu)
+job sparse2k: as the original's as-run job.toml but for the xclbin line
+sparse2k card: RAN job: kernel 0.047259887 s, load 0.116611166 s, h2d 0.095593094 s, d2h 0.00476026 s
+L1B PASS (sparse2k, 8 of 8 steps, probe 2, reference <data>/dk-export/card_l1b_hadq_m2/runs/sparse2k/emu)
+== 2: the long-context table (probe 2, compared), then probe-off and 1-step: 2026-12-02 19:14:19
+job dense2k: as the original's as-run job.toml but for the xclbin line
+dense2k card: RAN job: kernel 0.051337431 s, load 0.119566916 s, h2d 0.094429039 s, d2h 0.00446289603 s
+L1B PASS (dense2k, 8 of 8 steps, probe 2, reference <data>/dk-export/card_l1b_hadq_m2/runs/dense2k/emu)
+job dense4k: as the original's as-run job.toml but for the xclbin line
+dense4k card: RAN job: kernel 0.065978945 s, load 0.117625822 s, h2d 0.097324001 s, d2h 0.00704652804 s
+L1B PASS (dense4k, 8 of 8 steps, probe 2, reference <data>/dk-export/card_l1b_hadq_m2/runs/dense4k/emu)
+job dense16k: as the original's as-run job.toml but for the xclbin line
+dense16k card: RAN job: kernel 0.153824628 s, load 0.115846922 s, h2d 0.113803621 s, d2h 0.022782184 s
+L1B PASS (dense16k, 8 of 8 steps, probe 2, reference <data>/dk-export/card_l1b_hadq_m2/runs/dense16k/emu)
+job sparse4k: as the original's as-run job.toml but for the xclbin line
+sparse4k card: RAN job: kernel 0.048052936 s, load 0.116366664 s, h2d 0.0988912639 s, d2h 0.007616658 s
+L1B PASS (sparse4k, 8 of 8 steps, probe 2, reference <data>/dk-export/card_l1b_hadq_m2/runs/sparse4k/emu)
+job sparse16k: as the original's as-run job.toml but for the xclbin line
+sparse16k card: RAN job: kernel 0.052901245 s, load 0.116538836 s, h2d 0.115998214 s, d2h 0.0243888019 s
+L1B PASS (sparse16k, 8 of 8 steps, probe 2, reference <data>/dk-export/card_l1b_hadq_m2/runs/sparse16k/emu)
+job sparse4k_B140: as the original's as-run job.toml but for the xclbin line
+sparse4k_B140 card: RAN job: kernel 0.0570374919 s, load 0.118231851 s, h2d 0.098036195 s, d2h 0.00756591989 s
+L1B PASS (sparse4k, 8 of 8 steps, probe 2, reference <data>/dk-export/card_l1b_hadq_m2/runs/sparse4k_B140/emu)
+job sparse16k_B140: as the original's as-run job.toml but for the xclbin line
+sparse16k_B140 card: RAN job: kernel 0.061816178 s, load 0.115759994 s, h2d 0.115697794 s, d2h 0.0242671269 s
+L1B PASS (sparse16k, 8 of 8 steps, probe 2, reference <data>/dk-export/card_l1b_hadq_m2/runs/sparse16k_B140/emu)
+job dense16_p0: as the original's as-run job.toml but for the xclbin line
+dense16 p0: RAN job: kernel 0.036709802 s, load 0.114874937 s, h2d 0.092316576 s, d2h 0.00180618302 s status 0x0 steps 8 trips 5383852 phases (17899, 718551, 241945, 1989630, 892029, 1523734)
+job dense16_n1: as the original's as-run job.toml but for the xclbin line
+dense16 n1: RAN job: kernel 0.00472008204 s, load 0.116321858 s, h2d 0.091731948 s, d2h 0.00177706697 s status 0x0 steps 1 trips 672959 phases (2229, 89801, 30171, 248708, 111523, 190463)
+job sparse2k_p0: as the original's as-run job.toml but for the xclbin line
+sparse2k p0: RAN job: kernel 0.0470230409 s, load 0.119670575 s, h2d 0.0957495549 s, d2h 0.00479351403 s status 0x0 steps 8 trips 6907025 phases (17937, 2241789, 241794, 1989606, 892104, 1523731)
+job sparse2k_n1: as the original's as-run job.toml but for the xclbin line
+sparse2k n1: RAN job: kernel 0.00602352503 s, load 0.115148946 s, h2d 0.0950047891 s, d2h 0.00467035593 s status 0x0 steps 1 trips 863548 phases (2229, 280329, 30252, 248704, 111499, 190471)
+job dense2k_p0: as the original's as-run job.toml but for the xclbin line
+dense2k p0: RAN job: kernel 0.051122566 s, load 0.11596033 s, h2d 0.094982716 s, d2h 0.00435977697 s status 0x0 steps 8 trips 7507796 phases (17860, 2842763, 241704, 1989624, 892046, 1523735)
+job dense2k_n1: as the original's as-run job.toml but for the xclbin line
+dense2k n1: RAN job: kernel 0.00656379701 s, load 0.116311868 s, h2d 0.096720668 s, d2h 0.00482595596 s status 0x0 steps 1 trips 938531 phases (2229, 355315, 30240, 248704, 111509, 190470)
+job dense4k_p0: as the original's as-run job.toml but for the xclbin line
+dense4k p0: RAN job: kernel 0.0657424789 s, load 0.113434069 s, h2d 0.097776043 s, d2h 0.00705460401 s status 0x0 steps 8 trips 9667108 phases (17898, 5001909, 241798, 1989616, 892119, 1523704)
+job dense4k_n1: as the original's as-run job.toml but for the xclbin line
+dense4k n1: RAN job: kernel 0.00836394902 s, load 0.114467131 s, h2d 0.0977713651 s, d2h 0.00697732496 s status 0x0 steps 1 trips 1208493 phases (2229, 625322, 30211, 248704, 111500, 190463)
+job dense16k_p0: as the original's as-run job.toml but for the xclbin line
+dense16k p0: RAN job: kernel 0.153637888 s, load 0.116711549 s, h2d 0.114857965 s, d2h 0.0227701711 s status 0x0 steps 8 trips 22623664 phases (17879, 17958563, 241775, 1989616, 892025, 1523742)
+job dense16k_n1: as the original's as-run job.toml but for the xclbin line
+dense16k n1: RAN job: kernel 0.019357209 s, load 0.116228046 s, h2d 0.114234102 s, d2h 0.02240712 s status 0x0 steps 1 trips 2828319 phases (2229, 2245097, 30250, 248694, 111522, 190463)
+job sparse4k_p0: as the original's as-run job.toml but for the xclbin line
+sparse4k p0: RAN job: kernel 0.047828403 s, load 0.118047996 s, h2d 0.0975021949 s, d2h 0.00752707501 s status 0x0 steps 8 trips 7021396 phases (17909, 2356260, 241807, 1989590, 892052, 1523714)
+job sparse4k_n1: as the original's as-run job.toml but for the xclbin line
+sparse4k n1: RAN job: kernel 0.00616312597 s, load 0.116233056 s, h2d 0.0978934701 s, d2h 0.00742594991 s status 0x0 steps 1 trips 877750 phases (2229, 294600, 30202, 248694, 111491, 190470)
+job sparse16k_p0: as the original's as-run job.toml but for the xclbin line
+sparse16k p0: RAN job: kernel 0.052663377 s, load 0.114787328 s, h2d 0.116354871 s, d2h 0.0243990021 s status 0x0 steps 8 trips 7738978 phases (17908, 3073631, 241941, 1989598, 892108, 1523728)
+job sparse16k_n1: as the original's as-run job.toml but for the xclbin line
+sparse16k n1: RAN job: kernel 0.00675965601 s, load 0.114856311 s, h2d 0.116199381 s, d2h 0.024415905 s status 0x0 steps 1 trips 967601 phases (2229, 384339, 30280, 248702, 111517, 190470)
+job sparse4k_B140_p0: as the original's as-run job.toml but for the xclbin line
+sparse4k_B140 p0: RAN job: kernel 0.056776279 s, load 0.1166183 s, h2d 0.0983601101 s, d2h 0.00752040301 s status 0x0 steps 8 trips 8349268 phases (17872, 3684011, 241828, 1989590, 892192, 1523711)
+job sparse4k_B140_n1: as the original's as-run job.toml but for the xclbin line
+sparse4k_B140 n1: RAN job: kernel 0.007207238 s, load 0.115004457 s, h2d 0.097586568 s, d2h 0.00752661505 s status 0x0 steps 1 trips 1043829 phases (2229, 460628, 30224, 248698, 111523, 190463)
+job sparse16k_B140_p0: as the original's as-run job.toml but for the xclbin line
+sparse16k_B140 p0: RAN job: kernel 0.06162529 s, load 0.114428827 s, h2d 0.116481906 s, d2h 0.0244892461 s status 0x0 steps 8 trips 9055840 phases (17891, 4390661, 241811, 1989622, 892077, 1523714)
+job sparse16k_B140_n1: as the original's as-run job.toml but for the xclbin line
+sparse16k_B140 n1: RAN job: kernel 0.00783470809 s, load 0.113603896 s, h2d 0.116984947 s, d2h 0.0244914299 s status 0x0 steps 1 trips 1131818 phases (2229, 548592, 30256, 248706, 111501, 190470)
+== 3: long generation (sparse16k 256 steps probe 2): 2026-12-02 19:16:06
+job sparse16k_256: as the original's as-run job.toml but for the xclbin line
+sparse16k_256 card: RAN job: kernel 1.7144744 s, load 0.11589273 s, h2d 0.12451139 s, d2h 0.0325164959 s
+L1B PASS (sparse16k_256, 256 of 256 steps, probe 2, reference <data>/dk-export/card_l1b_hadq_m2/runs/sparse16k_256/emu)
+== 4: 64k (sparse B70, B140; dense 7-step prefix), compared; then probe-off and 1-step: 2026-12-02 19:16:13
+job sparse64k: as the original's as-run job.toml but for the xclbin line
+sparse64k card: RAN job: kernel 0.075370566 s, load 0.117764659 s, h2d 0.188214176 s, d2h 0.092084558 s
+L1B PASS (sparse64k, 8 of 8 steps, probe 2, reference <data>/dk-export/card_l1b_hadq_m2/runs/sparse64k/emu)
+job sparse64k_B140: as the original's as-run job.toml but for the xclbin line
+sparse64k_B140 card: RAN job: kernel 0.082140862 s, load 0.117822642 s, h2d 0.189722184 s, d2h 0.092918836 s
+L1B PASS (sparse64k_B140, 8 of 8 steps, probe 2, reference <data>/dk-export/card_l1b_hadq_m2/runs/sparse64k_B140/emu)
+wrote <relink-card>/card_64k/dense64k_s7: dense64k, 7 of 8 steps, probe 2, sba 267386880 bytes, sbb 19623936 bytes (dump 2838976)
+dense64k_s7 sba.bin: byte-equal to the original run's
+dense64k_s7 sbb.bin: byte-equal to the original run's
+dense64k_s7 call.json: byte-equal to the original run's
+dense64k_s7 call.txt: DIFFERS from the original run's
+job dense64k_s7: as the original's as-run job.toml but for the xclbin line
+dense64k_s7 card: RAN job: kernel 0.441924537 s, load 0.120023215 s, h2d 0.180189522 s, d2h 0.084152641 s
+L1B PASS (dense64k, 7 of 8 steps, probe 2, reference <data>/dk-export/card_l1b_hadq_m2/runs/dense64k/emu)
+job sparse64k_p0: as the original's as-run job.toml but for the xclbin line
+sparse64k_p0: RAN job: kernel 0.075079154 s, load 0.116347137 s, h2d 0.188037605 s, d2h 0.091921794 s status 0x0 steps 8 trips 11046166 phases (17881, 6381064, 241754, 1989614, 892065, 1523724)
+job sparse64k_n1: as the original's as-run job.toml but for the xclbin line
+sparse64k_n1: RAN job: kernel 0.00952240301 s, load 0.113100646 s, h2d 0.18794647 s, d2h 0.091855817 s status 0x0 steps 1 trips 1381497 phases (2229, 798342, 30194, 248700, 111505, 190463)
+job sparse64k_B140_p0: as the original's as-run job.toml but for the xclbin line
+sparse64k_B140_p0: RAN job: kernel 0.0818490391 s, load 0.116070683 s, h2d 0.187725123 s, d2h 0.0940487459 s status 0x0 steps 8 trips 12045262 phases (17890, 7380109, 241804, 1989626, 892051, 1523718)
+job sparse64k_B140_n1: as the original's as-run job.toml but for the xclbin line
+sparse64k_B140_n1: RAN job: kernel 0.0103893359 s, load 0.11375098 s, h2d 0.188759919 s, d2h 0.091761866 s status 0x0 steps 1 trips 1506783 phases (2229, 923642, 30199, 248708, 111478, 190463)
+job dense64k_s7p0: as the original's as-run job.toml but for the xclbin line
+dense64k_s7: RAN job: kernel 0.441716966 s, load 0.117037427 s, h2d 0.18098224 s, d2h 0.084110841 s status 0x0 steps 7 trips 65123892 phases (15633, 61041860, 211538, 1740906, 780643, 1333248)
+job dense64k_n1: as the original's as-run job.toml but for the xclbin line
+dense64k_n1: RAN job: kernel 0.0632364959 s, load 0.113848327 s, h2d 0.180770872 s, d2h 0.0852164329 s status 0x0 steps 1 trips 9303585 phases (2229, 8720412, 30227, 248700, 111483, 190470)
+== xbutil: the clocks (read only)

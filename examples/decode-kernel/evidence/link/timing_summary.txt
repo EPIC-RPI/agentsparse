@@ -1,0 +1,12 @@
+# link_1b_n2: Design Timing Summary rows (verbatim) of the implementation's timing reports
+## after route_design (hw_bb_locked_timing_summary_routed.rpt, lines 140-142)
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+    -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+     -0.093       -9.648                    236              2317956        0.006        0.000                      0              2314307        0.000        0.000                       0                844794  
+## after the post-route phys_opt_design AggressiveExplore (hw_bb_locked_timing_summary_postroute_physopted.rpt, lines 140-142): the netlist the bitstream was written from
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+    -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+     -0.002       -0.002                      1              2317956        0.002        0.000                      0              2314307        0.000        0.000                       0                844794  
+## kernel clock row (line 232 of each)
+ clk_kernel_00_unbuffered_net -0.093 -9.648 236 1634856 0.009 0.000 0 1634856 1.125 0.000 0 574332 
+ clk_kernel_00_unbuffered_net -0.002 -0.002 1 1634856 0.002 0.000 0 1634856 1.125 0.000 0 574332 

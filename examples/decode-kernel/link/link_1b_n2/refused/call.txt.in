@@ -1,0 +1,61 @@
+scalar n_steps 1
+scalar pos0 16
+scalar tok0 7690
+scalar mode 0
+scalar probe 0
+scalar eos 0
+scalar attn_frames 64
+scalar attn_dense 1
+in w_0 @OUT@/tiny.bin
+in w_1 @OUT@/tiny.bin
+in w_2 @OUT@/tiny.bin
+in w_3 @OUT@/tiny.bin
+in w_4 @OUT@/tiny.bin
+in w_5 @OUT@/tiny.bin
+in w_6 @OUT@/tiny.bin
+in w_7 @OUT@/tiny.bin
+in w_8 @OUT@/tiny.bin
+in w_9 @OUT@/tiny.bin
+in w_10 @OUT@/tiny.bin
+in w_11 @OUT@/tiny.bin
+in w_12 @OUT@/tiny.bin
+in w_13 @OUT@/tiny.bin
+in w_14 @OUT@/tiny.bin
+in w_15 @OUT@/tiny.bin
+in w_16 @OUT@/tiny.bin
+in w_17 @OUT@/tiny.bin
+in w_18 @OUT@/tiny.bin
+in w_19 @OUT@/tiny.bin
+in w_20 @OUT@/tiny.bin
+in w_21 @OUT@/tiny.bin
+inout kv_0 @OUT@/kv_0.bin @OUT@/buf/kv_0.bin
+inout kv_1 @OUT@/kv_1.bin @OUT@/buf/kv_1.bin
+inout kv_2 @OUT@/kv_2.bin @OUT@/buf/kv_2.bin
+inout kv_3 @OUT@/kv_3.bin @OUT@/buf/kv_3.bin
+inout kv_4 @OUT@/kv_4.bin @OUT@/buf/kv_4.bin
+inout kv_5 @OUT@/kv_5.bin @OUT@/buf/kv_5.bin
+inout kv_6 @OUT@/kv_6.bin @OUT@/buf/kv_6.bin
+inout kv_7 @OUT@/kv_7.bin @OUT@/buf/kv_7.bin
+in sba @OUT@/tiny.bin
+inout sbb @OUT@/sbb.bin @OUT@/buf/sbb.bin
+scalar attn_frames_u 64
+scalar attn_dense_u 1
+scalar probe_w 0
+scalar kv_bytes_rmux 131072
+scalar kv_bytes_mem 131072
+scalar kv_bytes_app 131072
+scalar rmux_eng0 0
+scalar rmux_eng1 1
+scalar kv_cap 16
+scalar hq_f0 353700882
+scalar hq_f1 353637397
+scalar hq_f2 320017429
+scalar hq_f3 235934483
+scalar opnd_base_0 0
+scalar opnd_base_1 0
+scalar opnd_base_2 0
+scalar opnd_base_3 0
+scalar opnd_bytes_0 0
+scalar opnd_bytes_1 2147483648
+scalar opnd_bytes_2 0
+scalar opnd_bytes_3 0

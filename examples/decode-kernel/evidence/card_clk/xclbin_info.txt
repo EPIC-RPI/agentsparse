@@ -1,0 +1,73 @@
+xclbin   <data>/dk-seq/link_1b_clk/dk_top.xclbin
+sha256   bf3a1d17095ecee063454a3dadc86211029ca86f67aa9052013f6c332d3e1cdd  (70.4019 MiB)
+uuid     01709d8a76601eda6e581bed7ba44f57
+platform xilinx_u280_gen3x16_xdma_1_202211_1 (interface fb2b2c5a19ed63593fea95f51fbc8eb9)
+built by v++ (2023.2.2) on 2024-02-09-00:45:52
+card     LOADABLE on 0000:41:00.1: interface UUID fb2b2c5a19ed63593fea95f51fbc8eb9 is the card's
+         card shell xilinx_u280_gen3x16_xdma_base_1, xclbin platform xilinx_u280_gen3x16_xdma_1_202211_1: names differ (not compared)
+clocks
+resources (routed, dynamic region): LUT 476,044, REG 533,204, BRAM 364.5, DSP 862, URAM 0
+kernel dk_top
+  instance dk_top_1 at 0x800000
+    [ 0] n_steps                                  scalar uint32_t                     size 4  @0x10  -> -
+    [ 1] pos0                                     scalar uint32_t                     size 4  @0x18  -> -
+    [ 2] tok0                                     scalar uint32_t                     size 4  @0x20  -> -
+    [ 3] mode                                     scalar uint32_t                     size 4  @0x28  -> -
+    [ 4] probe                                    scalar uint32_t                     size 4  @0x30  -> -
+    [ 5] eos                                      scalar uint32_t                     size 4  @0x38  -> -
+    [ 6] attn_frames                              scalar uint32_t                     size 4  @0x40  -> -
+    [ 7] attn_dense                               scalar uint32_t                     size 4  @0x48  -> -
+    [ 8] w_0                                      buffer dkm::beat_t*                 size 8  @0x50  -> HBM[0]
+    [ 9] w_1                                      buffer dkm::beat_t*                 size 8  @0x5c  -> HBM[1]
+    [10] w_2                                      buffer dkm::beat_t*                 size 8  @0x68  -> HBM[2]
+    [11] w_3                                      buffer dkm::beat_t*                 size 8  @0x74  -> HBM[3]
+    [12] w_4                                      buffer dkm::beat_t*                 size 8  @0x80  -> HBM[4]
+    [13] w_5                                      buffer dkm::beat_t*                 size 8  @0x8c  -> HBM[5]
+    [14] w_6                                      buffer dkm::beat_t*                 size 8  @0x98  -> HBM[6]
+    [15] w_7                                      buffer dkm::beat_t*                 size 8  @0xa4  -> HBM[7]
+    [16] w_8                                      buffer dkm::beat_t*                 size 8  @0xb0  -> HBM[8]
+    [17] w_9                                      buffer dkm::beat_t*                 size 8  @0xbc  -> HBM[9]
+    [18] w_10                                     buffer dkm::beat_t*                 size 8  @0xc8  -> HBM[10]
+    [19] w_11                                     buffer dkm::beat_t*                 size 8  @0xd4  -> HBM[11]
+    [20] w_12                                     buffer dkm::beat_t*                 size 8  @0xe0  -> HBM[12]
+    [21] w_13                                     buffer dkm::beat_t*                 size 8  @0xec  -> HBM[13]
+    [22] w_14                                     buffer dkm::beat_t*                 size 8  @0xf8  -> HBM[16]
+    [23] w_15                                     buffer dkm::beat_t*                 size 8  @0x104  -> HBM[17]
+    [24] w_16                                     buffer dkm::beat_t*                 size 8  @0x110  -> HBM[18]
+    [25] w_17                                     buffer dkm::beat_t*                 size 8  @0x11c  -> HBM[19]
+    [26] w_18                                     buffer dkm::beat_t*                 size 8  @0x128  -> HBM[20]
+    [27] w_19                                     buffer dkm::beat_t*                 size 8  @0x134  -> HBM[21]
+    [28] w_20                                     buffer dkm::beat_t*                 size 8  @0x140  -> HBM[22]
+    [29] w_21                                     buffer dkm::beat_t*                 size 8  @0x14c  -> HBM[23]
+    [30] kv_0                                     buffer dkm::beat_t*                 size 8  @0x158  -> HBM[24]
+    [31] kv_1                                     buffer dkm::beat_t*                 size 8  @0x164  -> HBM[25]
+    [32] kv_2                                     buffer dkm::beat_t*                 size 8  @0x170  -> HBM[26]
+    [33] kv_3                                     buffer dkm::beat_t*                 size 8  @0x17c  -> HBM[27]
+    [34] kv_4                                     buffer dkm::beat_t*                 size 8  @0x188  -> HBM[28]
+    [35] kv_5                                     buffer dkm::beat_t*                 size 8  @0x194  -> HBM[29]
+    [36] kv_6                                     buffer dkm::beat_t*                 size 8  @0x1a0  -> HBM[30]
+    [37] kv_7                                     buffer dkm::beat_t*                 size 8  @0x1ac  -> HBM[31]
+    [38] sba                                      buffer dkm::beat_t*                 size 8  @0x1b8  -> HBM[14]
+    [39] sbb                                      buffer dkm::beat_t*                 size 8  @0x1c4  -> HBM[15]
+    [40] attn_frames_u                            scalar uint32_t                     size 4  @0x1d0  -> -
+    [41] attn_dense_u                             scalar uint32_t                     size 4  @0x1d8  -> -
+    [42] probe_w                                  scalar uint32_t                     size 4  @0x1e0  -> -
+    [43] kv_bytes_rmux                            scalar uint32_t                     size 4  @0x1e8  -> -
+    [44] kv_bytes_mem                             scalar uint64_t                     size 8  @0x1f0  -> -
+    [45] kv_bytes_app                             scalar uint64_t                     size 8  @0x1fc  -> -
+    [46] rmux_eng0                                scalar uint32_t                     size 4  @0x208  -> -
+    [47] rmux_eng1                                scalar uint32_t                     size 4  @0x210  -> -
+    [48] kv_cap                                   scalar uint32_t                     size 4  @0x218  -> -
+    [49] hq_f0                                    scalar uint32_t                     size 4  @0x220  -> -
+    [50] hq_f1                                    scalar uint32_t                     size 4  @0x228  -> -
+    [51] hq_f2                                    scalar uint32_t                     size 4  @0x230  -> -
+    [52] hq_f3                                    scalar uint32_t                     size 4  @0x238  -> -
+    [53] opnd_base_0                              scalar uint64_t                     size 8  @0x240  -> -
+    [54] opnd_base_1                              scalar uint64_t                     size 8  @0x24c  -> -
+    [55] opnd_base_2                              scalar uint64_t                     size 8  @0x258  -> -
+    [56] opnd_base_3                              scalar uint64_t                     size 8  @0x264  -> -
+    [57] opnd_bytes_0                             scalar uint32_t                     size 4  @0x270  -> -
+    [58] opnd_bytes_1                             scalar uint32_t                     size 4  @0x278  -> -
+    [59] opnd_bytes_2                             scalar uint32_t                     size 4  @0x280  -> -
+    [60] opnd_bytes_3                             scalar uint32_t                     size 4  @0x288  -> -
+memories used: HBM[0] (256 MiB), HBM[1] (256 MiB), HBM[2] (256 MiB), HBM[3] (256 MiB), HBM[4] (256 MiB), HBM[5] (256 MiB), HBM[6] (256 MiB), HBM[7] (256 MiB), HBM[8] (256 MiB), HBM[9] (256 MiB), HBM[10] (256 MiB), HBM[11] (256 MiB), HBM[12] (256 MiB), HBM[13] (256 MiB), HBM[14] (256 MiB), HBM[15] (256 MiB), HBM[16] (256 MiB), HBM[17] (256 MiB), HBM[18] (256 MiB), HBM[19] (256 MiB), HBM[20] (256 MiB), HBM[21] (256 MiB), HBM[22] (256 MiB), HBM[23] (256 MiB), HBM[24] (256 MiB), HBM[25] (256 MiB), HBM[26] (256 MiB), HBM[27] (256 MiB), HBM[28] (256 MiB), HBM[29] (256 MiB), HBM[30] (256 MiB), HBM[31] (256 MiB)

@@ -1,0 +1,489 @@
+{
+ "label": "routed, link_1b_n2 (sha256 fe78d8d2)",
+ "dump": "dump",
+ "kernel_total": {
+  "LUT": 415841.0,
+  "FF": 431427.0,
+  "BRAM": 353.0,
+  "DSP": 870.0
+ },
+ "platform": {
+  "LUT": 172223.0,
+  "FF": 263834.0,
+  "BRAM": 199.5,
+  "DSP": 4.0
+ },
+ "classes": {
+  "D": {
+   "LUT": 57605.0,
+   "FF": 48590.0,
+   "BRAM": 12.0,
+   "DSP": 0.0
+  },
+  "A": {
+   "LUT": 133029.0,
+   "FF": 183101.0,
+   "BRAM": 151.0,
+   "DSP": 1.0
+  },
+  "F": {
+   "LUT": 28614.0,
+   "FF": 10561.0,
+   "BRAM": 0.0,
+   "DSP": 177.0
+  },
+  "C1": {
+   "LUT": 259.0,
+   "FF": 3183.0,
+   "BRAM": 0.0,
+   "DSP": 0.0
+  },
+  "B": {
+   "LUT": 85254.0,
+   "FF": 95827.0,
+   "BRAM": 2.0,
+   "DSP": 372.0
+  },
+  "C2": {
+   "LUT": 108211.0,
+   "FF": 84803.0,
+   "BRAM": 188.0,
+   "DSP": 320.0
+  },
+  "E": {
+   "LUT": 2869.0,
+   "FF": 5362.0,
+   "BRAM": 0.0,
+   "DSP": 0.0
+  }
+ },
+ "by_study": {
+  "D:": {
+   "LUT": 57605.0,
+   "FF": 48590.0,
+   "BRAM": 12.0,
+   "DSP": 0.0
+  },
+  "A:dk-seq": {
+   "LUT": 20671.0,
+   "FF": 39685.0,
+   "BRAM": 18.5,
+   "DSP": 1.0
+  },
+  "F:dk-seq": {
+   "LUT": 13001.0,
+   "FF": 141.0,
+   "BRAM": 0.0,
+   "DSP": 15.0
+  },
+  "A:? K_seq_clk": {
+   "LUT": 7.0,
+   "FF": 54.0,
+   "BRAM": 0.0,
+   "DSP": 0.0
+  },
+  "F:K_seq_clk": {
+   "LUT": 4.0,
+   "FF": 2.0,
+   "BRAM": 0.0,
+   "DSP": 0.0
+  },
+  "C1:": {
+   "LUT": 259.0,
+   "FF": 3183.0,
+   "BRAM": 0.0,
+   "DSP": 0.0
+  },
+  "A:dk-mem": {
+   "LUT": 40110.0,
+   "FF": 59829.0,
+   "BRAM": 67.5,
+   "DSP": 0.0
+  },
+  "F:dk-mem": {
+   "LUT": 2684.0,
+   "FF": 163.0,
+   "BRAM": 0.0,
+   "DSP": 2.0
+  },
+  "B:dk-attn": {
+   "LUT": 70920.0,
+   "FF": 62053.0,
+   "BRAM": 2.0,
+   "DSP": 328.0
+  },
+  "C2:": {
+   "LUT": 108211.0,
+   "FF": 84803.0,
+   "BRAM": 188.0,
+   "DSP": 320.0
+  },
+  "E:": {
+   "LUT": 2869.0,
+   "FF": 5362.0,
+   "BRAM": 0.0,
+   "DSP": 0.0
+  },
+  "A:dk-elem": {
+   "LUT": 59378.0,
+   "FF": 64373.0,
+   "BRAM": 52.0,
+   "DSP": 0.0
+  },
+  "F:dk-elem": {
+   "LUT": 11788.0,
+   "FF": 9063.0,
+   "BRAM": 0.0,
+   "DSP": 150.0
+  },
+  "A:dk-qkv": {
+   "LUT": 12863.0,
+   "FF": 19160.0,
+   "BRAM": 13.0,
+   "DSP": 0.0
+  },
+  "F:dk-qkv": {
+   "LUT": 1137.0,
+   "FF": 1192.0,
+   "BRAM": 0.0,
+   "DSP": 10.0
+  },
+  "B:lin4": {
+   "LUT": 14334.0,
+   "FF": 33774.0,
+   "BRAM": 0.0,
+   "DSP": 44.0
+  }
+ },
+ "unassigned": {},
+ "task_types": {
+  "K_demux": {
+   "instances": 1,
+   "LUT": 58.0,
+   "FF": 157.0,
+   "class": "A"
+  },
+  "K_fan_kv": {
+   "instances": 1,
+   "LUT": 7.0,
+   "FF": 2.0,
+   "class": "A"
+  },
+  "K_fan_w": {
+   "instances": 1,
+   "LUT": 12.0,
+   "FF": 2.0,
+   "class": "A"
+  },
+  "K_merge": {
+   "instances": 1,
+   "LUT": 1212.0,
+   "FF": 464.0,
+   "class": "A"
+  },
+  "K_mrg_app": {
+   "instances": 1,
+   "LUT": 204.0,
+   "FF": 714.0,
+   "class": "A"
+  },
+  "K_scan_kvm": {
+   "instances": 1,
+   "LUT": 437.0,
+   "FF": 293.0,
+   "class": "A"
+  },
+  "K_scan_rmux": {
+   "instances": 1,
+   "LUT": 170.0,
+   "FF": 235.0,
+   "class": "A"
+  },
+  "K_seq": {
+   "instances": 1,
+   "LUT": 5823.0,
+   "FF": 9434.0,
+   "class": "A"
+  },
+  "K_seq_clk": {
+   "instances": 1,
+   "LUT": 11.0,
+   "FF": 56.0,
+   "class": "A"
+  },
+  "K_stat_sb": {
+   "instances": 1,
+   "LUT": 1076.0,
+   "FF": 1432.0,
+   "class": "A"
+  },
+  "dk_top_fsm": {
+   "instances": 1,
+   "LUT": 300.0,
+   "FF": 208.0,
+   "class": "D"
+  },
+  "relay_station": {
+   "instances": 85,
+   "LUT": 13951.0,
+   "FF": 34596.0,
+   "class": "D"
+  },
+  "fifo": {
+   "instances": 201,
+   "LUT": 17195.0,
+   "FF": 2347.0,
+   "class": "D"
+  },
+  "asp_fp_ctrl_local": {
+   "instances": 52,
+   "LUT": 259.0,
+   "FF": 208.0,
+   "class": "C1"
+  },
+  "asp_fp_reg_stage": {
+   "instances": 214,
+   "LUT": 0.0,
+   "FF": 2396.0,
+   "class": "C1"
+  },
+  "asp_fp_rst_stage": {
+   "instances": 106,
+   "LUT": 0.0,
+   "FF": 579.0,
+   "class": "C1"
+  },
+  "attn_rmux": {
+   "instances": 2,
+   "LUT": 3447.0,
+   "FF": 6818.0,
+   "class": "A"
+  },
+  "attn_task": {
+   "instances": 2,
+   "LUT": 92112.0,
+   "FF": 88457.0,
+   "class": "B"
+  },
+  "dk_top_control_s_axi": {
+   "instances": 1,
+   "LUT": 3164.0,
+   "FF": 3225.0,
+   "class": "D"
+  },
+  "d_anorm": {
+   "instances": 1,
+   "LUT": 21087.0,
+   "FF": 24384.0,
+   "class": "A"
+  },
+  "d_argmax": {
+   "instances": 1,
+   "LUT": 4181.0,
+   "FF": 3809.0,
+   "class": "A"
+  },
+  "d_embed": {
+   "instances": 1,
+   "LUT": 2408.0,
+   "FF": 2513.0,
+   "class": "A"
+  },
+  "d_norm": {
+   "instances": 1,
+   "LUT": 11595.0,
+   "FF": 14572.0,
+   "class": "A"
+  },
+  "d_qkv": {
+   "instances": 1,
+   "LUT": 14000.0,
+   "FF": 20352.0,
+   "class": "A"
+  },
+  "d_quant": {
+   "instances": 1,
+   "LUT": 34522.0,
+   "FF": 30640.0,
+   "class": "A"
+  },
+  "d_rope": {
+   "instances": 1,
+   "LUT": 7263.0,
+   "FF": 11645.0,
+   "class": "A"
+  },
+  "d_rscale": {
+   "instances": 1,
+   "LUT": 3457.0,
+   "FF": 2143.0,
+   "class": "A"
+  },
+  "d_state": {
+   "instances": 1,
+   "LUT": 5816.0,
+   "FF": 5504.0,
+   "class": "A"
+  },
+  "d_swiglu": {
+   "instances": 1,
+   "LUT": 4332.0,
+   "FF": 5123.0,
+   "class": "A"
+  },
+  "e_rd_sb": {
+   "instances": 1,
+   "LUT": 1151.0,
+   "FF": 1616.0,
+   "class": "A"
+  },
+  "g_rd_sb": {
+   "instances": 1,
+   "LUT": 958.0,
+   "FF": 2128.0,
+   "class": "A"
+  },
+  "async_mmap": {
+   "instances": 32,
+   "LUT": 23104.0,
+   "FF": 8214.0,
+   "class": "D"
+  },
+  "kv_app": {
+   "instances": 8,
+   "LUT": 11186.0,
+   "FF": 12184.0,
+   "class": "A"
+  },
+  "kv_mem": {
+   "instances": 8,
+   "LUT": 8714.0,
+   "FF": 10800.0,
+   "class": "A"
+  },
+  "lin4_coll": {
+   "instances": 1,
+   "LUT": 2112.0,
+   "FF": 375.0,
+   "class": "B"
+  },
+  "lin4_dec": {
+   "instances": 1,
+   "LUT": 436.0,
+   "FF": 232.0,
+   "class": "B"
+  },
+  "lin4_fork": {
+   "instances": 1,
+   "LUT": 239.0,
+   "FF": 36.0,
+   "class": "B"
+  },
+  "lin4_lane": {
+   "instances": 22,
+   "LUT": 101435.0,
+   "FF": 96892.0,
+   "class": "B"
+  },
+  "p_wr_sb": {
+   "instances": 1,
+   "LUT": 1085.0,
+   "FF": 972.0,
+   "class": "A"
+  },
+  "r_rd_sb": {
+   "instances": 1,
+   "LUT": 942.0,
+   "FF": 2139.0,
+   "class": "A"
+  },
+  "sb_arb_rd": {
+   "instances": 1,
+   "LUT": 618.0,
+   "FF": 1694.0,
+   "class": "A"
+  },
+  "sb_arb_rw": {
+   "instances": 1,
+   "LUT": 1038.0,
+   "FF": 1891.0,
+   "class": "A"
+  },
+  "sb_rd": {
+   "instances": 1,
+   "LUT": 560.0,
+   "FF": 699.0,
+   "class": "A"
+  },
+  "sb_rw": {
+   "instances": 1,
+   "LUT": 986.0,
+   "FF": 1166.0,
+   "class": "A"
+  },
+  "t_rd_sb": {
+   "instances": 1,
+   "LUT": 704.0,
+   "FF": 1077.0,
+   "class": "A"
+  },
+  "w_rd": {
+   "instances": 22,
+   "LUT": 11405.0,
+   "FF": 16808.0,
+   "class": "A"
+  },
+  "xa_ack_split": {
+   "instances": 1,
+   "LUT": 19.0,
+   "FF": 74.0,
+   "class": "A"
+  },
+  "xa_fan_app": {
+   "instances": 1,
+   "LUT": 6.0,
+   "FF": 2.0,
+   "class": "A"
+  },
+  "xa_kvt_merge": {
+   "instances": 1,
+   "LUT": 1063.0,
+   "FF": 22.0,
+   "class": "A"
+  },
+  "xb_ack_merge": {
+   "instances": 1,
+   "LUT": 50.0,
+   "FF": 74.0,
+   "class": "A"
+  },
+  "xb_fan_app": {
+   "instances": 1,
+   "LUT": 5.0,
+   "FF": 2.0,
+   "class": "A"
+  },
+  "xb_kvt_split": {
+   "instances": 1,
+   "LUT": 35.0,
+   "FF": 22.0,
+   "class": "A"
+  }
+ },
+ "lines_written": {
+  "dk-elem (C++)": 4025,
+  "dk-mem (C++)": 2969,
+  "dk-qkv (C++)": 1453,
+  "dk-seq (C++: sequencer, glue, d_anorm, d_embed, task bodies)": 2335,
+  "dk-seq (generator of the top, Python)": 455
+ },
+ "lines_xo": {
+  "A": 319597,
+  "F": 16766,
+  "B": 14444,
+  "C2": 743,
+  "C1": 144,
+  "D": 28924,
+  "E": 714
+ }
+}

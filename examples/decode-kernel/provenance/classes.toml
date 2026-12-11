@@ -1,0 +1,83 @@
+# Origin classes of the 1B decode kernel's cells (provenance/breakdown.py). Every cell of the
+# kernel cell is counted once: by the deepest instance of the hierarchy that holds it (its own
+# resources = the instance's total minus its children's), and that instance's module is put in
+# the FIRST class whose rule matches (order below). A module no rule matches is "unassigned"
+# and reported, never folded into a class. The platform (shell, HBM subsystem) is outside the
+# kernel cell and reported apart (class G).
+#
+# Module names: a synthesised netlist's (Vivado uniquifies: "__parameterized<n>", "__<n>" and
+# "_HD<n>" are stripped before matching). Patterns are Python regular expressions on the whole
+# name (re.fullmatch).
+
+kernel_cell = "level0_i/ulp/dk_top_1/inst"
+
+[pins]   # the FIRST 1B bitstream's pins (2f111f50, the first run below), not the linked tags of
+#          the bitstream on the card (dk-seq 7258d8c, dk-elem 5ad792e, dk-mem 808d739, dk-qkv
+#          cfc807f, dk-attn 2ddc49d, lin4 7f72cca, decode-kernel d17c0b6: see the source files'
+#          places in this tree); the classes below apply to both
+dk_seq = "the first 1B bitstream's integration commit (dk-seq)"
+dk_elem = "d9127d1"
+dk_mem = "2188eb5"
+dk_qkv = "6520c34"
+dk_attn = "48a8bb5"
+lin4 = "7f72cca"
+kernel = "d17c0b6"
+framework = "35c9415 (installed agentsparse; the RTL exports and the floorplan apply ran on it)"
+common_cells = "v1.40.0, 1281545696eb3fcba50ec5b4275993476a3c710e (framework third_party/pin.json)"
+tools = "TAPA 0.1.20250815, Vitis HLS / Vivado 2023.2"
+
+# ---------------------------------------------------------------------------------------------
+[[class]]
+id = "C1"
+name = "floorplan-inserted control (agent-written framework RTL, inserted by asp floorplan apply)"
+how = "module name asp_fp_* (agentsparse/floorplan/rtl)"
+modules = ['asp_fp_\w+']
+sources = ["agentsparse/floorplan/rtl/asp_fp_*.sv"]
+
+[[class]]
+id = "E"
+name = "adopted open third-party cells"
+how = "module name of a file vendored unmodified with its licence header (ETH Zurich / University of Bologna, Solderpad 0.51): pulp-platform common_cells v1.40.0"
+modules = ['spill_register', 'spill_register_flushable', 'stream_fork', 'fifo_v3', 'stream_\w+', 'lzc', 'cf_math_pkg']
+sources = ["agentsparse/harness/lib/third_party/common_cells/src/*.sv"]
+
+[[class]]
+id = "C2"
+name = "agent-written framework cell library (asp_*, used inside the RTL units)"
+how = "module name asp_* other than asp_fp_* (agentsparse/harness/lib/rtl; this project's own header form, no third-party licence)"
+modules = ['asp_\w+']
+sources = ["agentsparse/harness/lib/rtl/asp_*.sv"]
+
+[[class]]
+id = "B"
+name = "agent-written RTL units (attention unit, INT4 linear engine)"
+how = "module names of the RTL exports packed into the .xo: dk-attn (attn_task*, attn_k, spa_*, op_spa, ak_*) and lin4 (lin4_*, l4_*); minus the cells of classes C2 and E inside them, which their own modules carry"
+modules = ['attn_task(_core)?', 'attn_k', 'spa_\w+', 'op_spa', 'ak_\w+', 'lin4_(dec|fork|lane|coll)(_core)?', 'l4_\w+']
+study = { "dk-attn" = ['attn_task(_core)?', 'attn_k', 'spa_\w+', 'op_spa', 'ak_\w+'], "lin4" = ['lin4_\w+', 'l4_\w+'] }
+
+[[class]]
+id = "D"
+name = "TAPA compiler templates (the top's FIFOs, relay stations, memory adapters, control)"
+how = "TAPA's own Verilog assets and its generated top: dk_top (the generated top's own cells), dk_top_fsm, dk_top_control_s_axi, async_mmap, detect_burst, generate_last, fifo*, relay_station"
+modules = ['dk_top', 'dk_top_fsm', 'dk_top_control_s_axi', 'async_mmap', 'detect_burst', 'generate_last', 'fifo', 'fifo_\w+', 'relay_station', 'relay_station_\w+']
+
+[[class]]
+id = "F"
+name = "Vitis HLS operator and control templates inside the HLS tasks"
+how = "a module of an HLS task (prefix <task>_) whose remainder is an HLS library operator or control template: mul_*, mac_*, sparsemux_*, mux_*, icmp_*, flow_control_loop_pipe*, regslice*, fifo_w*, start_for_*, hls_deadlock*, frp_*. No vendor IP core (.xci, floating-point IP) is in the kernel: the float arithmetic is this project's own C++ (FMUL_OWN, FADD_OWN), so it is class A"
+task_suffix = ['mul_\w+', 'mac_\w+', 'sparsemux_\w+', 'mux_\w+', 'icmp_\w+', 'flow_control_loop_pipe\w*', 'regslice\w*', 'fifo_w\w+', 'start_for_\w+', 'hls_deadlock\w*', 'frp_\w+']
+
+[[class]]
+id = "A"
+name = "logic Vitis HLS generated from agent-written C++ tasks"
+how = "the module is an HLS task (the TAPA graph's task names, work/graph.json) or one of its sub-modules (prefix <task>_), after class F; per study by task"
+study = { "dk-elem" = ['d_norm', 'd_quant', 'd_rope', 'd_rscale', 'd_state', 'd_swiglu', 'd_argmax'], "dk-mem" = ['e_rd_sb', 'g_rd_sb', 't_rd_sb', 'r_rd_sb', 'p_wr_sb', 'sb_arb_rd', 'sb_arb_rw', 'sb_rd', 'sb_rw', 'kv_app', 'kv_mem', 'w_rd', 'attn_rmux'], "dk-qkv" = ['d_qkv'], "dk-seq" = ['K_seq', 'K_demux', 'K_merge', 'K_stat_sb', 'K_fan_w', 'K_fan_kv', 'K_mrg_app', 'K_scan_kvm', 'K_scan_rmux', 'd_embed', 'd_anorm', 'xa_fan_app', 'xa_kvt_merge', 'xa_ack_split', 'xb_fan_app', 'xb_kvt_split', 'xb_ack_merge'] }
+
+# Source lines (breakdown.py --lines): written sources per study (the C++ the HLS tasks compile,
+# the RTL of the units), and the Verilog in the packed .xo per class (generated or copied).
+[lines.written]
+"dk-elem (C++)" = ["hw/elem/hls/*.h", "hw/elem/tapa/*.h"]
+"dk-mem (C++)" = ["hw/mem/hls/*.h", "hw/mem/tapa/*.h"]
+"dk-qkv (C++)" = ["hw/qkv/hls/*.h"]
+"dk-seq (C++: sequencer, glue, d_anorm, d_embed, task bodies)" = ["hw/seq/*.h", "hw/seq/gen/*.h", "hw/glue/*.h", "sim/anorm/d_anorm_top.h", "hw/tapa/dk_kernel.cpp"]
+"dk-seq (generator of the top, Python)" = ["hw/tapa/gen_dk_top.py"]

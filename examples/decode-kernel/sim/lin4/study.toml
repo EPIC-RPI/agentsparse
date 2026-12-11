@@ -1,0 +1,106 @@
+# The one description of this study (contract docs/contracts/study.md in the agentsparse
+# package). `asp new` fills [study] and [harness]; edit the rest by hand.
+
+[study]
+name       = "lin4"
+visibility = "open"            # or "private"
+flavor     = "rtl"             # or "hls"
+top        = "l4_unit"
+units      = ["l4_unit", "l4_coll", "l4_lin", "l4_eng", "l4_tdec", "l4_tfork", "l4_tlane", "l4_tcoll", "l4_split"]  # the lane group (harness unit), the collector, the engine, the engine with its decoder; the engine as separate tasks (decoder, broadcast, lane group, collector: called tasks, a call ended by END) and those joined by FIFOs
+package    = "0.2.0.dev0"      # package version the study was last run against
+# framework     = "<commit>"   # optional: pins the records to one framework commit
+# framework_pin = "warn"       # with framework: keep records off the pin, marked
+
+[target]
+clk_mhz = 300
+part    = "site"               # FPGA part from the site config, or an explicit part
+asic    = "none"               # ASAP7 is above the brief's stop tier (synth_fpga)
+
+[harness]
+name     = "stream"  # "memory-path", "stream", "operator", "mem-ctrl", "replay", "none"
+baseline = "st_passthrough"  # baseline unit in that harness
+unit     = "l4_unit"
+
+[style]
+max_module_statements = 120    # S10 ceiling in statements (hardware-style 1.4; 200 structural)
+waivers = []                   # { file = "hw/rtl/x.sv", rule = ["S9"], reason = "why" }
+
+# [seam]                       # optional; absent means standalone. Only for a unit that
+# manifest = "model/arch.json" # must fit a slot of an existing design (kernel-slot).
+# slot     = "cu"
+
+# [build]                      # optional: where build outputs go (default build/ here)
+# dir = "/data/$USER/builds/my-study"   # ~ and $VAR expanded; or set ASP_BUILD_DIR
+
+# [baseline]                   # optional: the baseline is a point of this same unit
+# params = {DENSE = 1}         # the values that make it the baseline
+
+# [prove]                      # optional: asp prove budgets (a file's `// prove:` line wins)
+# timeout = 300                # seconds per task; also depth, cover_depth, engine, jobs
+# depth   = 20
+
+# Planted faults the checks must catch (contract proposal P3; verification.md, "Declared
+# negative controls"). Their records are evidence about the checks, not the design.
+[[negative_control]]
+variant = "mutant-acc42"
+why     = "a 42-bit accumulator, one bit below the head row's bound (43 bits): the harness must report the head rows at the bound not bit-exact (asp harness sim --points mutant_points.json --set ACC_W=42 --variant mutant-acc42)"
+params  = { ACC_W = 42 }
+
+[[negative_control]]
+variant = "mutant-swap"
+why     = "lanes 3 and 40 swapped in l4_slice (hw/mutants/swap/l4_slice.sv replaces the module): the harness must report rows with unequal weights not bit-exact (asp harness sim --points mutant_points.json --src hw/mutants/swap/l4_slice.sv --variant mutant-swap)"
+
+[[negative_control]]
+variant = "mutant-nodrain"
+why     = "l4_wdrain never drops a frame's rest (the lane group before K1): a run of no rows on a two-word frame leaves one word, which the next good run reads as its first header, so that run must not be bit-exact (asp harness sim --points nodrain_points.json --src hw/mutants/nodrain/l4_wdrain.sv --variant mutant-nodrain)"
+
+[[negative_control]]
+variant = "mutant-site8"
+why     = "l4_xload without the site high-byte check (before a review): a vector with site 0x0104 passes as site 4, so the head rows after it carry values where x_err and acc 0 are expected, and must not be bit-exact (asp harness sim --points site_points.json --src hw/mutants/site8/l4_xload.sv --variant mutant-site8)"
+
+[[negative_control]]
+variant = "mutant-earlygo"
+why     = "l4_rowctl starting its run at the vector's load end, without its go (the lane group before run_go): a run whose command comes after its load reads a stale configuration, so the lane bench's the_config_is_read_at_go must fail (no recording path yet: a framework limitation noted by the study; scratch run only)"
+
+[[negative_control]]
+variant = "mutant-noreload"
+why     = "l4_rowctl ignoring a vector offered while its run waits for its go (the lane group before a review): the row-control bench's a_vector_before_the_go_is_loaded_again must fail, and a second LOADX with no RUN between hangs the engine (hw/mutants/noreload/l4_rowctl.sv; no recording path: a framework limitation noted by the study; scratch run only)"
+
+[[negative_control]]
+variant = "mutant-nomark"
+why     = "l4_cout leaving a run with a late row error as an unmarked full-length frame (the collector before a review): the benches of l4_cout, l4_coll and l4_eng must report the frame's last word unequal (hw/mutants/nomark/l4_cout.sv; no recording path: F36; scratch run only)"
+
+[[negative_control]]
+variant = "mutant-endcum"
+why     = "l4_calls clearing its command count at reset only (the decoder before a review): a second call's END answers both calls' commands, so the benches of l4_calls, l4_cmd and l4_eng (two sessions, no reset) must fail (hw/mutants/endcum/l4_calls.sv; no recording path: F36; scratch run only)"
+
+# Files taken from the kernel study (contract proposal P4), block printed by
+# `asp depends pin kernel ../decode-kernel bc5ad25... model/...` (re-pinned from ba32df0, c9c7eee, 31ee3f9, then edc092d, 2026-11-27). dk_emu and dk_pack are
+# the sources of the functions model/dk_vendor.py copies verbatim, dk_config of its
+# constants; dk_fp, dk_kv and dk_run are what model/kernel_frames.py imports at the pin; dk_graph is
+# the definition of the engine's behaviour on commands, which model/test_l4c_graph.py runs
+# beside model/l4c.py::decode.
+# No `copy`: dk_vendor.py holds excerpts of two files, not a whole-file copy, so
+# model/test_dk_vendor.py still checks the excerpts function by function.
+[[depends]]
+name   = "kernel"
+path   = "../decode-kernel"
+commit = "bc5ad25dc5dd67198c69279d91470d0ef0de38fc"
+files  = [
+  { path = "model/dk_emu.py", sha256 = "76675f38c6737bdc41e1fa19509a64bf58e48ab54d12bb7c1bd0762489b7c454" },
+  { path = "model/dk_pack.py", sha256 = "7c68a7a1bc0cf3e50e7e5af71a43e48c23f1c36425f8745294e0278504a692a0" },
+  { path = "model/dk_config.py", sha256 = "a670f6fa54912df13ae564812135d07cc98a7e95e0c8459b935353c7b5e51228" },
+  { path = "model/dk_fp.py", sha256 = "5577697dcadf14747efb2920ed09b140dbf84f4824ff733db43ad770684e1ee2" },
+  { path = "model/dk_kv.py", sha256 = "b240333b0ae07148403dc3fddbaec4a0111c1e50a3fa1c0d05760f10a323aade" },
+  { path = "model/dk_run.py", sha256 = "4ef0f3ca649218385ae4d93639f2bc4d15f2b18f21a6f914f5e99f82d3a4bd98" },
+  { path = "model/dk_graph.py", sha256 = "97b80a0704f885cc76e6839eb18c6434bf97f04dcd5a5b3ef3df4268fd80aa1d" },
+]
+
+[dossier]                      # what the dossier's trade-off table shows
+axes       = []                # one row: shapes are harness knobs, not parameters (F16)
+fixed      = { LANE_PIPE = 2 }  # the design point (model/config.py); LANE_PIPE = 1 is the comparison (F27)
+replicates = ["seed", "port", "rows", "data", "a4", "bad", "source", "consumer"]
+units      = ["l4_unit"]
+links      = ["cost"]
+
+# The package's docs/contracts/study.md lists every section and key.

@@ -1,0 +1,394 @@
+{
+ "what": "the attention unit's spa_frame.write_kv_image raw tail (boundary 0, no sink) and spa_core.kappa_fixed, frozen on seeded inputs",
+ "codes": "np.random.default_rng([seed, 0x7A11]): k, v integers(-127, 128, (n, 64)), sv integers(1, 65536, n)",
+ "source": "torch-model-injector studies/tmi_studies/units, commit 2abdf61",
+ "T": 16,
+ "D": 64,
+ "tails": [
+  {
+   "seed": 1,
+   "n": 40,
+   "bytes": 6240,
+   "sha256": "31fde6812471040e7aa4a2a39e982eed18b6eda4af325d0a4bd1288481c2064c"
+  },
+  {
+   "seed": 2,
+   "n": 16,
+   "bytes": 2080,
+   "sha256": "6238f0398d6840e9e9d1049366b65c47f9cdc2369d7c23d0d01a91338f9cd1d5"
+  },
+  {
+   "seed": 3,
+   "n": 1,
+   "bytes": 2080,
+   "sha256": "b7097204d3b60828e6638a8c1cf9d6a792d5ff527def54b1438b27586cc15db7"
+  },
+  {
+   "seed": 4,
+   "n": 33,
+   "bytes": 6240,
+   "sha256": "e401adddcadaa132e2596d599b80ccdc6f4885e7e732ab5d6961be1db3f314f3"
+  }
+ ],
+ "kappa": [
+  {
+   "bits": "0x3f000080",
+   "kappa_q": 32769,
+   "kf": 16
+  },
+  {
+   "bits": "0x3f000180",
+   "kappa_q": 32770,
+   "kf": 16
+  },
+  {
+   "bits": "0x3c7fff80",
+   "kappa_q": 32768,
+   "kf": 21
+  },
+  {
+   "bits": "0x41000080",
+   "kappa_q": 32769,
+   "kf": 12
+  },
+  {
+   "bits": "0x3effffff",
+   "kappa_q": 32768,
+   "kf": 16
+  },
+  {
+   "bits": "0x3f7fff80",
+   "kappa_q": 32768,
+   "kf": 15
+  },
+  {
+   "bits": "0x3c23d70a",
+   "kappa_q": 41943,
+   "kf": 22
+  },
+  {
+   "bits": "0x3b8b96da",
+   "kappa_q": 35735,
+   "kf": 23
+  },
+  {
+   "bits": "0x3a65b1e7",
+   "kappa_q": 58802,
+   "kf": 26
+  },
+  {
+   "bits": "0x3c7a4068",
+   "kappa_q": 64064,
+   "kf": 22
+  },
+  {
+   "bits": "0x3059e352",
+   "kappa_q": 55779,
+   "kf": 46
+  },
+  {
+   "bits": "0x3c85e8b7",
+   "kappa_q": 34281,
+   "kf": 21
+  },
+  {
+   "bits": "0x37446785",
+   "kappa_q": 50280,
+   "kf": 32
+  },
+  {
+   "bits": "0x37fccfd3",
+   "kappa_q": 64720,
+   "kf": 31
+  },
+  {
+   "bits": "0x39c4c4c5",
+   "kappa_q": 50373,
+   "kf": 27
+  },
+  {
+   "bits": "0x3f2ec006",
+   "kappa_q": 44736,
+   "kf": 16
+  },
+  {
+   "bits": "0x30d5ff3d",
+   "kappa_q": 54783,
+   "kf": 45
+  },
+  {
+   "bits": "0x344ecd27",
+   "kappa_q": 52941,
+   "kf": 38
+  },
+  {
+   "bits": "0x35f1352d",
+   "kappa_q": 61749,
+   "kf": 35
+  },
+  {
+   "bits": "0x38da75aa",
+   "kappa_q": 55926,
+   "kf": 29
+  },
+  {
+   "bits": "0x3654d259",
+   "kappa_q": 54482,
+   "kf": 34
+  },
+  {
+   "bits": "0x32080cc1",
+   "kappa_q": 34829,
+   "kf": 42
+  },
+  {
+   "bits": "0x30b3a6e7",
+   "kappa_q": 45991,
+   "kf": 45
+  },
+  {
+   "bits": "0x30040765",
+   "kappa_q": 33799,
+   "kf": 46
+  },
+  {
+   "bits": "0x30c17878",
+   "kappa_q": 49528,
+   "kf": 45
+  },
+  {
+   "bits": "0x324e7f2c",
+   "kappa_q": 52863,
+   "kf": 42
+  },
+  {
+   "bits": "0x3f7cbb17",
+   "kappa_q": 64699,
+   "kf": 16
+  },
+  {
+   "bits": "0x32f5d14a",
+   "kappa_q": 62929,
+   "kf": 41
+  },
+  {
+   "bits": "0x3a1c99c3",
+   "kappa_q": 40090,
+   "kf": 26
+  },
+  {
+   "bits": "0x3ba106fb",
+   "kappa_q": 41223,
+   "kf": 23
+  },
+  {
+   "bits": "0x33a28956",
+   "kappa_q": 41609,
+   "kf": 39
+  },
+  {
+   "bits": "0x345feb00",
+   "kappa_q": 57323,
+   "kf": 38
+  },
+  {
+   "bits": "0x36bddf33",
+   "kappa_q": 48607,
+   "kf": 33
+  },
+  {
+   "bits": "0x341486e6",
+   "kappa_q": 38023,
+   "kf": 38
+  },
+  {
+   "bits": "0x3f199220",
+   "kappa_q": 39314,
+   "kf": 16
+  },
+  {
+   "bits": "0x32c132f0",
+   "kappa_q": 49459,
+   "kf": 41
+  },
+  {
+   "bits": "0x3de9fc18",
+   "kappa_q": 59900,
+   "kf": 19
+  },
+  {
+   "bits": "0x3c5d3ab2",
+   "kappa_q": 56635,
+   "kf": 22
+  },
+  {
+   "bits": "0x3d15e8a4",
+   "kappa_q": 38377,
+   "kf": 20
+  },
+  {
+   "bits": "0x31cb37b1",
+   "kappa_q": 52024,
+   "kf": 43
+  },
+  {
+   "bits": "0x36150fcc",
+   "kappa_q": 38160,
+   "kf": 34
+  },
+  {
+   "bits": "0x39bc0629",
+   "kappa_q": 48134,
+   "kf": 27
+  },
+  {
+   "bits": "0x37a450b9",
+   "kappa_q": 42065,
+   "kf": 31
+  },
+  {
+   "bits": "0x3a52287b",
+   "kappa_q": 53800,
+   "kf": 26
+  },
+  {
+   "bits": "0x3a7d1a74",
+   "kappa_q": 64794,
+   "kf": 26
+  },
+  {
+   "bits": "0x3a467ded",
+   "kappa_q": 50814,
+   "kf": 26
+  },
+  {
+   "bits": "0x30f143e1",
+   "kappa_q": 61764,
+   "kf": 45
+  },
+  {
+   "bits": "0x3eddb4d3",
+   "kappa_q": 56757,
+   "kf": 17
+  },
+  {
+   "bits": "0x389c9a80",
+   "kappa_q": 40091,
+   "kf": 29
+  },
+  {
+   "bits": "0x3e012280",
+   "kappa_q": 33059,
+   "kf": 18
+  },
+  {
+   "bits": "0x34351e80",
+   "kappa_q": 46367,
+   "kf": 38
+  },
+  {
+   "bits": "0x359a8180",
+   "kappa_q": 39554,
+   "kf": 35
+  },
+  {
+   "bits": "0x3da27480",
+   "kappa_q": 41589,
+   "kf": 19
+  },
+  {
+   "bits": "0x32e5a180",
+   "kappa_q": 58786,
+   "kf": 41
+  },
+  {
+   "bits": "0x35cba980",
+   "kappa_q": 52138,
+   "kf": 35
+  },
+  {
+   "bits": "0x3a86fe80",
+   "kappa_q": 34559,
+   "kf": 25
+  },
+  {
+   "bits": "0x31e51380",
+   "kappa_q": 58644,
+   "kf": 43
+  },
+  {
+   "bits": "0x3d7c8280",
+   "kappa_q": 64643,
+   "kf": 20
+  },
+  {
+   "bits": "0x3385ff80",
+   "kappa_q": 34304,
+   "kf": 39
+  },
+  {
+   "bits": "0x38706080",
+   "kappa_q": 61537,
+   "kf": 30
+  },
+  {
+   "bits": "0x3de12380",
+   "kappa_q": 57636,
+   "kf": 19
+  },
+  {
+   "bits": "0x3db37180",
+   "kappa_q": 45938,
+   "kf": 19
+  },
+  {
+   "bits": "0x3d84df80",
+   "kappa_q": 34016,
+   "kf": 19
+  },
+  {
+   "bits": "0x34c01180",
+   "kappa_q": 49170,
+   "kf": 37
+  },
+  {
+   "bits": "0x30497980",
+   "kappa_q": 51578,
+   "kf": 46
+  },
+  {
+   "bits": "0x3c0fab80",
+   "kappa_q": 36780,
+   "kf": 22
+  },
+  {
+   "bits": "0x3af75780",
+   "kappa_q": 63320,
+   "kf": 25
+  },
+  {
+   "bits": "0x3bf33c80",
+   "kappa_q": 62269,
+   "kf": 23
+  }
+ ],
+ "sink_tails": [
+  {
+   "seed": 21,
+   "n": 1100,
+   "boundary": 48,
+   "tail_base": 18464,
+   "bytes": 137280,
+   "sha256": "fe3b49cb972538f74a9e421e34fe31a4538bca7f8fcc6df686f9880b9372e7bc"
+  },
+  {
+   "seed": 22,
+   "n": 200,
+   "boundary": 16,
+   "tail_base": 18464,
+   "bytes": 24960,
+   "sha256": "17b6a6e6956c58edb30537fd42ae738092abae02961fe8bc511848185adb8076"
+  }
+ ],
+ "sink_codes": "np.random.default_rng([seed, 0x7A11]): k, v integers(-127, 128, (n, 64)), sv integers(1, 65536, n); pages arange(boundary) in 16s, centroids 0; the tail holds tokens boundary .. n-1"
+}

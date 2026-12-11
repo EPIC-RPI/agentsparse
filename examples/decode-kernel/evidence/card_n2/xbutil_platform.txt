@@ -1,0 +1,23 @@
+
+-------------------------------------------------
+[0000:41:00.1] : xilinx_u280_gen3x16_xdma_base_1
+-------------------------------------------------
+Platform
+  XSA Name               : xilinx_u280_gen3x16_xdma_base_1 
+  Logic UUID             : 283BAB8F-654D-8674-968F-4DA57F7FA5D7 
+  FPGA Name              :  
+  JTAG ID Code           : 0x14b7d093 
+  DDR Size               : 0 Bytes
+  DDR Count              : 0 
+  Mig Calibrated         : true 
+  P2P Status             : disabled 
+  Performance Mode       : not supported 
+  P2P IO space required  : 64 GB
+
+Clocks
+  DATA_CLK (Data)        : 299 MHz
+  KERNEL_CLK (Kernel)    : 500 MHz
+  hbm_aclk (System)      : 450 MHz
+
+Mac Addresses            : (removed for publication)
+

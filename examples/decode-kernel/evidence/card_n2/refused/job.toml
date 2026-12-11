@@ -1,0 +1,143 @@
+xclbin = "<data>/dk-seq/link_1b_n2/dk_top.xclbin"
+kernel = "dk_top"
+timeout_s = 600
+outdir = "buf"
+
+[buffers.w_0]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_0.bin"
+
+[buffers.w_1]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_1.bin"
+
+[buffers.w_2]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_2.bin"
+
+[buffers.w_3]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_3.bin"
+
+[buffers.w_4]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_4.bin"
+
+[buffers.w_5]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_5.bin"
+
+[buffers.w_6]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_6.bin"
+
+[buffers.w_7]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_7.bin"
+
+[buffers.w_8]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_8.bin"
+
+[buffers.w_9]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_9.bin"
+
+[buffers.w_10]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_10.bin"
+
+[buffers.w_11]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_11.bin"
+
+[buffers.w_12]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_12.bin"
+
+[buffers.w_13]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_13.bin"
+
+[buffers.w_14]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_14.bin"
+
+[buffers.w_15]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_15.bin"
+
+[buffers.w_16]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_16.bin"
+
+[buffers.w_17]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_17.bin"
+
+[buffers.w_18]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_18.bin"
+
+[buffers.w_19]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_19.bin"
+
+[buffers.w_20]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_20.bin"
+
+[buffers.w_21]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/common/w_21.bin"
+
+[buffers.kv_0]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/calls/dense16/kv_0.bin"
+read = "kv_0.bin"
+
+[buffers.kv_1]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/calls/dense16/kv_1.bin"
+read = "kv_1.bin"
+
+[buffers.kv_2]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/calls/dense16/kv_2.bin"
+read = "kv_2.bin"
+
+[buffers.kv_3]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/calls/dense16/kv_3.bin"
+read = "kv_3.bin"
+
+[buffers.kv_4]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/calls/dense16/kv_4.bin"
+read = "kv_4.bin"
+
+[buffers.kv_5]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/calls/dense16/kv_5.bin"
+read = "kv_5.bin"
+
+[buffers.kv_6]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/calls/dense16/kv_6.bin"
+read = "kv_6.bin"
+
+[buffers.kv_7]
+file = "<data>/dk-export/card_l1b_hadq_m2/images/calls/dense16/kv_7.bin"
+read = "kv_7.bin"
+
+[buffers.sba]
+file = "<data>/card-sessions/card_dry/dense16/sba.bin"
+
+[buffers.sbb]
+file = "<data>/card-sessions/card_dry/dense16/sbb.bin"
+read = "sbb.bin"
+
+[scalars]
+n_steps = 1
+pos0 = 16
+tok0 = 7690
+mode = 0
+probe = 0
+eos = 0
+attn_frames = 64
+attn_dense = 1
+attn_frames_u = 64
+attn_dense_u = 1
+probe_w = 0
+kv_bytes_rmux = 131072
+kv_bytes_mem = 131072
+kv_bytes_app = 131072
+rmux_eng0 = 0
+rmux_eng1 = 1
+kv_cap = 16
+hq_f0 = 353700882
+hq_f1 = 353637397
+hq_f2 = 320017429
+hq_f3 = 235934483
+opnd_base_0 = 0
+opnd_base_1 = 0
+opnd_base_2 = 0
+opnd_base_3 = 0
+opnd_bytes_0 = 0
+opnd_bytes_1 = 2147483648
+opnd_bytes_2 = 0
+opnd_bytes_3 = 0
+
+[record]
+workload = "card_l1b_hadq_m2/refused_kv_cap"

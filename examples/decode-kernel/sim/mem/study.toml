@@ -1,0 +1,134 @@
+# The one description of this study (contract docs/contracts/study.md in the agentsparse
+# package). `asp new` fills [study] and [harness]; edit the rest by hand.
+
+[study]
+name       = "dk-mem"
+visibility = "open"            # or "private"
+flavor     = "hls"             # or "rtl"
+top        = "w_rd"
+package    = "0.2.0.dev0"      # package version the study was last run against
+# framework     = "<commit>"   # optional: pins the records to one framework commit
+# framework_pin = "warn"       # with framework: keep records off the pin, marked
+
+[target]
+clk_mhz = 300
+part    = "site"               # FPGA part from the site config, or an explicit part
+asic    = "none"               # ASAP7 is above this study's stop tier (synth_fpga)
+
+[harness]
+name     = "none"              # "memory-path", "stream", "operator", "mem-ctrl", "replay", "none"
+baseline = "none"              # baseline unit in that harness
+
+[style]
+max_module_statements = 120    # S10 ceiling in statements (hardware-style 1.4; 200 structural)
+waivers = [
+  { file = "hw/hls/*.cpp", rule = ["H1", "H4"], reason = "seven Vitis tops, one per memory task: the hls flow and lint take one [study] top (a framework limitation noted by the study); each top calls its task's core, a template over its stream types so that TAPA compiles the same core (lint does not see templated stage functions, a framework limitation noted by the study)" },
+  { file = "hw/hls/directives.tcl", rule = ["H3"], reason = "trip counts for csynth's estimate on templated stage functions, which lint does not see (a framework limitation noted by the study)" },
+]
+
+# [seam]                       # optional; absent means standalone. Only for a unit that
+# manifest = "model/arch.json" # must fit a slot of an existing design (kernel-slot).
+# slot     = "cu"
+
+[build]                        # run outputs stay off the root disk and out of tool repositories
+dir = "build"
+# A host whose site.json sets build_root needs no [build] dir: each study builds under it.
+
+# [baseline]                   # optional: the baseline is a point of this same unit
+# params = {DENSE = 1}         # the values that make it the baseline
+
+# [prove]                      # optional: asp prove budgets (a file's `// prove:` line wins)
+# timeout = 300                # seconds per task; also depth, cover_depth, engine, jobs
+# depth   = 20
+
+# [dossier]                    # optional: what the dossier's trade-off table shows
+# axes = ["N"]                 # its row parameters
+
+# The package's docs/contracts/study.md lists every section and key.
+
+# Planted faults the checks must catch (TB_DEFECT in the cores; 0 in the design). Each runs
+# `asp regress --through sim_c --set TB_DEFECT=N --variant <variant>` and must fail.
+[[negative_control]]
+variant = "defect-wrd-last"
+why     = "w_rd sets last one beat early: every STREAM's wb frame must differ from the golden"
+params  = { TB_DEFECT = 1 }
+
+[[negative_control]]
+variant = "defect-kvmem-4k"
+why     = "kv_mem serves a read across 4 KiB instead of refusing it: kvmem_l0h1's request at 4,064 must differ"
+params  = { TB_DEFECT = 2 }
+
+[[negative_control]]
+variant = "defect-kvmem-tag"
+why     = "kv_mem returns a request's last beat with the wrong tag: every kv_mem case must differ"
+params  = { TB_DEFECT = 3 }
+
+[[negative_control]]
+variant = "defect-kvapp-nosplit"
+why     = "kv_app issues a write across 4 KiB as one burst: the 4 KiB cases (kvapp_4k, kvapp_b6176) must differ"
+params  = { TB_DEFECT = 4 }
+
+[[negative_control]]
+variant = "defect-kvapp-held"
+why     = "kv_app writes the sv beat without the page's earlier tokens (the held beat not kept): the append cases must differ"
+params  = { TB_DEFECT = 5 }
+
+[[negative_control]]
+variant = "defect-rowrd-row"
+why     = "g_rd and r_rd read the row after the one asked: grd and rrd must differ"
+params  = { TB_DEFECT = 6 }
+
+[[negative_control]]
+variant = "defect-rmux-bound"
+why     = "attn_rmux forwards a request past kv_bytes: the rmux case must differ"
+params  = { TB_DEFECT = 7 }
+
+[[negative_control]]
+variant = "defect-sb-route"
+why     = "the small-buffer arbiter routes its second read's answer to the next client: sbrd_mix, sbrw_mix, the interleaved cases and the joined sba / sbb cases must differ"
+params  = { TB_DEFECT = 8 }
+
+[[negative_control]]
+variant = "defect-sb-base"
+why     = "the small-buffer server offsets every access by one beat: every sb case must differ"
+params  = { TB_DEFECT = 9 }
+
+[[negative_control]]
+variant = "defect-sb-tag"
+why     = "the small-buffer arbiter tags every request with the next client: the server checks the wrong client's regions and names it in the status word; every multi-client sb case must differ"
+params  = { TB_DEFECT = 12 }
+
+# The kernel study's files this study's golden reads, at the commit of the contract
+# the revision after a review part 2 and its follow-ups (fea7bf6, 2026-11-27; dk_graph.py, the error-path model). No `copy`: model/kernel_src.py exports them from that commit
+# with `git archive` into the build directory and imports them from there, never from the
+# kernel study's working tree (another builder edits it).
+[[depends]]
+name   = "kernel"
+path   = "../decode-kernel"
+commit = "7f38915e335bdb4487823f7c5604731035df8615"
+files  = [
+  { path = "model/dk_pack.py", sha256 = "df19a170141a573df1e603a40c293a29d52edf6091b7fd1b31dcff1f0f15ecb6" },
+  { path = "model/dk_kv.py", sha256 = "b240333b0ae07148403dc3fddbaec4a0111c1e50a3fa1c0d05760f10a323aade" },
+  { path = "model/dk_config.py", sha256 = "d72ad2a2a8efa0510e449ad40e2773365b6f53c3b1eadc48e57df4d1ff3c7644" },
+  { path = "model/dk_emu.py", sha256 = "2d93680b2a90eacda78fb5dea6185fa89c3531d914530630f44b30321ccf90b1" },
+  { path = "model/dk_fp.py", sha256 = "5577697dcadf14747efb2920ed09b140dbf84f4824ff733db43ad770684e1ee2" },
+  { path = "model/dk_run.py", sha256 = "4ef0f3ca649218385ae4d93639f2bc4d15f2b18f21a6f914f5e99f82d3a4bd98" },
+  { path = "model/dk_standin.py", sha256 = "4d15b26b497b7e48a742a09a29392afc7941184cf4d94394a203e17b954a520c" },
+  { path = "system_toyD.toml", sha256 = "ba14772c35c33e6b2ee98faf5744a9aa7c127da328894c6096b6488aad1c1eee" },
+  { path = "model/dk_graph.py", sha256 = "db7ff5f2ea8d11fc920e9401371ffa3169bb013b146eea04472e73841c14e835" },
+]
+
+# The lane group's golden (lin4 at its head of 2026-11-27) for the joined test
+# w_rd -> l4_unit (model/join_l4.py): exported with git archive, run in its own process.
+[[depends]]
+name   = "lin4"
+path   = "../lin4"
+commit = "8f5fea94c9dec73b6a0535e98b0dd4dc367a9366"
+files  = [
+  { path = "model/l4.py", sha256 = "d55b8617eb2ec3551ab78bbf8ba433d264e57cbac8d902c9b23e37c831fa6b12" },
+  { path = "model/l4_unit.py", sha256 = "fbee055e636afa67a3ce6f3d6bba40f25dd31f698109b0938f7235cce5fae027" },
+  { path = "model/kernel_frames.py", sha256 = "2aeb7a58efa31acd474360f1199333fb11696c1092522940db971c4ed8e1aac5" },
+  { path = "model/dk_vendor.py", sha256 = "6f4592ed9e0df82f2e235b2cd5b92c56c0503394fd7553c63adebca099fccbcd" },
+  { path = "model/config.py", sha256 = "3570b8a44db486f4f0085e06e6432363c362b9950794b8dc4b945b8082bebafb" },
+  { path = "hw/rtl/l4_unit.sv", sha256 = "5eb2f788e09f05208d8f12625cef53d89ccdd96e5bebab7243441d2a42510e00" },
+]

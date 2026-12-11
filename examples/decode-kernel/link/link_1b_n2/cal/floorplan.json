@@ -1,0 +1,1265 @@
+{
+ "format": "agentsparse-floorplan/1",
+ "top": "SkelTop",
+ "strategy": "SLR_LEVEL_FLOORPLANNING",
+ "slr": {
+  "Attn_0": 2,
+  "Attn_1": 2,
+  "BeatSink_0": 0,
+  "Dones_0": 0,
+  "GatherK_0": 0,
+  "GatherK_1": 0,
+  "GatherW_0": 1,
+  "Lane_0": 1,
+  "Lane_1": 1,
+  "Lane_10": 1,
+  "Lane_11": 1,
+  "Lane_12": 1,
+  "Lane_13": 1,
+  "Lane_14": 1,
+  "Lane_15": 1,
+  "Lane_16": 1,
+  "Lane_17": 1,
+  "Lane_18": 1,
+  "Lane_19": 1,
+  "Lane_2": 1,
+  "Lane_20": 1,
+  "Lane_21": 1,
+  "Lane_3": 1,
+  "Lane_4": 1,
+  "Lane_5": 1,
+  "Lane_6": 1,
+  "Lane_7": 1,
+  "Lane_8": 1,
+  "Lane_9": 1,
+  "Prod_0": 0,
+  "Prod_1": 0,
+  "Prod_2": 0,
+  "Prod_3": 0,
+  "Prod_4": 0,
+  "Prod_5": 0,
+  "Prod_6": 0,
+  "Prod_7": 0,
+  "Seq_0": 0,
+  "StatWr_0": 0,
+  "attn_rmux_0": 0,
+  "attn_rmux_1": 0,
+  "kv_app_0": 0,
+  "kv_app_1": 0,
+  "kv_app_2": 0,
+  "kv_app_3": 0,
+  "kv_app_4": 0,
+  "kv_app_5": 0,
+  "kv_app_6": 0,
+  "kv_app_7": 0,
+  "kv_mem_0": 0,
+  "kv_mem_1": 0,
+  "kv_mem_2": 0,
+  "kv_mem_3": 0,
+  "kv_mem_4": 0,
+  "kv_mem_5": 0,
+  "kv_mem_6": 0,
+  "kv_mem_7": 0,
+  "w_rd_0": 0,
+  "w_rd_1": 0,
+  "w_rd_10": 0,
+  "w_rd_11": 0,
+  "w_rd_12": 0,
+  "w_rd_13": 0,
+  "w_rd_14": 0,
+  "w_rd_15": 0,
+  "w_rd_16": 0,
+  "w_rd_17": 0,
+  "w_rd_18": 0,
+  "w_rd_19": 0,
+  "w_rd_2": 0,
+  "w_rd_20": 0,
+  "w_rd_21": 0,
+  "w_rd_22": 0,
+  "w_rd_3": 0,
+  "w_rd_4": 0,
+  "w_rd_5": 0,
+  "w_rd_6": 0,
+  "w_rd_7": 0,
+  "w_rd_8": 0,
+  "w_rd_9": 0
+ },
+ "fifos": {
+  "ack0_0": {
+   "from": "kv_app_0",
+   "to": "Prod_0",
+   "dist": 0,
+   "path": 1
+  },
+  "ack0_1": {
+   "from": "kv_app_1",
+   "to": "Prod_1",
+   "dist": 0,
+   "path": 1
+  },
+  "ack0_2": {
+   "from": "kv_app_2",
+   "to": "Prod_2",
+   "dist": 0,
+   "path": 1
+  },
+  "ack0_3": {
+   "from": "kv_app_3",
+   "to": "Prod_3",
+   "dist": 0,
+   "path": 1
+  },
+  "ack1_0": {
+   "from": "kv_app_4",
+   "to": "Prod_4",
+   "dist": 0,
+   "path": 1
+  },
+  "ack1_1": {
+   "from": "kv_app_5",
+   "to": "Prod_5",
+   "dist": 0,
+   "path": 1
+  },
+  "ack1_2": {
+   "from": "kv_app_6",
+   "to": "Prod_6",
+   "dist": 0,
+   "path": 1
+  },
+  "ack1_3": {
+   "from": "kv_app_7",
+   "to": "Prod_7",
+   "dist": 0,
+   "path": 1
+  },
+  "acmd0_0": {
+   "from": "Seq_0",
+   "to": "kv_app_0",
+   "dist": 0,
+   "path": 1
+  },
+  "acmd0_1": {
+   "from": "Seq_0",
+   "to": "kv_app_1",
+   "dist": 0,
+   "path": 1
+  },
+  "acmd0_2": {
+   "from": "Seq_0",
+   "to": "kv_app_2",
+   "dist": 0,
+   "path": 1
+  },
+  "acmd0_3": {
+   "from": "Seq_0",
+   "to": "kv_app_3",
+   "dist": 0,
+   "path": 1
+  },
+  "acmd1_0": {
+   "from": "Seq_0",
+   "to": "kv_app_4",
+   "dist": 0,
+   "path": 1
+  },
+  "acmd1_1": {
+   "from": "Seq_0",
+   "to": "kv_app_5",
+   "dist": 0,
+   "path": 1
+  },
+  "acmd1_2": {
+   "from": "Seq_0",
+   "to": "kv_app_6",
+   "dist": 0,
+   "path": 1
+  },
+  "acmd1_3": {
+   "from": "Seq_0",
+   "to": "kv_app_7",
+   "dist": 0,
+   "path": 1
+  },
+  "adone0_0": {
+   "from": "kv_app_0",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "adone0_1": {
+   "from": "kv_app_1",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "adone0_2": {
+   "from": "kv_app_2",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "adone0_3": {
+   "from": "kv_app_3",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "adone1_0": {
+   "from": "kv_app_4",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "adone1_1": {
+   "from": "kv_app_5",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "adone1_2": {
+   "from": "kv_app_6",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "adone1_3": {
+   "from": "kv_app_7",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "arec0": {
+   "from": "Attn_0",
+   "to": "StatWr_0",
+   "dist": 2,
+   "path": 3
+  },
+  "arec1": {
+   "from": "Attn_1",
+   "to": "StatWr_0",
+   "dist": 2,
+   "path": 3
+  },
+  "areq0": {
+   "from": "Attn_0",
+   "to": "attn_rmux_0",
+   "dist": 2,
+   "path": 3
+  },
+  "areq1": {
+   "from": "Attn_1",
+   "to": "attn_rmux_1",
+   "dist": 2,
+   "path": 3
+  },
+  "arsp0": {
+   "from": "attn_rmux_0",
+   "to": "Attn_0",
+   "dist": 2,
+   "path": 3
+  },
+  "arsp1": {
+   "from": "attn_rmux_1",
+   "to": "Attn_1",
+   "dist": 2,
+   "path": 3
+  },
+  "aw0_0": {
+   "from": "kv_app_0",
+   "to": "kv_mem_0",
+   "dist": 0,
+   "path": 1
+  },
+  "aw0_1": {
+   "from": "kv_app_1",
+   "to": "kv_mem_1",
+   "dist": 0,
+   "path": 1
+  },
+  "aw0_2": {
+   "from": "kv_app_2",
+   "to": "kv_mem_2",
+   "dist": 0,
+   "path": 1
+  },
+  "aw0_3": {
+   "from": "kv_app_3",
+   "to": "kv_mem_3",
+   "dist": 0,
+   "path": 1
+  },
+  "aw1_0": {
+   "from": "kv_app_4",
+   "to": "kv_mem_4",
+   "dist": 0,
+   "path": 1
+  },
+  "aw1_1": {
+   "from": "kv_app_5",
+   "to": "kv_mem_5",
+   "dist": 0,
+   "path": 1
+  },
+  "aw1_2": {
+   "from": "kv_app_6",
+   "to": "kv_mem_6",
+   "dist": 0,
+   "path": 1
+  },
+  "aw1_3": {
+   "from": "kv_app_7",
+   "to": "kv_mem_7",
+   "dist": 0,
+   "path": 1
+  },
+  "ecmd": {
+   "from": "Seq_0",
+   "to": "w_rd_22",
+   "dist": 0,
+   "path": 1
+  },
+  "erow": {
+   "from": "w_rd_22",
+   "to": "BeatSink_0",
+   "dist": 0,
+   "path": 1
+  },
+  "gd": {
+   "from": "BeatSink_0",
+   "to": "StatWr_0",
+   "dist": 0,
+   "path": 1
+  },
+  "gdn": {
+   "from": "Dones_0",
+   "to": "StatWr_0",
+   "dist": 0,
+   "path": 1
+  },
+  "gk0": {
+   "from": "GatherK_0",
+   "to": "StatWr_0",
+   "dist": 0,
+   "path": 1
+  },
+  "gk1": {
+   "from": "GatherK_1",
+   "to": "StatWr_0",
+   "dist": 0,
+   "path": 1
+  },
+  "gw": {
+   "from": "GatherW_0",
+   "to": "StatWr_0",
+   "dist": 1,
+   "path": 2
+  },
+  "kb0_0": {
+   "from": "kv_mem_0",
+   "to": "kv_app_0",
+   "dist": 0,
+   "path": 1
+  },
+  "kb0_1": {
+   "from": "kv_mem_1",
+   "to": "kv_app_1",
+   "dist": 0,
+   "path": 1
+  },
+  "kb0_2": {
+   "from": "kv_mem_2",
+   "to": "kv_app_2",
+   "dist": 0,
+   "path": 1
+  },
+  "kb0_3": {
+   "from": "kv_mem_3",
+   "to": "kv_app_3",
+   "dist": 0,
+   "path": 1
+  },
+  "kb1_0": {
+   "from": "kv_mem_4",
+   "to": "kv_app_4",
+   "dist": 0,
+   "path": 1
+  },
+  "kb1_1": {
+   "from": "kv_mem_5",
+   "to": "kv_app_5",
+   "dist": 0,
+   "path": 1
+  },
+  "kb1_2": {
+   "from": "kv_mem_6",
+   "to": "kv_app_6",
+   "dist": 0,
+   "path": 1
+  },
+  "kb1_3": {
+   "from": "kv_mem_7",
+   "to": "kv_app_7",
+   "dist": 0,
+   "path": 1
+  },
+  "kw0_0": {
+   "from": "kv_app_0",
+   "to": "kv_mem_0",
+   "dist": 0,
+   "path": 1
+  },
+  "kw0_1": {
+   "from": "kv_app_1",
+   "to": "kv_mem_1",
+   "dist": 0,
+   "path": 1
+  },
+  "kw0_2": {
+   "from": "kv_app_2",
+   "to": "kv_mem_2",
+   "dist": 0,
+   "path": 1
+  },
+  "kw0_3": {
+   "from": "kv_app_3",
+   "to": "kv_mem_3",
+   "dist": 0,
+   "path": 1
+  },
+  "kw1_0": {
+   "from": "kv_app_4",
+   "to": "kv_mem_4",
+   "dist": 0,
+   "path": 1
+  },
+  "kw1_1": {
+   "from": "kv_app_5",
+   "to": "kv_mem_5",
+   "dist": 0,
+   "path": 1
+  },
+  "kw1_2": {
+   "from": "kv_app_6",
+   "to": "kv_mem_6",
+   "dist": 0,
+   "path": 1
+  },
+  "kw1_3": {
+   "from": "kv_app_7",
+   "to": "kv_mem_7",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_0": {
+   "from": "Lane_0",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_1": {
+   "from": "Lane_1",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_10": {
+   "from": "Lane_10",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_11": {
+   "from": "Lane_11",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_12": {
+   "from": "Lane_12",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_13": {
+   "from": "Lane_13",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_14": {
+   "from": "Lane_14",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_15": {
+   "from": "Lane_15",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_16": {
+   "from": "Lane_16",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_17": {
+   "from": "Lane_17",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_18": {
+   "from": "Lane_18",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_19": {
+   "from": "Lane_19",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_2": {
+   "from": "Lane_2",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_20": {
+   "from": "Lane_20",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_21": {
+   "from": "Lane_21",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_3": {
+   "from": "Lane_3",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_4": {
+   "from": "Lane_4",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_5": {
+   "from": "Lane_5",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_6": {
+   "from": "Lane_6",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_7": {
+   "from": "Lane_7",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_8": {
+   "from": "Lane_8",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "lrec_9": {
+   "from": "Lane_9",
+   "to": "GatherW_0",
+   "dist": 0,
+   "path": 1
+  },
+  "mdone0_0": {
+   "from": "kv_mem_0",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "mdone0_1": {
+   "from": "kv_mem_1",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "mdone0_2": {
+   "from": "kv_mem_2",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "mdone0_3": {
+   "from": "kv_mem_3",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "mdone1_0": {
+   "from": "kv_mem_4",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "mdone1_1": {
+   "from": "kv_mem_5",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "mdone1_2": {
+   "from": "kv_mem_6",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "mdone1_3": {
+   "from": "kv_mem_7",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "mreq0_0": {
+   "from": "attn_rmux_0",
+   "to": "kv_mem_0",
+   "dist": 0,
+   "path": 1
+  },
+  "mreq0_1": {
+   "from": "attn_rmux_0",
+   "to": "kv_mem_1",
+   "dist": 0,
+   "path": 1
+  },
+  "mreq0_2": {
+   "from": "attn_rmux_0",
+   "to": "kv_mem_2",
+   "dist": 0,
+   "path": 1
+  },
+  "mreq0_3": {
+   "from": "attn_rmux_0",
+   "to": "kv_mem_3",
+   "dist": 0,
+   "path": 1
+  },
+  "mreq1_0": {
+   "from": "attn_rmux_1",
+   "to": "kv_mem_4",
+   "dist": 0,
+   "path": 1
+  },
+  "mreq1_1": {
+   "from": "attn_rmux_1",
+   "to": "kv_mem_5",
+   "dist": 0,
+   "path": 1
+  },
+  "mreq1_2": {
+   "from": "attn_rmux_1",
+   "to": "kv_mem_6",
+   "dist": 0,
+   "path": 1
+  },
+  "mreq1_3": {
+   "from": "attn_rmux_1",
+   "to": "kv_mem_7",
+   "dist": 0,
+   "path": 1
+  },
+  "mrsp0_0": {
+   "from": "kv_mem_0",
+   "to": "attn_rmux_0",
+   "dist": 0,
+   "path": 1
+  },
+  "mrsp0_1": {
+   "from": "kv_mem_1",
+   "to": "attn_rmux_0",
+   "dist": 0,
+   "path": 1
+  },
+  "mrsp0_2": {
+   "from": "kv_mem_2",
+   "to": "attn_rmux_0",
+   "dist": 0,
+   "path": 1
+  },
+  "mrsp0_3": {
+   "from": "kv_mem_3",
+   "to": "attn_rmux_0",
+   "dist": 0,
+   "path": 1
+  },
+  "mrsp1_0": {
+   "from": "kv_mem_4",
+   "to": "attn_rmux_1",
+   "dist": 0,
+   "path": 1
+  },
+  "mrsp1_1": {
+   "from": "kv_mem_5",
+   "to": "attn_rmux_1",
+   "dist": 0,
+   "path": 1
+  },
+  "mrsp1_2": {
+   "from": "kv_mem_6",
+   "to": "attn_rmux_1",
+   "dist": 0,
+   "path": 1
+  },
+  "mrsp1_3": {
+   "from": "kv_mem_7",
+   "to": "attn_rmux_1",
+   "dist": 0,
+   "path": 1
+  },
+  "prec0_0": {
+   "from": "Prod_0",
+   "to": "GatherK_0",
+   "dist": 0,
+   "path": 1
+  },
+  "prec0_1": {
+   "from": "Prod_1",
+   "to": "GatherK_0",
+   "dist": 0,
+   "path": 1
+  },
+  "prec0_2": {
+   "from": "Prod_2",
+   "to": "GatherK_0",
+   "dist": 0,
+   "path": 1
+  },
+  "prec0_3": {
+   "from": "Prod_3",
+   "to": "GatherK_0",
+   "dist": 0,
+   "path": 1
+  },
+  "prec1_0": {
+   "from": "Prod_4",
+   "to": "GatherK_1",
+   "dist": 0,
+   "path": 1
+  },
+  "prec1_1": {
+   "from": "Prod_5",
+   "to": "GatherK_1",
+   "dist": 0,
+   "path": 1
+  },
+  "prec1_2": {
+   "from": "Prod_6",
+   "to": "GatherK_1",
+   "dist": 0,
+   "path": 1
+  },
+  "prec1_3": {
+   "from": "Prod_7",
+   "to": "GatherK_1",
+   "dist": 0,
+   "path": 1
+  },
+  "rdone0": {
+   "from": "attn_rmux_0",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "rdone1": {
+   "from": "attn_rmux_1",
+   "to": "Dones_0",
+   "dist": 0,
+   "path": 1
+  },
+  "tok0_0": {
+   "from": "Prod_0",
+   "to": "kv_app_0",
+   "dist": 0,
+   "path": 1
+  },
+  "tok0_1": {
+   "from": "Prod_1",
+   "to": "kv_app_1",
+   "dist": 0,
+   "path": 1
+  },
+  "tok0_2": {
+   "from": "Prod_2",
+   "to": "kv_app_2",
+   "dist": 0,
+   "path": 1
+  },
+  "tok0_3": {
+   "from": "Prod_3",
+   "to": "kv_app_3",
+   "dist": 0,
+   "path": 1
+  },
+  "tok1_0": {
+   "from": "Prod_4",
+   "to": "kv_app_4",
+   "dist": 0,
+   "path": 1
+  },
+  "tok1_1": {
+   "from": "Prod_5",
+   "to": "kv_app_5",
+   "dist": 0,
+   "path": 1
+  },
+  "tok1_2": {
+   "from": "Prod_6",
+   "to": "kv_app_6",
+   "dist": 0,
+   "path": 1
+  },
+  "tok1_3": {
+   "from": "Prod_7",
+   "to": "kv_app_7",
+   "dist": 0,
+   "path": 1
+  },
+  "wb_0": {
+   "from": "w_rd_0",
+   "to": "Lane_0",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_1": {
+   "from": "w_rd_1",
+   "to": "Lane_1",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_10": {
+   "from": "w_rd_10",
+   "to": "Lane_10",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_11": {
+   "from": "w_rd_11",
+   "to": "Lane_11",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_12": {
+   "from": "w_rd_12",
+   "to": "Lane_12",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_13": {
+   "from": "w_rd_13",
+   "to": "Lane_13",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_14": {
+   "from": "w_rd_14",
+   "to": "Lane_14",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_15": {
+   "from": "w_rd_15",
+   "to": "Lane_15",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_16": {
+   "from": "w_rd_16",
+   "to": "Lane_16",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_17": {
+   "from": "w_rd_17",
+   "to": "Lane_17",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_18": {
+   "from": "w_rd_18",
+   "to": "Lane_18",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_19": {
+   "from": "w_rd_19",
+   "to": "Lane_19",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_2": {
+   "from": "w_rd_2",
+   "to": "Lane_2",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_20": {
+   "from": "w_rd_20",
+   "to": "Lane_20",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_21": {
+   "from": "w_rd_21",
+   "to": "Lane_21",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_3": {
+   "from": "w_rd_3",
+   "to": "Lane_3",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_4": {
+   "from": "w_rd_4",
+   "to": "Lane_4",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_5": {
+   "from": "w_rd_5",
+   "to": "Lane_5",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_6": {
+   "from": "w_rd_6",
+   "to": "Lane_6",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_7": {
+   "from": "w_rd_7",
+   "to": "Lane_7",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_8": {
+   "from": "w_rd_8",
+   "to": "Lane_8",
+   "dist": 1,
+   "path": 2
+  },
+  "wb_9": {
+   "from": "w_rd_9",
+   "to": "Lane_9",
+   "dist": 1,
+   "path": 2
+  },
+  "wcmd_0": {
+   "from": "Seq_0",
+   "to": "w_rd_0",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_1": {
+   "from": "Seq_0",
+   "to": "w_rd_1",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_10": {
+   "from": "Seq_0",
+   "to": "w_rd_10",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_11": {
+   "from": "Seq_0",
+   "to": "w_rd_11",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_12": {
+   "from": "Seq_0",
+   "to": "w_rd_12",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_13": {
+   "from": "Seq_0",
+   "to": "w_rd_13",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_14": {
+   "from": "Seq_0",
+   "to": "w_rd_14",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_15": {
+   "from": "Seq_0",
+   "to": "w_rd_15",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_16": {
+   "from": "Seq_0",
+   "to": "w_rd_16",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_17": {
+   "from": "Seq_0",
+   "to": "w_rd_17",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_18": {
+   "from": "Seq_0",
+   "to": "w_rd_18",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_19": {
+   "from": "Seq_0",
+   "to": "w_rd_19",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_2": {
+   "from": "Seq_0",
+   "to": "w_rd_2",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_20": {
+   "from": "Seq_0",
+   "to": "w_rd_20",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_21": {
+   "from": "Seq_0",
+   "to": "w_rd_21",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_3": {
+   "from": "Seq_0",
+   "to": "w_rd_3",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_4": {
+   "from": "Seq_0",
+   "to": "w_rd_4",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_5": {
+   "from": "Seq_0",
+   "to": "w_rd_5",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_6": {
+   "from": "Seq_0",
+   "to": "w_rd_6",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_7": {
+   "from": "Seq_0",
+   "to": "w_rd_7",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_8": {
+   "from": "Seq_0",
+   "to": "w_rd_8",
+   "dist": 0,
+   "path": 1
+  },
+  "wcmd_9": {
+   "from": "Seq_0",
+   "to": "w_rd_9",
+   "dist": 0,
+   "path": 1
+  }
+ },
+ "round_trips": [
+  {
+   "tasks": [
+    "Attn_0",
+    "attn_rmux_0"
+   ],
+   "fifos": [
+    "areq0",
+    "arsp0"
+   ],
+   "boundaries": 4
+  },
+  {
+   "tasks": [
+    "Attn_1",
+    "attn_rmux_1"
+   ],
+   "fifos": [
+    "areq1",
+    "arsp1"
+   ],
+   "boundaries": 4
+  }
+ ],
+ "boundary_wires": {
+  "0-1": 6729,
+  "1-2": 924
+ },
+ "use": {
+  "0": {
+   "tasks": 55,
+   "area": {
+    "LUT": 57984,
+    "FF": 63707,
+    "BRAM": 120,
+    "URAM": 0,
+    "DSP": 0
+   },
+   "of_free": {
+    "LUT": 0.1679,
+    "FF": 0.0915,
+    "BRAM": 0.1007,
+    "URAM": 0.0,
+    "DSP": 0.0
+   },
+   "of_sites": {
+    "LUT": 0.2435,
+    "FF": 0.1679,
+    "BRAM": 0.1067,
+    "URAM": 0.0,
+    "DSP": 0.0
+   },
+   "lut_share_routed_estimate": 0.2889,
+   "occupancy": 0.4024
+  },
+  "1": {
+   "tasks": 23,
+   "area": {
+    "LUT": 66744,
+    "FF": 32018,
+    "BRAM": 0,
+    "URAM": 0,
+    "DSP": 0
+   },
+   "of_free": {
+    "LUT": 0.1902,
+    "FF": 0.0459,
+    "BRAM": 0.0,
+    "URAM": 0.0,
+    "DSP": 0.0
+   },
+   "of_sites": {
+    "LUT": 0.1911,
+    "FF": 0.0522,
+    "BRAM": 0.0,
+    "URAM": 0.0,
+    "DSP": 0.0
+   },
+   "lut_share_routed_estimate": 0.2476,
+   "occupancy": 0.3449
+  },
+  "2": {
+   "tasks": 2,
+   "area": {
+    "LUT": 83840,
+    "FF": 60528,
+    "BRAM": 0,
+    "URAM": 0,
+    "DSP": 0
+   },
+   "of_free": {
+    "LUT": 0.2291,
+    "FF": 0.0823,
+    "BRAM": 0.0,
+    "URAM": 0.0,
+    "DSP": 0.0
+   },
+   "of_sites": {
+    "LUT": 0.2474,
+    "FF": 0.1002,
+    "BRAM": 0.0,
+    "URAM": 0.0,
+    "DSP": 0.0
+   },
+   "lut_share_routed_estimate": 0.3139,
+   "occupancy": 0.4372
+  }
+ },
+ "occupancy_calibration": {
+  "from": "<data>/dk-skel2/link1/fit_link/phys_regions.tsv",
+  "ratio": 1.3929,
+  "per_slr": {
+   "0": {
+    "occupancy": 0.9463,
+    "lut_share": 0.6847,
+    "ratio": 1.382,
+    "growth": 1.5313
+   },
+   "1": {
+    "occupancy": 0.5597,
+    "lut_share": 0.3964,
+    "ratio": 1.412,
+    "growth": 1.0537
+   },
+   "2": {
+    "occupancy": 0.1743,
+    "lut_share": 0.0795,
+    "ratio": 2.1932
+   }
+  },
+  "growth": 1.2973
+ },
+ "max_occupancy": {
+  "0": 0.78
+ },
+ "warnings": [
+  "AutoBridge: \"Failed to balance reconvergent paths\": no latency balancing of reconvergent paths was done (harmless when the FIFOs are elastic; a design that relies on equal path latencies needs FIFO depths checked by hand)"
+ ],
+ "area_from": {
+  "routed": 80,
+  "hls": 0
+ },
+ "shell": "xilinx_u280_gen3x16_xdma_1_202211_1",
+ "inputs": {
+  "graph": {
+   "path": "<data>/skel2/full/work/graph.json",
+   "sha256": "aa4896ca2cf006359b365578692e3c700320aa14936dbf85e4a90638e945e65d"
+  },
+  "platform": {
+   "path": "<framework>/agentsparse/flow/data/fit_u280_region.json",
+   "sha256": "8ceec26201a5e32ff35e47542a8fda48e872ab66b60f448bfa4f198cfc1dec5a",
+   "capacity_sha256": "a4faaa45be6ec1789a03f867f64878b44f82e9d816ca087e3b329887dcd57eb0"
+  },
+  "connectivity": {
+   "path": "<studies>/dk-skel2/hw/layout/link.ini",
+   "sha256": "876ef4d564564c9ae5ad267a1a8a180dd7c286e36a8331f2b70dbc01b20d94a3"
+  },
+  "areas": {
+   "path": "<data>/skel2/areas_ooc5.json",
+   "sha256": "c76dd138a2ce018db2eae656b75030b3cdd35ea3035edb68dfa93ad2e56a6725"
+  }
+ }
+}

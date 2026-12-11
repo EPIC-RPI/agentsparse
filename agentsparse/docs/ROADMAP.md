@@ -30,7 +30,8 @@ codebase, shown by designs carried end to end onto the FPGA with a real model.
   beside an advisory measure of responsibility.
 - **Two end-to-end designs** drove the tools: precision-scaled sparse attention as a unit
   beside a compute core (clustered KV pages with scored centroids, bit planes fetched
-  sparsely), and a whole decode kernel (below). Neither study is in this repository; the
+  sparsely), and a whole decode kernel (below). The attention study is not in this repository; the decode
+  kernel is, as a frozen snapshot (`examples/decode-kernel/`); the
   shipped reference unit (`agentsparse/harness/operator/units/topk_matvec/`) and the
   tutorial are.
 - **Kept:** the design browser (the way agents show hardware to people) and the HLS
@@ -40,20 +41,22 @@ codebase, shown by designs carried end to end onto the FPGA with a real model.
 
 ## The decode kernel
 
-A Llama-3.2-1B decode kernel for one Alveo U280, using HBM only and integer arithmetic
-throughout (4-bit weights), was built with these tools by AI agents: a NumPy emulator that
+A Llama-3.2-1B decode kernel for one Alveo U280, using HBM only, with integer linear
+layers (4-bit weights) and binary32 stages in a declared order between them, was built with these tools by AI agents: a NumPy emulator that
 defines every bit, RTL units (among them a linear engine and a sparse attention unit) and
 element-wise tasks in HLS C++, joined as a TAPA task graph and linked with the half-SLR
-floorplan of `asp floorplan`. Its bitstream runs on the card and returns the emulator's
-tokens: every call of its evidence set (contexts from 16 to 64k tokens, dense and sparse
-attention) matched its reference bit for bit, with the kernel clock measured at about
-295 MHz on the card (300 MHz requested). The references come from the emulator, run
-directly in NumPy for some calls and as a GPU mirror of the same integer arithmetic for the
-rest. Not yet independently audited: the evidence set and the scripts that compared it,
+floorplan of `asp floorplan`. Its bitstream runs on the card and returns the tokens of
+its reference runs: every call of its evidence set (contexts from 16 to 64k tokens, dense and sparse
+attention) matched its reference bit for bit on the fields that were compared (each
+step's token and top two, the block inputs where probed, and the appended K/V; the
+quantisers' codes were not compared on the card), with the kernel clock measured at about
+295 MHz on the card (300 MHz requested). The references are runs of a GPU mirror of the emulator's arithmetic; the mirror was tied
+to the NumPy emulator directly on two calls, on earlier bitstreams. Not yet independently audited: the evidence set and the scripts that compared it,
 the cycle and rate figures, and the model's accuracy, which was measured on GPU emulators
 of the same integer model rather than on the card; no fault cases ran on the final
-bitstream. Its sources and studies are not in this repository and are to follow
-separately. What building it showed the framework lacks is under "Known weak spots".
+bitstream. Its sources, emulator, link inputs and card evidence are in
+[`examples/decode-kernel/`](../../examples/decode-kernel/README.md), a frozen snapshot with
+its own limits page; the studies' histories are not published. What building it showed the framework lacks is under "Known weak spots".
 
 ## What exists
 

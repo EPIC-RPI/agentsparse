@@ -1,0 +1,39 @@
+call	kv	sbb_outside_status	status_nonclock	clock_words	rmux
+dense16	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9]	24 clock words differ	rmux timing w81/82 121503,122337 vs 121450,121043
+dense16_n1	8 kv equal	equal	DIFFER words [4, 6, 7, 8, 9]	19 clock words differ	rmux timing w81/82 15016,15066 vs 15050,15088
+dense16_p0	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 120026,120533 vs 120691,121128
+dense16k	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 34666691,34641711 vs 34664266,34642691
+dense16k_n1	8 kv equal	equal	DIFFER words [4, 6, 7, 8, 9]	18 clock words differ	rmux timing w81/82 4334005,4330332 vs 4332999,4330112
+dense16k_p0	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 34669651,34642614 vs 34665511,34643618
+dense2k	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 4437633,4434170 vs 4437596,4433451
+dense2k_n1	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 554833,554312 vs 554605,554156
+dense2k_p0	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 4437881,4434095 vs 4437240,4434294
+dense4k	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 8755967,8749437 vs 8755699,8749427
+dense4k_n1	8 kv equal	equal	DIFFER words [4, 6, 7, 8, 9]	20 clock words differ	rmux timing w81/82 1094388,1094003 vs 1094140,1093523
+dense4k_p0	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9]	23 clock words differ	rmux timing w81/82 8755327,8749763 vs 8755248,8749934
+dense64k_n1	8 kv equal	equal	DIFFER words [4, 6, 8, 9, 10]	21 clock words differ	rmux timing w81/82 17284471,17272937 vs 17284284,17272538
+dense64k_s7	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	23 clock words differ	rmux timing w81/82 120991107,120905930 vs 120993640,120920331
+dense64k_s7p0	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 120989600,120904369 vs 120994204,120914393
+refused	8 kv equal	equal	equal	0 clock words differ	rmux timing w81/82 0,0 vs 0,0
+sparse16k	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 3996508,4008790 vs 3996108,4008703
+sparse16k_256	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 135942686,136247591 vs 135942850,136237451
+sparse16k_B140	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 6633156,6649493 vs 6633792,6648926
+sparse16k_B140_n1	8 kv equal	equal	DIFFER words [4, 6, 7, 8, 9]	19 clock words differ	rmux timing w81/82 829693,830762 vs 829139,831039
+sparse16k_B140_p0	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 6633842,6648834 vs 6634646,6649053
+sparse16k_n1	8 kv equal	equal	DIFFER words [4, 6, 7, 8, 9, 10]	21 clock words differ	rmux timing w81/82 499437,501444 vs 499789,501347
+sparse16k_p0	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 3995665,4008301 vs 3996024,4007719
+sparse2k	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 3036047,3052782 vs 3036231,3052035
+sparse2k_n1	8 kv equal	equal	DIFFER words [4, 6, 7, 8, 9, 10]	21 clock words differ	rmux timing w81/82 380223,381893 vs 379992,381280
+sparse2k_p0	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 3038941,3053069 vs 3038943,3054164
+sparse4k	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	23 clock words differ	rmux timing w81/82 3175978,3185430 vs 3173598,3184187
+sparse4k_B140	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9]	24 clock words differ	rmux timing w81/82 5821549,5834905 vs 5820964,5836615
+sparse4k_B140_n1	8 kv equal	equal	DIFFER words [4, 6, 7, 8, 9]	20 clock words differ	rmux timing w81/82 727756,729587 vs 727967,729907
+sparse4k_B140_p0	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9]	24 clock words differ	rmux timing w81/82 5821868,5837162 vs 5821579,5837928
+sparse4k_n1	8 kv equal	equal	DIFFER words [4, 6, 7, 8, 9, 10]	21 clock words differ	rmux timing w81/82 396336,397931 vs 396310,397487
+sparse4k_p0	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 3171394,3184565 vs 3170712,3183128
+sparse64k	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 7249088,7250229 vs 7251298,7250334
+sparse64k_B140	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 9848876,9856720 vs 9846968,9854836
+sparse64k_B140_n1	8 kv equal	equal	DIFFER words [4, 6, 7, 8, 9]	18 clock words differ	rmux timing w81/82 1231744,1231552 vs 1231706,1231341
+sparse64k_B140_p0	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 9848722,9853795 vs 9848293,9855674
+sparse64k_n1	8 kv equal	equal	DIFFER words [4, 6, 7, 8, 9]	20 clock words differ	rmux timing w81/82 907098,905478 vs 905908,905742
+sparse64k_p0	8 kv equal	equal	DIFFER words [4, 5, 6, 7, 8, 9, 10]	24 clock words differ	rmux timing w81/82 7248776,7248390 vs 7248069,7247493

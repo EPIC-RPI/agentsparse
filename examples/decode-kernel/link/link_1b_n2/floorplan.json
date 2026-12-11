@@ -1,0 +1,2943 @@
+{
+ "format": "agentsparse-floorplan/1",
+ "top": "dk_top",
+ "strategy": "HALF_SLR_LEVEL_FLOORPLANNING",
+ "slots": "half",
+ "slr": {
+  "K_demux_0": 2,
+  "K_fan_kv_0": 0,
+  "K_fan_w_0": 0,
+  "K_merge_0": 2,
+  "K_mrg_app_0": 0,
+  "K_scan_kvm_0": 0,
+  "K_scan_rmux_0": 0,
+  "K_seq_0": 2,
+  "K_seq_clk_0": 2,
+  "K_stat_sb_0": 2,
+  "attn_rmux_0": 0,
+  "attn_rmux_1": 0,
+  "attn_task_0": 2,
+  "attn_task_1": 1,
+  "d_anorm_0": 2,
+  "d_argmax_0": 2,
+  "d_embed_0": 2,
+  "d_norm_0": 2,
+  "d_qkv_0": 2,
+  "d_quant_0": 2,
+  "d_rope_0": 2,
+  "d_rscale_0": 2,
+  "d_state_0": 2,
+  "d_swiglu_0": 2,
+  "e_rd_sb_0": 2,
+  "g_rd_sb_0": 2,
+  "kv_app_0": 0,
+  "kv_app_1": 0,
+  "kv_app_2": 0,
+  "kv_app_3": 0,
+  "kv_app_4": 0,
+  "kv_app_5": 0,
+  "kv_app_6": 0,
+  "kv_app_7": 0,
+  "kv_mem_0": 0,
+  "kv_mem_1": 0,
+  "kv_mem_2": 0,
+  "kv_mem_3": 0,
+  "kv_mem_4": 0,
+  "kv_mem_5": 0,
+  "kv_mem_6": 0,
+  "kv_mem_7": 0,
+  "lin4_coll_0": 1,
+  "lin4_dec_0": 1,
+  "lin4_fork_0": 1,
+  "lin4_lane_0": 1,
+  "lin4_lane_1": 1,
+  "lin4_lane_10": 1,
+  "lin4_lane_11": 1,
+  "lin4_lane_12": 1,
+  "lin4_lane_13": 1,
+  "lin4_lane_14": 1,
+  "lin4_lane_15": 1,
+  "lin4_lane_16": 1,
+  "lin4_lane_17": 1,
+  "lin4_lane_18": 1,
+  "lin4_lane_19": 1,
+  "lin4_lane_2": 1,
+  "lin4_lane_20": 1,
+  "lin4_lane_21": 1,
+  "lin4_lane_3": 1,
+  "lin4_lane_4": 1,
+  "lin4_lane_5": 1,
+  "lin4_lane_6": 1,
+  "lin4_lane_7": 1,
+  "lin4_lane_8": 1,
+  "lin4_lane_9": 1,
+  "p_wr_sb_0": 2,
+  "r_rd_sb_0": 2,
+  "sb_arb_rd_0": 2,
+  "sb_arb_rw_0": 2,
+  "sb_rd_0": 0,
+  "sb_rw_0": 0,
+  "t_rd_sb_0": 2,
+  "w_rd_0": 0,
+  "w_rd_1": 0,
+  "w_rd_10": 0,
+  "w_rd_11": 0,
+  "w_rd_12": 0,
+  "w_rd_13": 0,
+  "w_rd_14": 0,
+  "w_rd_15": 0,
+  "w_rd_16": 0,
+  "w_rd_17": 0,
+  "w_rd_18": 0,
+  "w_rd_19": 0,
+  "w_rd_2": 0,
+  "w_rd_20": 0,
+  "w_rd_21": 0,
+  "w_rd_3": 0,
+  "w_rd_4": 0,
+  "w_rd_5": 0,
+  "w_rd_6": 0,
+  "w_rd_7": 0,
+  "w_rd_8": 0,
+  "w_rd_9": 0,
+  "xa_ack_split_0": 2,
+  "xa_fan_app_0": 2,
+  "xa_kvt_merge_0": 2,
+  "xb_ack_merge_0": 0,
+  "xb_fan_app_0": 0,
+  "xb_kvt_split_0": 0
+ },
+ "fifos": {
+  "acc": {
+   "from": "lin4_coll_0",
+   "to": "d_rscale_0",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "ack_0": {
+   "from": "xa_ack_split_0",
+   "to": "d_qkv_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "ack_1": {
+   "from": "xa_ack_split_0",
+   "to": "d_qkv_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "ack_2": {
+   "from": "xa_ack_split_0",
+   "to": "d_qkv_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "ack_3": {
+   "from": "xa_ack_split_0",
+   "to": "d_qkv_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "ack_4": {
+   "from": "xa_ack_split_0",
+   "to": "d_qkv_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "ack_5": {
+   "from": "xa_ack_split_0",
+   "to": "d_qkv_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "ack_6": {
+   "from": "xa_ack_split_0",
+   "to": "d_qkv_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "ack_7": {
+   "from": "xa_ack_split_0",
+   "to": "d_qkv_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "ack_b_0": {
+   "from": "kv_app_0",
+   "to": "xb_ack_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "ack_b_1": {
+   "from": "kv_app_1",
+   "to": "xb_ack_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "ack_b_2": {
+   "from": "kv_app_2",
+   "to": "xb_ack_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "ack_b_3": {
+   "from": "kv_app_3",
+   "to": "xb_ack_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "ack_b_4": {
+   "from": "kv_app_4",
+   "to": "xb_ack_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "ack_b_5": {
+   "from": "kv_app_5",
+   "to": "xb_ack_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "ack_b_6": {
+   "from": "kv_app_6",
+   "to": "xb_ack_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "ack_b_7": {
+   "from": "kv_app_7",
+   "to": "xb_ack_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "aout_0": {
+   "from": "attn_task_0",
+   "to": "d_anorm_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "aout_1": {
+   "from": "attn_task_1",
+   "to": "d_anorm_0",
+   "dist": 1,
+   "hops": 2,
+   "path": 3
+  },
+  "app_done_0": {
+   "from": "kv_app_0",
+   "to": "K_mrg_app_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "app_done_1": {
+   "from": "kv_app_1",
+   "to": "K_mrg_app_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "app_done_2": {
+   "from": "kv_app_2",
+   "to": "K_mrg_app_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "app_done_3": {
+   "from": "kv_app_3",
+   "to": "K_mrg_app_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "app_done_4": {
+   "from": "kv_app_4",
+   "to": "K_mrg_app_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "app_done_5": {
+   "from": "kv_app_5",
+   "to": "K_mrg_app_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "app_done_6": {
+   "from": "kv_app_6",
+   "to": "K_mrg_app_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "app_done_7": {
+   "from": "kv_app_7",
+   "to": "K_mrg_app_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "app_fan_0": {
+   "from": "K_fan_kv_0",
+   "to": "kv_app_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "app_fan_1": {
+   "from": "K_fan_kv_0",
+   "to": "kv_app_1",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "app_fan_2": {
+   "from": "K_fan_kv_0",
+   "to": "kv_app_2",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "app_fan_3": {
+   "from": "K_fan_kv_0",
+   "to": "kv_app_3",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "app_fan_4": {
+   "from": "K_fan_kv_0",
+   "to": "kv_app_4",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "app_fan_5": {
+   "from": "K_fan_kv_0",
+   "to": "kv_app_5",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "app_fan_6": {
+   "from": "K_fan_kv_0",
+   "to": "kv_app_6",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "app_fan_7": {
+   "from": "K_fan_kv_0",
+   "to": "kv_app_7",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "aq": {
+   "from": "d_anorm_0",
+   "to": "d_quant_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "areq_0": {
+   "from": "attn_task_0",
+   "to": "attn_rmux_0",
+   "dist": 2,
+   "hops": 2,
+   "path": 3
+  },
+  "areq_1": {
+   "from": "attn_task_1",
+   "to": "attn_rmux_1",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "arsp_0": {
+   "from": "attn_rmux_0",
+   "to": "attn_task_0",
+   "dist": 2,
+   "hops": 2,
+   "path": 3
+  },
+  "arsp_1": {
+   "from": "attn_rmux_1",
+   "to": "attn_task_1",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "asig": {
+   "from": "d_qkv_0",
+   "to": "d_anorm_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "aw_0": {
+   "from": "kv_app_0",
+   "to": "kv_mem_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "aw_1": {
+   "from": "kv_app_1",
+   "to": "kv_mem_1",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "aw_2": {
+   "from": "kv_app_2",
+   "to": "kv_mem_2",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "aw_3": {
+   "from": "kv_app_3",
+   "to": "kv_mem_3",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "aw_4": {
+   "from": "kv_app_4",
+   "to": "kv_mem_4",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "aw_5": {
+   "from": "kv_app_5",
+   "to": "kv_mem_5",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "aw_6": {
+   "from": "kv_app_6",
+   "to": "kv_mem_6",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "aw_7": {
+   "from": "kv_app_7",
+   "to": "kv_mem_7",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "bq_0": {
+   "from": "kv_mem_0",
+   "to": "kv_app_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "bq_1": {
+   "from": "kv_mem_1",
+   "to": "kv_app_1",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "bq_2": {
+   "from": "kv_mem_2",
+   "to": "kv_app_2",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "bq_3": {
+   "from": "kv_mem_3",
+   "to": "kv_app_3",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "bq_4": {
+   "from": "kv_mem_4",
+   "to": "kv_app_4",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "bq_5": {
+   "from": "kv_mem_5",
+   "to": "kv_app_5",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "bq_6": {
+   "from": "kv_mem_6",
+   "to": "kv_app_6",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "bq_7": {
+   "from": "kv_mem_7",
+   "to": "kv_app_7",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "clk_now": {
+   "from": "K_seq_clk_0",
+   "to": "K_seq_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "clk_stop": {
+   "from": "K_seq_0",
+   "to": "K_seq_clk_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "cmd_0": {
+   "from": "K_demux_0",
+   "to": "d_embed_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "cmd_1": {
+   "from": "K_demux_0",
+   "to": "d_state_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "cmd_10": {
+   "from": "K_demux_0",
+   "to": "d_anorm_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "cmd_11": {
+   "from": "K_demux_0",
+   "to": "d_swiglu_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "cmd_12": {
+   "from": "K_demux_0",
+   "to": "d_argmax_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "cmd_13": {
+   "from": "K_demux_0",
+   "to": "r_rd_sb_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "cmd_14": {
+   "from": "K_demux_0",
+   "to": "p_wr_sb_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "cmd_15": {
+   "from": "K_demux_0",
+   "to": "e_rd_sb_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "cmd_16": {
+   "from": "K_demux_0",
+   "to": "g_rd_sb_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "cmd_17": {
+   "from": "K_demux_0",
+   "to": "t_rd_sb_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "cmd_2": {
+   "from": "K_demux_0",
+   "to": "d_norm_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "cmd_3": {
+   "from": "K_demux_0",
+   "to": "d_quant_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "cmd_4": {
+   "from": "K_demux_0",
+   "to": "lin4_dec_0",
+   "dist": 1,
+   "hops": 2,
+   "path": 3
+  },
+  "cmd_5": {
+   "from": "K_demux_0",
+   "to": "K_fan_w_0",
+   "dist": 2,
+   "hops": 2,
+   "path": 4
+  },
+  "cmd_6": {
+   "from": "K_demux_0",
+   "to": "d_rscale_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "cmd_7": {
+   "from": "K_demux_0",
+   "to": "d_rope_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "cmd_8": {
+   "from": "K_demux_0",
+   "to": "d_qkv_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "cmd_9": {
+   "from": "K_demux_0",
+   "to": "xa_fan_app_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "cmd_bus": {
+   "from": "K_seq_0",
+   "to": "K_demux_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "done_0": {
+   "from": "d_embed_0",
+   "to": "K_merge_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "done_1": {
+   "from": "d_state_0",
+   "to": "K_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "done_10": {
+   "from": "d_swiglu_0",
+   "to": "K_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "done_11": {
+   "from": "d_argmax_0",
+   "to": "K_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "done_12": {
+   "from": "r_rd_sb_0",
+   "to": "K_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "done_13": {
+   "from": "p_wr_sb_0",
+   "to": "K_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "done_14": {
+   "from": "e_rd_sb_0",
+   "to": "K_merge_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "done_15": {
+   "from": "g_rd_sb_0",
+   "to": "K_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "done_16": {
+   "from": "t_rd_sb_0",
+   "to": "K_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "done_17": {
+   "from": "K_scan_rmux_0",
+   "to": "K_merge_0",
+   "dist": 2,
+   "hops": 2,
+   "path": 4
+  },
+  "done_18": {
+   "from": "K_scan_kvm_0",
+   "to": "K_merge_0",
+   "dist": 2,
+   "hops": 2,
+   "path": 4
+  },
+  "done_2": {
+   "from": "d_norm_0",
+   "to": "K_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "done_3": {
+   "from": "d_quant_0",
+   "to": "K_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "done_4": {
+   "from": "lin4_dec_0",
+   "to": "K_merge_0",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "done_5": {
+   "from": "d_rscale_0",
+   "to": "K_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "done_6": {
+   "from": "d_rope_0",
+   "to": "K_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "done_7": {
+   "from": "d_qkv_0",
+   "to": "K_merge_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "done_8": {
+   "from": "K_mrg_app_0",
+   "to": "K_merge_0",
+   "dist": 2,
+   "hops": 2,
+   "path": 4
+  },
+  "done_9": {
+   "from": "d_anorm_0",
+   "to": "K_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "done_bus": {
+   "from": "K_merge_0",
+   "to": "K_seq_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "emb_h": {
+   "from": "d_embed_0",
+   "to": "d_state_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "emb_row": {
+   "from": "e_rd_sb_0",
+   "to": "d_embed_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "frame_0": {
+   "from": "d_qkv_0",
+   "to": "attn_task_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "frame_1": {
+   "from": "d_qkv_0",
+   "to": "attn_task_1",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "gain": {
+   "from": "g_rd_sb_0",
+   "to": "d_norm_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "h": {
+   "from": "d_state_0",
+   "to": "d_norm_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "kvtok_0": {
+   "from": "d_qkv_0",
+   "to": "xa_kvt_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "kvtok_1": {
+   "from": "d_qkv_0",
+   "to": "xa_kvt_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "kvtok_2": {
+   "from": "d_qkv_0",
+   "to": "xa_kvt_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "kvtok_3": {
+   "from": "d_qkv_0",
+   "to": "xa_kvt_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "kvtok_4": {
+   "from": "d_qkv_0",
+   "to": "xa_kvt_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "kvtok_5": {
+   "from": "d_qkv_0",
+   "to": "xa_kvt_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "kvtok_6": {
+   "from": "d_qkv_0",
+   "to": "xa_kvt_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "kvtok_7": {
+   "from": "d_qkv_0",
+   "to": "xa_kvt_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "kvtok_b_0": {
+   "from": "xb_kvt_split_0",
+   "to": "kv_app_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "kvtok_b_1": {
+   "from": "xb_kvt_split_0",
+   "to": "kv_app_1",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "kvtok_b_2": {
+   "from": "xb_kvt_split_0",
+   "to": "kv_app_2",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "kvtok_b_3": {
+   "from": "xb_kvt_split_0",
+   "to": "kv_app_3",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "kvtok_b_4": {
+   "from": "xb_kvt_split_0",
+   "to": "kv_app_4",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "kvtok_b_5": {
+   "from": "xb_kvt_split_0",
+   "to": "kv_app_5",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "kvtok_b_6": {
+   "from": "xb_kvt_split_0",
+   "to": "kv_app_6",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "kvtok_b_7": {
+   "from": "xb_kvt_split_0",
+   "to": "kv_app_7",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4cr": {
+   "from": "lin4_fork_0",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4d": {
+   "from": "lin4_coll_0",
+   "to": "lin4_dec_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_0": {
+   "from": "lin4_lane_0",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_1": {
+   "from": "lin4_lane_1",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_10": {
+   "from": "lin4_lane_10",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_11": {
+   "from": "lin4_lane_11",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_12": {
+   "from": "lin4_lane_12",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_13": {
+   "from": "lin4_lane_13",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_14": {
+   "from": "lin4_lane_14",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "l4lane_15": {
+   "from": "lin4_lane_15",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_16": {
+   "from": "lin4_lane_16",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_17": {
+   "from": "lin4_lane_17",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_18": {
+   "from": "lin4_lane_18",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_19": {
+   "from": "lin4_lane_19",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_2": {
+   "from": "lin4_lane_2",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_20": {
+   "from": "lin4_lane_20",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_21": {
+   "from": "lin4_lane_21",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "l4lane_3": {
+   "from": "lin4_lane_3",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_4": {
+   "from": "lin4_lane_4",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_5": {
+   "from": "lin4_lane_5",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_6": {
+   "from": "lin4_lane_6",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_7": {
+   "from": "lin4_lane_7",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_8": {
+   "from": "lin4_lane_8",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lane_9": {
+   "from": "lin4_lane_9",
+   "to": "lin4_coll_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_0": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_1": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_1",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_10": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_10",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_11": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_11",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_12": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_12",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_13": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_13",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_14": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_14",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "l4lx_15": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_15",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_16": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_16",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_17": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_17",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_18": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_18",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_19": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_19",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_2": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_2",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_20": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_20",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_21": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_21",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "l4lx_3": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_3",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_4": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_4",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_5": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_5",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_6": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_6",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_7": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_7",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_8": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_8",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4lx_9": {
+   "from": "lin4_fork_0",
+   "to": "lin4_lane_9",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "l4q": {
+   "from": "lin4_dec_0",
+   "to": "lin4_fork_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mdone_0": {
+   "from": "kv_mem_0",
+   "to": "K_scan_kvm_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mdone_1": {
+   "from": "kv_mem_1",
+   "to": "K_scan_kvm_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mdone_2": {
+   "from": "kv_mem_2",
+   "to": "K_scan_kvm_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mdone_3": {
+   "from": "kv_mem_3",
+   "to": "K_scan_kvm_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mdone_4": {
+   "from": "kv_mem_4",
+   "to": "K_scan_kvm_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mdone_5": {
+   "from": "kv_mem_5",
+   "to": "K_scan_kvm_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mdone_6": {
+   "from": "kv_mem_6",
+   "to": "K_scan_kvm_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mdone_7": {
+   "from": "kv_mem_7",
+   "to": "K_scan_kvm_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mq": {
+   "from": "d_swiglu_0",
+   "to": "d_quant_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mreq_e0_0": {
+   "from": "attn_rmux_0",
+   "to": "kv_mem_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mreq_e0_1": {
+   "from": "attn_rmux_0",
+   "to": "kv_mem_2",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mreq_e0_2": {
+   "from": "attn_rmux_0",
+   "to": "kv_mem_4",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mreq_e0_3": {
+   "from": "attn_rmux_0",
+   "to": "kv_mem_6",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mreq_e1_0": {
+   "from": "attn_rmux_1",
+   "to": "kv_mem_1",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mreq_e1_1": {
+   "from": "attn_rmux_1",
+   "to": "kv_mem_3",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mreq_e1_2": {
+   "from": "attn_rmux_1",
+   "to": "kv_mem_5",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mreq_e1_3": {
+   "from": "attn_rmux_1",
+   "to": "kv_mem_7",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mrsp_e0_0": {
+   "from": "kv_mem_0",
+   "to": "attn_rmux_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mrsp_e0_1": {
+   "from": "kv_mem_2",
+   "to": "attn_rmux_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mrsp_e0_2": {
+   "from": "kv_mem_4",
+   "to": "attn_rmux_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mrsp_e0_3": {
+   "from": "kv_mem_6",
+   "to": "attn_rmux_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mrsp_e1_0": {
+   "from": "kv_mem_1",
+   "to": "attn_rmux_1",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mrsp_e1_1": {
+   "from": "kv_mem_3",
+   "to": "attn_rmux_1",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mrsp_e1_2": {
+   "from": "kv_mem_5",
+   "to": "attn_rmux_1",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "mrsp_e1_3": {
+   "from": "kv_mem_7",
+   "to": "attn_rmux_1",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "nq": {
+   "from": "d_norm_0",
+   "to": "d_quant_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "pr_h": {
+   "from": "d_state_0",
+   "to": "p_wr_sb_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "pr_q": {
+   "from": "d_qkv_0",
+   "to": "p_wr_sb_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "pr_tap": {
+   "from": "d_quant_0",
+   "to": "p_wr_sb_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "pr_tok": {
+   "from": "d_argmax_0",
+   "to": "p_wr_sb_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "pr_tokin": {
+   "from": "e_rd_sb_0",
+   "to": "p_wr_sb_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "qkv_r": {
+   "from": "d_rope_0",
+   "to": "d_qkv_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "rdone_0": {
+   "from": "attn_rmux_0",
+   "to": "K_scan_rmux_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "rdone_1": {
+   "from": "attn_rmux_1",
+   "to": "K_scan_rmux_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "rope_tab": {
+   "from": "r_rd_sb_0",
+   "to": "d_rope_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "sba_req_0": {
+   "from": "e_rd_sb_0",
+   "to": "sb_arb_rd_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "sba_req_1": {
+   "from": "g_rd_sb_0",
+   "to": "sb_arb_rd_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "sba_req_2": {
+   "from": "t_rd_sb_0",
+   "to": "sb_arb_rd_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "sba_rsp_0": {
+   "from": "sb_arb_rd_0",
+   "to": "e_rd_sb_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "sba_rsp_1": {
+   "from": "sb_arb_rd_0",
+   "to": "g_rd_sb_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "sba_rsp_2": {
+   "from": "sb_arb_rd_0",
+   "to": "t_rd_sb_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "sba_xreq": {
+   "from": "sb_arb_rd_0",
+   "to": "sb_rd_0",
+   "dist": 2,
+   "hops": 2,
+   "path": 3
+  },
+  "sba_xrsp": {
+   "from": "sb_rd_0",
+   "to": "sb_arb_rd_0",
+   "dist": 2,
+   "hops": 2,
+   "path": 3
+  },
+  "sbb_req_0": {
+   "from": "r_rd_sb_0",
+   "to": "sb_arb_rw_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "sbb_req_1": {
+   "from": "p_wr_sb_0",
+   "to": "sb_arb_rw_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "sbb_req_2": {
+   "from": "K_stat_sb_0",
+   "to": "sb_arb_rw_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "sbb_rsp_0": {
+   "from": "sb_arb_rw_0",
+   "to": "r_rd_sb_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "sbb_rsp_1": {
+   "from": "sb_arb_rw_0",
+   "to": "p_wr_sb_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "sbb_rsp_2": {
+   "from": "sb_arb_rw_0",
+   "to": "K_stat_sb_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "sbb_xreq": {
+   "from": "sb_arb_rw_0",
+   "to": "sb_rw_0",
+   "dist": 2,
+   "hops": 2,
+   "path": 3
+  },
+  "sbb_xrsp": {
+   "from": "sb_rw_0",
+   "to": "sb_arb_rw_0",
+   "dist": 2,
+   "hops": 2,
+   "path": 3
+  },
+  "stat_w": {
+   "from": "K_seq_0",
+   "to": "K_stat_sb_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "tab": {
+   "from": "t_rd_sb_0",
+   "to": "d_qkv_0",
+   "dist": 0,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_0": {
+   "from": "w_rd_0",
+   "to": "lin4_lane_0",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_1": {
+   "from": "w_rd_1",
+   "to": "lin4_lane_1",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_10": {
+   "from": "w_rd_10",
+   "to": "lin4_lane_10",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_11": {
+   "from": "w_rd_11",
+   "to": "lin4_lane_11",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_12": {
+   "from": "w_rd_12",
+   "to": "lin4_lane_12",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_13": {
+   "from": "w_rd_13",
+   "to": "lin4_lane_13",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_14": {
+   "from": "w_rd_14",
+   "to": "lin4_lane_14",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_15": {
+   "from": "w_rd_15",
+   "to": "lin4_lane_15",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_16": {
+   "from": "w_rd_16",
+   "to": "lin4_lane_16",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_17": {
+   "from": "w_rd_17",
+   "to": "lin4_lane_17",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_18": {
+   "from": "w_rd_18",
+   "to": "lin4_lane_18",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_19": {
+   "from": "w_rd_19",
+   "to": "lin4_lane_19",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_2": {
+   "from": "w_rd_2",
+   "to": "lin4_lane_2",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_20": {
+   "from": "w_rd_20",
+   "to": "lin4_lane_20",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_21": {
+   "from": "w_rd_21",
+   "to": "lin4_lane_21",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_3": {
+   "from": "w_rd_3",
+   "to": "lin4_lane_3",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_4": {
+   "from": "w_rd_4",
+   "to": "lin4_lane_4",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_5": {
+   "from": "w_rd_5",
+   "to": "lin4_lane_5",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_6": {
+   "from": "w_rd_6",
+   "to": "lin4_lane_6",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_7": {
+   "from": "w_rd_7",
+   "to": "lin4_lane_7",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_8": {
+   "from": "w_rd_8",
+   "to": "lin4_lane_8",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wb_9": {
+   "from": "w_rd_9",
+   "to": "lin4_lane_9",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "wq_0": {
+   "from": "kv_app_0",
+   "to": "kv_mem_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wq_1": {
+   "from": "kv_app_1",
+   "to": "kv_mem_1",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wq_2": {
+   "from": "kv_app_2",
+   "to": "kv_mem_2",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wq_3": {
+   "from": "kv_app_3",
+   "to": "kv_mem_3",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wq_4": {
+   "from": "kv_app_4",
+   "to": "kv_mem_4",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wq_5": {
+   "from": "kv_app_5",
+   "to": "kv_mem_5",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wq_6": {
+   "from": "kv_app_6",
+   "to": "kv_mem_6",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wq_7": {
+   "from": "kv_app_7",
+   "to": "kv_mem_7",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_0": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_1": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_1",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_10": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_10",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_11": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_11",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_12": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_12",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_13": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_13",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_14": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_14",
+   "dist": 0,
+   "hops": 0,
+   "path": 2
+  },
+  "wrd_fan_15": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_15",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_16": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_16",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_17": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_17",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_18": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_18",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_19": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_19",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_2": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_2",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_20": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_20",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_21": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_21",
+   "dist": 0,
+   "hops": 0,
+   "path": 2
+  },
+  "wrd_fan_3": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_3",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_4": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_4",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_5": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_5",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_6": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_6",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_7": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_7",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_8": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_8",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "wrd_fan_9": {
+   "from": "K_fan_w_0",
+   "to": "w_rd_9",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "x_ack": {
+   "from": "xb_ack_merge_0",
+   "to": "xa_ack_split_0",
+   "dist": 2,
+   "hops": 2,
+   "path": 3
+  },
+  "x_c_app": {
+   "from": "xa_fan_app_0",
+   "to": "xb_fan_app_0",
+   "dist": 2,
+   "hops": 2,
+   "path": 3
+  },
+  "x_kvt": {
+   "from": "xa_kvt_merge_0",
+   "to": "xb_kvt_split_0",
+   "dist": 2,
+   "hops": 2,
+   "path": 3
+  },
+  "xa_c_ack": {
+   "from": "xa_fan_app_0",
+   "to": "xa_ack_split_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "xa_c_mrg": {
+   "from": "xa_fan_app_0",
+   "to": "xa_kvt_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "xb_c_ack": {
+   "from": "xb_fan_app_0",
+   "to": "xb_ack_merge_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "xb_c_fan": {
+   "from": "xb_fan_app_0",
+   "to": "K_fan_kv_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "xb_c_spl": {
+   "from": "xb_fan_app_0",
+   "to": "xb_kvt_split_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "xq": {
+   "from": "d_quant_0",
+   "to": "lin4_dec_0",
+   "dist": 1,
+   "hops": 1,
+   "path": 2
+  },
+  "xs": {
+   "from": "d_quant_0",
+   "to": "d_rscale_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "y_gu": {
+   "from": "d_rscale_0",
+   "to": "d_swiglu_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "y_logit": {
+   "from": "d_rscale_0",
+   "to": "d_argmax_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "y_qkv": {
+   "from": "d_rscale_0",
+   "to": "d_rope_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  },
+  "y_res": {
+   "from": "d_rscale_0",
+   "to": "d_state_0",
+   "dist": 0,
+   "hops": 0,
+   "path": 1
+  }
+ },
+ "round_trips": [
+  {
+   "tasks": [
+    "attn_rmux_0",
+    "attn_task_0"
+   ],
+   "fifos": [
+    "areq_0",
+    "arsp_0"
+   ],
+   "boundaries": 4
+  },
+  {
+   "tasks": [
+    "attn_rmux_1",
+    "attn_task_1"
+   ],
+   "fifos": [
+    "areq_1",
+    "arsp_1"
+   ],
+   "boundaries": 2
+  },
+  {
+   "tasks": [
+    "sb_arb_rd_0",
+    "sb_rd_0"
+   ],
+   "fifos": [
+    "sba_xreq",
+    "sba_xrsp"
+   ],
+   "boundaries": 4
+  },
+  {
+   "tasks": [
+    "sb_arb_rw_0",
+    "sb_rw_0"
+   ],
+   "fifos": [
+    "sbb_xreq",
+    "sbb_xrsp"
+   ],
+   "boundaries": 4
+  }
+ ],
+ "boundary_wires": {
+  "0-1": 8105,
+  "1-2": 3258
+ },
+ "use": {
+  "0": {
+   "tasks": 50,
+   "area": {
+    "LUT": 40101,
+    "FF": 51577,
+    "BRAM": 120,
+    "URAM": 0,
+    "DSP": 0
+   },
+   "of_free": {
+    "LUT": 0.1161,
+    "FF": 0.0741,
+    "BRAM": 0.1007,
+    "URAM": 0.0,
+    "DSP": 0.0
+   },
+   "of_sites": {
+    "LUT": 0.1965,
+    "FF": 0.1519,
+    "BRAM": 0.1067,
+    "URAM": 0.0,
+    "DSP": 0.0
+   },
+   "occupancy": 0.6981
+  },
+  "1": {
+   "tasks": 26,
+   "area": {
+    "LUT": 159664,
+    "FF": 133236,
+    "BRAM": 190,
+    "URAM": 0,
+    "DSP": 368
+   },
+   "of_free": {
+    "LUT": 0.4549,
+    "FF": 0.1909,
+    "BRAM": 0.1649,
+    "URAM": 0.0,
+    "DSP": 0.1322
+   },
+   "of_sites": {
+    "LUT": 0.4556,
+    "FF": 0.1962,
+    "BRAM": 0.1649,
+    "URAM": 0.0,
+    "DSP": 0.1322
+   },
+   "occupancy": 0.7317
+  },
+  "2": {
+   "tasks": 26,
+   "area": {
+    "LUT": 174207,
+    "FF": 189067,
+    "BRAM": 196,
+    "URAM": 0,
+    "DSP": 502
+   },
+   "of_free": {
+    "LUT": 0.476,
+    "FF": 0.2572,
+    "BRAM": 0.1633,
+    "URAM": 0.0,
+    "DSP": 0.1758
+   },
+   "of_sites": {
+    "LUT": 0.4885,
+    "FF": 0.2716,
+    "BRAM": 0.1633,
+    "URAM": 0.0,
+    "DSP": 0.1758
+   },
+   "occupancy": 0.7979
+  }
+ },
+ "slot_use": {
+  "SLR0": {
+   "tasks": 50,
+   "area": {
+    "LUT": 40101,
+    "FF": 51577,
+    "BRAM": 120,
+    "URAM": 0,
+    "DSP": 0
+   },
+   "of_free": {
+    "LUT": 0.1161,
+    "FF": 0.0741,
+    "BRAM": 0.1007,
+    "URAM": 0.0,
+    "DSP": 0.0
+   },
+   "of_sites": {
+    "LUT": 0.1965,
+    "FF": 0.1519,
+    "BRAM": 0.1067,
+    "URAM": 0.0,
+    "DSP": 0.0
+   },
+   "platform_lut": 34538,
+   "sites_lut": 379920,
+   "nontask_lut": 53395,
+   "occupancy": 0.6981
+  },
+  "SLR1L": {
+   "tasks": 23,
+   "area": {
+    "LUT": 102545,
+    "FF": 81760,
+    "BRAM": 160,
+    "URAM": 0,
+    "DSP": 40
+   },
+   "of_free": {
+    "LUT": 0.49,
+    "FF": 0.1953,
+    "BRAM": 0.2083,
+    "URAM": 0.0,
+    "DSP": 0.026
+   },
+   "of_sites": {
+    "LUT": 0.49,
+    "FF": 0.1954,
+    "BRAM": 0.2083,
+    "URAM": 0.0,
+    "DSP": 0.026
+   },
+   "platform_lut": 0,
+   "sites_lut": 209280,
+   "nontask_lut": 10252,
+   "occupancy": 0.7177
+  },
+  "SLR1R": {
+   "tasks": 3,
+   "area": {
+    "LUT": 57119,
+    "FF": 51476,
+    "BRAM": 30,
+    "URAM": 0,
+    "DSP": 328
+   },
+   "of_free": {
+    "LUT": 0.4032,
+    "FF": 0.1842,
+    "BRAM": 0.0781,
+    "URAM": 0.0,
+    "DSP": 0.2628
+   },
+   "of_sites": {
+    "LUT": 0.4049,
+    "FF": 0.1976,
+    "BRAM": 0.0781,
+    "URAM": 0.0,
+    "DSP": 0.2628
+   },
+   "platform_lut": 405,
+   "sites_lut": 142080,
+   "nontask_lut": 1223,
+   "occupancy": 0.7522
+  },
+  "SLR2L": {
+   "tasks": 17,
+   "area": {
+    "LUT": 100407,
+    "FF": 111363,
+    "BRAM": 119,
+    "URAM": 0,
+    "DSP": 160
+   },
+   "of_free": {
+    "LUT": 0.4712,
+    "FF": 0.2613,
+    "BRAM": 0.1549,
+    "URAM": 0.0,
+    "DSP": 0.1042
+   },
+   "of_sites": {
+    "LUT": 0.4713,
+    "FF": 0.2613,
+    "BRAM": 0.1549,
+    "URAM": 0.0,
+    "DSP": 0.1042
+   },
+   "platform_lut": 34,
+   "sites_lut": 213120,
+   "nontask_lut": 12837,
+   "occupancy": 0.7958
+  },
+  "SLR2R": {
+   "tasks": 9,
+   "area": {
+    "LUT": 73800,
+    "FF": 77704,
+    "BRAM": 77,
+    "URAM": 0,
+    "DSP": 342
+   },
+   "of_free": {
+    "LUT": 0.4827,
+    "FF": 0.2515,
+    "BRAM": 0.1782,
+    "URAM": 0.0,
+    "DSP": 0.2591
+   },
+   "of_sites": {
+    "LUT": 0.5111,
+    "FF": 0.2853,
+    "BRAM": 0.1782,
+    "URAM": 0.0,
+    "DSP": 0.2591
+   },
+   "platform_lut": 8872,
+   "sites_lut": 161760,
+   "nontask_lut": 5551,
+   "occupancy": 0.8007
+  }
+ },
+ "grid": {
+  "cols": 8,
+  "rows": 12,
+  "slrs": 3,
+  "rows_per_slr": 4
+ },
+ "bundles": {
+  "0-1": [
+   [
+    "sb_rw_0",
+    516
+   ],
+   [
+    "K_merge_0",
+    387
+   ],
+   [
+    "attn_rmux_0",
+    333
+   ],
+   [
+    "attn_rmux_1",
+    333
+   ],
+   [
+    "sb_rd_0",
+    311
+   ],
+   [
+    "attn_task_0",
+    260
+   ],
+   [
+    "sb_arb_rd_0",
+    258
+   ],
+   [
+    "sb_arb_rw_0",
+    258
+   ]
+  ],
+  "0-1L": [
+   [
+    "sb_arb_rw_0",
+    258
+   ],
+   [
+    "lin4_lane_0",
+    258
+   ],
+   [
+    "lin4_lane_10",
+    258
+   ],
+   [
+    "lin4_lane_11",
+    258
+   ],
+   [
+    "lin4_lane_12",
+    258
+   ],
+   [
+    "lin4_lane_13",
+    258
+   ],
+   [
+    "lin4_lane_15",
+    258
+   ],
+   [
+    "lin4_lane_16",
+    258
+   ]
+  ],
+  "0-1R": [
+   [
+    "attn_task_1",
+    333
+   ],
+   [
+    "lin4_lane_14",
+    258
+   ],
+   [
+    "lin4_lane_21",
+    258
+   ],
+   [
+    "xa_kvt_merge_0",
+    258
+   ],
+   [
+    "K_demux_0",
+    129
+   ],
+   [
+    "xa_fan_app_0",
+    129
+   ],
+   [
+    "attn_task_0",
+    73
+   ]
+  ],
+  "1-2": [
+   [
+    "sb_rw_0",
+    516
+   ],
+   [
+    "attn_rmux_0",
+    333
+   ],
+   [
+    "sb_rd_0",
+    311
+   ],
+   [
+    "xb_kvt_split_0",
+    258
+   ],
+   [
+    "K_fan_w_0",
+    129
+   ],
+   [
+    "K_scan_rmux_0",
+    129
+   ],
+   [
+    "K_scan_kvm_0",
+    129
+   ],
+   [
+    "K_mrg_app_0",
+    129
+   ]
+  ],
+  "1-2L": [
+   [
+    "K_merge_0",
+    516
+   ],
+   [
+    "sb_arb_rw_0",
+    516
+   ],
+   [
+    "lin4_dec_0",
+    387
+   ],
+   [
+    "sb_arb_rd_0",
+    311
+   ],
+   [
+    "d_quant_0",
+    258
+   ],
+   [
+    "lin4_coll_0",
+    130
+   ],
+   [
+    "d_rscale_0",
+    130
+   ]
+  ],
+  "1-2R": [
+   [
+    "attn_task_1",
+    516
+   ],
+   [
+    "attn_task_0",
+    333
+   ],
+   [
+    "d_anorm_0",
+    258
+   ],
+   [
+    "K_demux_0",
+    258
+   ],
+   [
+    "d_qkv_0",
+    258
+   ],
+   [
+    "xa_kvt_merge_0",
+    258
+   ],
+   [
+    "lin4_dec_0",
+    129
+   ],
+   [
+    "xa_fan_app_0",
+    129
+   ]
+  ]
+ },
+ "slot": {
+  "K_demux_0": "SLR2R",
+  "K_fan_kv_0": "SLR0",
+  "K_fan_w_0": "SLR0",
+  "K_merge_0": "SLR2L",
+  "K_mrg_app_0": "SLR0",
+  "K_scan_kvm_0": "SLR0",
+  "K_scan_rmux_0": "SLR0",
+  "K_seq_0": "SLR2R",
+  "K_seq_clk_0": "SLR2L",
+  "K_stat_sb_0": "SLR2L",
+  "attn_rmux_0": "SLR0",
+  "attn_rmux_1": "SLR0",
+  "attn_task_0": "SLR2R",
+  "attn_task_1": "SLR1R",
+  "d_anorm_0": "SLR2L",
+  "d_argmax_0": "SLR2L",
+  "d_embed_0": "SLR2R",
+  "d_norm_0": "SLR2L",
+  "d_qkv_0": "SLR2R",
+  "d_quant_0": "SLR2L",
+  "d_rope_0": "SLR2L",
+  "d_rscale_0": "SLR2L",
+  "d_state_0": "SLR2L",
+  "d_swiglu_0": "SLR2L",
+  "e_rd_sb_0": "SLR2R",
+  "g_rd_sb_0": "SLR2L",
+  "kv_app_0": "SLR0",
+  "kv_app_1": "SLR0",
+  "kv_app_2": "SLR0",
+  "kv_app_3": "SLR0",
+  "kv_app_4": "SLR0",
+  "kv_app_5": "SLR0",
+  "kv_app_6": "SLR0",
+  "kv_app_7": "SLR0",
+  "kv_mem_0": "SLR0",
+  "kv_mem_1": "SLR0",
+  "kv_mem_2": "SLR0",
+  "kv_mem_3": "SLR0",
+  "kv_mem_4": "SLR0",
+  "kv_mem_5": "SLR0",
+  "kv_mem_6": "SLR0",
+  "kv_mem_7": "SLR0",
+  "lin4_coll_0": "SLR1L",
+  "lin4_dec_0": "SLR1L",
+  "lin4_fork_0": "SLR1L",
+  "lin4_lane_0": "SLR1L",
+  "lin4_lane_1": "SLR1L",
+  "lin4_lane_10": "SLR1L",
+  "lin4_lane_11": "SLR1L",
+  "lin4_lane_12": "SLR1L",
+  "lin4_lane_13": "SLR1L",
+  "lin4_lane_14": "SLR1R",
+  "lin4_lane_15": "SLR1L",
+  "lin4_lane_16": "SLR1L",
+  "lin4_lane_17": "SLR1L",
+  "lin4_lane_18": "SLR1L",
+  "lin4_lane_19": "SLR1L",
+  "lin4_lane_2": "SLR1L",
+  "lin4_lane_20": "SLR1L",
+  "lin4_lane_21": "SLR1R",
+  "lin4_lane_3": "SLR1L",
+  "lin4_lane_4": "SLR1L",
+  "lin4_lane_5": "SLR1L",
+  "lin4_lane_6": "SLR1L",
+  "lin4_lane_7": "SLR1L",
+  "lin4_lane_8": "SLR1L",
+  "lin4_lane_9": "SLR1L",
+  "p_wr_sb_0": "SLR2L",
+  "r_rd_sb_0": "SLR2L",
+  "sb_arb_rd_0": "SLR2L",
+  "sb_arb_rw_0": "SLR2L",
+  "sb_rd_0": "SLR0",
+  "sb_rw_0": "SLR0",
+  "t_rd_sb_0": "SLR2L",
+  "w_rd_0": "SLR0",
+  "w_rd_1": "SLR0",
+  "w_rd_10": "SLR0",
+  "w_rd_11": "SLR0",
+  "w_rd_12": "SLR0",
+  "w_rd_13": "SLR0",
+  "w_rd_14": "SLR0",
+  "w_rd_15": "SLR0",
+  "w_rd_16": "SLR0",
+  "w_rd_17": "SLR0",
+  "w_rd_18": "SLR0",
+  "w_rd_19": "SLR0",
+  "w_rd_2": "SLR0",
+  "w_rd_20": "SLR0",
+  "w_rd_21": "SLR0",
+  "w_rd_3": "SLR0",
+  "w_rd_4": "SLR0",
+  "w_rd_5": "SLR0",
+  "w_rd_6": "SLR0",
+  "w_rd_7": "SLR0",
+  "w_rd_8": "SLR0",
+  "w_rd_9": "SLR0",
+  "xa_ack_split_0": "SLR2R",
+  "xa_fan_app_0": "SLR2R",
+  "xa_kvt_merge_0": "SLR2R",
+  "xb_ack_merge_0": "SLR0",
+  "xb_fan_app_0": "SLR0",
+  "xb_kvt_split_0": "SLR0"
+ },
+ "whole_slrs": [
+  0
+ ],
+ "half_boundary_wires": {
+  "0-1": 1196,
+  "0-1L": 5471,
+  "0-1R": 1438,
+  "1-2L": 1731,
+  "1-2R": 1527
+ },
+ "whole_arrivals": {
+  "0-1L": 5160,
+  "0-1R": 776,
+  "1-2L": 903,
+  "1-2R": 293
+ },
+ "half_boundary_capacity": {
+  "0-1L": 8640,
+  "0-1R": 4320,
+  "1-2L": 8640,
+  "1-2R": 4320,
+  "0-1": 12960,
+  "1-2": 12960
+ },
+ "pins": [
+  {
+   "name": "mem",
+   "tasks": [
+    "K_fan_kv_0",
+    "K_fan_w_0",
+    "K_mrg_app_0",
+    "K_scan_kvm_0",
+    "K_scan_rmux_0",
+    "attn_rmux_0",
+    "attn_rmux_1",
+    "kv_app_0",
+    "kv_app_1",
+    "kv_app_2",
+    "kv_app_3",
+    "kv_app_4",
+    "kv_app_5",
+    "kv_app_6",
+    "kv_app_7",
+    "xb_ack_merge_0",
+    "xb_fan_app_0",
+    "xb_kvt_split_0"
+   ],
+   "slots": [
+    "SLR0"
+   ]
+  },
+  {
+   "name": "lanes",
+   "tasks": [
+    "lin4_coll_0",
+    "lin4_dec_0",
+    "lin4_fork_0",
+    "lin4_lane_0",
+    "lin4_lane_1",
+    "lin4_lane_10",
+    "lin4_lane_11",
+    "lin4_lane_12",
+    "lin4_lane_13",
+    "lin4_lane_14",
+    "lin4_lane_15",
+    "lin4_lane_16",
+    "lin4_lane_17",
+    "lin4_lane_18",
+    "lin4_lane_19",
+    "lin4_lane_2",
+    "lin4_lane_20",
+    "lin4_lane_21",
+    "lin4_lane_3",
+    "lin4_lane_4",
+    "lin4_lane_5",
+    "lin4_lane_6",
+    "lin4_lane_7",
+    "lin4_lane_8",
+    "lin4_lane_9"
+   ],
+   "slots": [
+    "SLR1"
+   ]
+  },
+  {
+   "name": "chain",
+   "tasks": [
+    "K_demux_0",
+    "K_merge_0",
+    "K_seq_0",
+    "K_seq_clk_0",
+    "K_stat_sb_0",
+    "d_anorm_0",
+    "d_argmax_0",
+    "d_embed_0",
+    "d_norm_0",
+    "d_qkv_0",
+    "d_quant_0",
+    "d_rope_0",
+    "d_rscale_0",
+    "d_state_0",
+    "d_swiglu_0",
+    "e_rd_sb_0",
+    "g_rd_sb_0",
+    "p_wr_sb_0",
+    "r_rd_sb_0",
+    "sb_arb_rd_0",
+    "sb_arb_rw_0",
+    "t_rd_sb_0",
+    "xa_ack_split_0",
+    "xa_fan_app_0",
+    "xa_kvt_merge_0"
+   ],
+   "slots": [
+    "SLR2"
+   ]
+  },
+  {
+   "name": "up",
+   "tasks": [
+    "attn_task_0",
+    "attn_task_1"
+   ],
+   "slots": [
+    "SLR1",
+    "SLR2"
+   ]
+  }
+ ],
+ "nontask": {
+  "lut": 82462,
+  "rw_ports": [
+   "kv_mem",
+   "sb_rw"
+  ],
+  "how": "inbound FIFOs and async_mmap adapters per task (costs measured on a routed link), relay stations per crossing; not yet compared with a routed link's non-task logic"
+ },
+ "occupancy_calibration": {
+  "from": "<data>/dk-skel2/link4/fit_link/phys_regions.tsv",
+  "floorplan_platform": "a4faaa45be6ec1789a03f867f64878b44f82e9d816ca087e3b329887dcd57eb0",
+  "slots": "half",
+  "per_slot": {
+   "SLR0L": {
+    "occupancy": 0.5667,
+    "sites": 27600,
+    "floor": 8648,
+    "shared_slices": 1937,
+    "slices_per_lut": 0.19812,
+    "growth": 1.0,
+    "kernel_lut": 35292,
+    "kernel_slices": 6992,
+    "how": "measured platform floor + kernel LUT sites x slices per LUT"
+   },
+   "SLR0R": {
+    "occupancy": 0.9039,
+    "sites": 27360,
+    "floor": 11288,
+    "shared_slices": 4006,
+    "slices_per_lut": 0.19666,
+    "growth": 1.0,
+    "kernel_lut": 68353,
+    "kernel_slices": 13442,
+    "how": "measured platform floor + kernel LUT sites x slices per LUT"
+   },
+   "SLR1L": {
+    "occupancy": 0.3615,
+    "sites": 27120,
+    "floor": 293,
+    "shared_slices": 71,
+    "slices_per_lut": 0.16996,
+    "growth": 1.0,
+    "kernel_lut": 55953,
+    "kernel_slices": 9510,
+    "how": "measured platform floor + kernel LUT sites x slices per LUT"
+   },
+   "SLR1R": {
+    "occupancy": 0.494,
+    "sites": 26880,
+    "floor": 9093,
+    "shared_slices": 110,
+    "slices_per_lut": 0.19072,
+    "growth": 1.0,
+    "kernel_lut": 21943,
+    "kernel_slices": 4185,
+    "how": "measured platform floor + kernel LUT sites x slices per LUT"
+   },
+   "SLR2L": {
+    "occupancy": 0.2987,
+    "sites": 27120,
+    "floor": 34,
+    "shared_slices": 50,
+    "slices_per_lut": 0.19029,
+    "growth": 1.0,
+    "kernel_lut": 42398,
+    "kernel_slices": 8068,
+    "how": "measured platform floor + kernel LUT sites x slices per LUT"
+   },
+   "SLR2R": {
+    "occupancy": 0.5324,
+    "sites": 26880,
+    "floor": 5971,
+    "shared_slices": 1101,
+    "slices_per_lut": 0.196,
+    "growth": 1.0,
+    "kernel_lut": 42545,
+    "kernel_slices": 8339,
+    "how": "measured platform floor + kernel LUT sites x slices per LUT"
+   }
+  },
+  "growth": 1.0,
+  "slices_per_lut": 0.18964,
+  "model": "platform",
+  "unit": "LUT sites",
+  "hbm_masters": 32
+ },
+ "max_occupancy": {
+  "SLR1L": 0.81,
+  "SLR1R": 0.81,
+  "SLR2L": 0.81,
+  "SLR2R": 0.81
+ },
+ "warnings": [
+  "SLR2R: the calibration link's kernel shared 1,101 slices with the platform there (left out of the floor); with 79,351 kernel LUT against the link's 42,545 the prediction may be about 4 points too high",
+  "SLR boundary 0-1, both halves (a whole-SLR slot crosses it): 8,105 FIFO wires cross it, 63 % of the 12,960 its usable Laguna columns carry; above 55 % (a routed U280 link met 300 MHz with 52 % of SLR0|1's usable columns); --pin wide streams' ends to one SLR, or rebind memory ports",
+  "SLR boundary 0-1, left half (5,160 of its wires from a whole-SLR slot, ending here): 5,471 FIFO wires cross it, 63 % of the 8,640 its usable Laguna columns carry; above 55 % (a routed U280 link met 300 MHz with 52 % of SLR0|1's usable columns); --pin wide streams' ends to one SLR, or rebind memory ports",
+  "AutoBridge: \"Failed to balance reconvergent paths\": no latency balancing of reconvergent paths was done (harmless when the FIFOs are elastic; a design that relies on equal path latencies needs FIFO depths checked by hand)"
+ ],
+ "area_from": {
+  "routed": 102,
+  "hls": 0,
+  "given": 0
+ },
+ "shell": "xilinx_u280_gen3x16_xdma_1_202211_1",
+ "inputs": {
+  "graph": {
+   "path": "<data>/work/hw_l1b/work/graph.json",
+   "sha256": "077a9a1c184f0a524c8ac593521265d28e8f9ed063447c48330a921d72e38a45"
+  },
+  "platform": {
+   "path": "<framework>/agentsparse/flow/data/fit_u280_region.json",
+   "sha256": "e2f69c73e94989029d67375b74b44942745d62305cd2b18abd5eee17f914fba4",
+   "capacity_sha256": "a4faaa45be6ec1789a03f867f64878b44f82e9d816ca087e3b329887dcd57eb0"
+  },
+  "connectivity": {
+   "path": "<data>/dk-seq/link_1b_n2/link.ini",
+   "sha256": "bf62c29dc2cf36c5deb8689ca6e339491dd1bac379d05e22cc79b606a4bdb1da"
+  },
+  "areas": {
+   "path": "<data>/dk-seq/link_1b_n2/areas.json",
+   "sha256": "5b5f51fcfd47d99e27830608913f44b1fabf6f0425d63bb97dfd1297252b8a8d"
+  }
+ }
+}

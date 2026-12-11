@@ -1,0 +1,188 @@
+# BINDING NOTE (2026-11-28): the kernel's binding at l1b is map m2 (dk_pack.hbm_map, contract
+# 2.1): weights 0..13 on HBM[0:13], sba on HBM[14], sbb on HBM[15], weights 14..21 on
+# HBM[16:23], K/V on HBM[24:31]. This plan keeps m1's ranges (weights HBM[0:21], sba HBM[22],
+# sbb HBM[23]): `asp memplan` takes one HBM range for a master group, and the two maps have the
+# same channels, masters and bytes, so every figure it derives is the same. The link lines
+# come from dk_pack.link_lines, not from this file.
+# asp memplan hw/layout/memplan_l1b.toml
+# The HBM-only map (2026-11-27, option A, a project decision; revised 2026-11-28 to
+# 32 masters, the platform's limit for a kernel: two small-buffer masters, P = 22; contract
+# 2.1, 3.6, C9), no DDR master (project notes: the DDR4 controller's platform clocks fail
+# and cannot be scaled). 22 weight ports on HBM[0:21]; sba (the embedding table, 266.8 MB in
+# the kernel's format, with the forced tokens, gains and kvtab: one master, sb_rd) on
+# HBM[22]; sbb (the rotary table, the status block and the probe dump: one master, sb_rw) on
+# HBM[23]; the K/V ports on HBM[24:31]; 22 + 2 + 8 = 32 masters, none sharing a channel.
+# The decode kernel's memory plan at l1b (contract.md section 3.6): weight ports read
+# front to back once a token in the row-striped stream of 256-bit beats (row header,
+# group mantissas, codes; rows padded to a multiple of P), one K/V port per KV head, the
+# small tables and the probe dump in sba and sbb. A plan, not a measurement; the engine cycles are
+# measured frames of dk-attn (a review), the tokens/s derived from them.
+
+title = "decode-kernel l1b, HBM only"
+card = "u280"
+clock_mhz = 300
+
+[kernel]
+name = "dk_top"
+
+[sweep]
+ctx = [4096, 16384, 65536]
+attn = ["dense", "sparse"]
+n_attn = [2, 8]
+
+[params]
+L = 16
+d = 2048
+ffn = 8192
+nh = 32
+nkv = 8
+hd = 64
+vocab = 128256
+P = 22
+beat = 32
+grp = 32
+# beats of one row: 1 header beat, the 16-bit group mantissas, the 4-bit codes
+rb_d = "1 + ceil(d / grp * 2 / beat) + d / 64"
+rb_f = "1 + ceil(ffn / grp * 2 / beat) + ffn / 64"
+rb_head = "1 + 2 * d / 64"
+qkv_rows = "nkv * (nh / nkv + 2) * hd"
+layer_beats = "ceil(qkv_rows / P) * P * rb_d + ceil(nh * hd / P) * P * rb_d + ceil(2 * ffn / P) * P * rb_d + ceil(d / P) * P * rb_f"
+w_bytes = "beat * (L * layer_beats + ceil(vocab / P) * P * rb_head)"
+frames = "L * nkv"
+planes_tok = "2 * hd"
+meta_tok = "(32 + 2*hd) / 16 + hd / 16"
+cent_tok = "hd / 16"
+dense_tok = "4481744 / 16384 * hd / 128"
+sparse_frame = "(138264 + (334680 - 138264) / (16384 - 4096) * (ctx - 4096)) * hd / 128"
+eng_cycles = "3621 + (8343 - 3621) / (16384 - 4096) * (ctx - 4096)"
+dense_cycles = "28290 + (113543 - 28290) / (16384 - 4096) * (ctx - 4096)"
+emb_row = "beat + d"
+
+[source]
+L = "published: config of Llama-3.2-1B as cited by agentsparse docs/examples/memplan_llama32_1b.toml (also d, ffn, nh, nkv, hd, vocab)"
+P = "config: 22 weight pseudo-channels (32 HBM masters for a kernel: 22 + sba + sbb + 8 K/V; a project decision 2026-11-28)"
+rb_d = "derived: contract.md section 3.3, row = header beat + group mantissas + codes"
+w_bytes = "derived: contract.md section 3.6 (827,830,272 bytes at these values)"
+meta_tok = "derived: KV layout of the attention unit at hd = 64 (a project note)"
+dense_tok = "simulated: the D = 128 engine's dense frame bytes (memplan_llama32_1b.toml), scaled by hd / 128"
+sparse_frame = "simulated: the D = 128 engine's u4lv frame bytes at 4k and 16k (memplan_llama32_1b.toml), scaled by hd / 128, line through the two"
+eng_cycles = "simulated: the D = 64 engine's u4lv frames, two in flight, in RTL simulation, 3,621 cycles at 4k (record 509a98) and 8,343 at 16k (34a80c), dk-attn at 5e5c982 verdict.md; line through the two (a review, closes the kernel study's question log, N6)"
+dense_cycles = "simulated: the same frames in dense mode, 28,290 cycles at 4k (09d935) and 113,543 at 16k (26ad19), dk-attn at 5e5c982; line through the two"
+extrapolation = "assumed: bytes and cycles at 65,536 tokens extend the 4k-16k line"
+tail_growth = "assumed: no decode-time growth of the raw tail (contract.md section 5)"
+
+[[unit]]
+name = "w_rd"
+count = "P"
+phase = "weights"
+args = "w_{k}"
+
+[[unit]]
+name = "kv_mem"
+count = "nkv"
+phase = "attention"
+cycles_per_token = "L * ceil(nkv / n_attn) * (eng_cycles if attn == 'sparse' else dense_cycles)"
+args = "kv_{k}"
+
+[[resident]]
+name = "weights"
+unit = "w_rd"
+bytes = "w_bytes"
+memory = ["HBM[0:21]"]
+read = "w_bytes"
+
+[[resident]]
+name = "kv_meta"
+unit = "kv_mem"
+shards = "nkv"
+bytes = "meta_tok * ctx * L * nkv"
+memory = ["HBM[24:31]"]
+share = "kv"
+per = "frame"
+frames = "frames"
+read = "(dense_tok - planes_tok) * ctx if attn == 'dense' else cent_tok * ctx"
+
+[[resident]]
+name = "kv_planes"
+unit = "kv_mem"
+shards = "nkv"
+bytes = "planes_tok * ctx * L * nkv"
+memory = ["HBM[24:31]"]
+share = "kv"
+per = "frame"
+frames = "frames"
+read = "planes_tok * ctx if attn == 'dense' else sparse_frame - cent_tok * ctx"
+shape = "'stream' if attn == 'dense' else 'gather'"
+beats = "hd // 8"
+
+[[unit]]
+name = "sb_rd"
+count = 1
+phase = "embed"
+args = "sba"
+
+[[unit]]
+name = "sb_rw"
+count = 1
+phase = "embed"
+args = "sbb"
+
+# The small buffers (contract 2.1, 2026-11-28: at most 32 HBM masters): one master on sba
+# (sb_rd: the embedding, the forced tokens, the gains, the kvtab) on HBM[22]; one on sbb
+# (sb_rw: the rope table, the status block, the dump) on HBM[23]; each alone on its channel;
+# writes (dump, stat) are not priced.
+[[resident]]
+name = "embedding"
+unit = "sb_rd"
+bytes = "vocab * emb_row"
+memory = ["HBM[22]"]
+read = "emb_row"
+share = "sba"
+
+[[resident]]
+name = "forced_tokens"
+unit = "sb_rd"
+bytes = "65535 * 4"
+memory = ["HBM[22]"]
+read = "4"
+share = "sba"
+
+[[resident]]
+name = "norm_gains"
+unit = "sb_rd"
+bytes = "(2 * L + 1) * d * 4"
+memory = ["HBM[22]"]
+read = "(2 * L + 1) * d * 4"
+share = "sba"
+
+[[resident]]
+name = "kv_tables"
+unit = "sb_rd"
+bytes = "L * nkv * 640"
+memory = ["HBM[22]"]
+read = "L * nkv * 640"
+share = "sba"
+
+[[resident]]
+name = "rope_table"
+unit = "sb_rw"
+bytes = "65536 * hd * 4"
+memory = ["HBM[23]"]
+read = "L * hd * 4"
+share = "sbb"
+
+[[resident]]
+name = "status"
+unit = "sb_rw"
+bytes = "4096"
+memory = ["HBM[23]"]
+read = "0"
+share = "sbb"
+
+[[resident]]
+name = "probe_dump"
+unit = "sb_rw"
+bytes = "512 * 405568"   # level 2, N_STEPS_PROBED: sbb alone on its channel
+memory = ["HBM[23]"]
+read = "0"
+share = "sbb"
